@@ -13,6 +13,9 @@
   (9 pt by default; before, one less than the axes) and *Bold change* (on, as before). The size is a maximum: on narrow
   bars the change shrinks to fit, and is left out only when it does not fit even at *Minimum text size*.
 
+- **Reference lines: width and label font.** *Line 1 / 2 / 3 width* (0.5–6, 1.5 as before; the dashes grow with it),
+  *Label font* and *Label font size* (9 pt; before they followed the axes).
+
 ### Fixed
 - **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and
   *Exclude* acted on one entity of the bar. It now opens the visual's menu; a bar with a single entity keeps its own.

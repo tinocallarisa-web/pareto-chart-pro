@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Police de l'étiquette",
   "Prop_comparison_pillFontFamily": "Police de la variation",
   "Prop_comparison_pillFontSize": "Taille de police de la variation",
-  "Prop_comparison_pillBold": "Variation en gras"
+  "Prop_comparison_pillBold": "Variation en gras",
+  "Prop_referenceLines_ref1Width": "Épaisseur de la ligne 1",
+  "Prop_referenceLines_ref2Width": "Épaisseur de la ligne 2",
+  "Prop_referenceLines_ref3Width": "Épaisseur de la ligne 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Police de l'étiquette",
+  "Prop_referenceLines_labelFontSize": "Taille de police de l’étiquette"
 }

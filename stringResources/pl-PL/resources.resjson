@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Czcionka etykiety",
   "Prop_comparison_pillFontFamily": "Czcionka zmiany",
   "Prop_comparison_pillFontSize": "Rozmiar czcionki zmiany",
-  "Prop_comparison_pillBold": "Pogrubiona zmiana"
+  "Prop_comparison_pillBold": "Pogrubiona zmiana",
+  "Prop_referenceLines_ref1Width": "Grubość linii 1",
+  "Prop_referenceLines_ref2Width": "Grubość linii 2",
+  "Prop_referenceLines_ref3Width": "Grubość linii 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Czcionka etykiety",
+  "Prop_referenceLines_labelFontSize": "Rozmiar czcionki etykiety"
 }

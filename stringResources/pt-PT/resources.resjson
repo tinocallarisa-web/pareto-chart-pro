@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Fonte do rótulo",
   "Prop_comparison_pillFontFamily": "Fonte da variação",
   "Prop_comparison_pillFontSize": "Tamanho da fonte da variação",
-  "Prop_comparison_pillBold": "Variação em negrito"
+  "Prop_comparison_pillBold": "Variação em negrito",
+  "Prop_referenceLines_ref1Width": "Espessura da linha 1",
+  "Prop_referenceLines_ref2Width": "Espessura da linha 2",
+  "Prop_referenceLines_ref3Width": "Espessura da linha 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Fonte do rótulo",
+  "Prop_referenceLines_labelFontSize": "Tamanho da fonte do rótulo"
 }

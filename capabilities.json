@@ -525,6 +525,13 @@
             "text": true
           }
         },
+        "ref1Width": {
+          "displayName": "Line 1 width",
+          "displayNameKey": "Prop_referenceLines_ref1Width",
+          "type": {
+            "numeric": true
+          }
+        },
         "showRef2": {
           "displayName": "Show line 2",
           "displayNameKey": "Prop_referenceLines_showRef2",
@@ -557,6 +564,13 @@
             "text": true
           }
         },
+        "ref2Width": {
+          "displayName": "Line 2 width",
+          "displayNameKey": "Prop_referenceLines_ref2Width",
+          "type": {
+            "numeric": true
+          }
+        },
         "showRef3": {
           "displayName": "Show line 3 (Pro)",
           "displayNameKey": "Prop_referenceLines_showRef3",
@@ -587,6 +601,29 @@
           "displayNameKey": "Prop_referenceLines_ref3Label",
           "type": {
             "text": true
+          }
+        },
+        "ref3Width": {
+          "displayName": "Line 3 width (Pro)",
+          "displayNameKey": "Prop_referenceLines_ref3Width",
+          "type": {
+            "numeric": true
+          }
+        },
+        "labelFontFamily": {
+          "displayName": "Label font",
+          "displayNameKey": "Prop_referenceLines_labelFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "labelFontSize": {
+          "displayName": "Label font size",
+          "displayNameKey": "Prop_referenceLines_labelFontSize",
+          "type": {
+            "numeric": true
           }
         }
       }

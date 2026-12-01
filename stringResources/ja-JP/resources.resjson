@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "ラベルのフォント",
   "Prop_comparison_pillFontFamily": "変化のフォント",
   "Prop_comparison_pillFontSize": "変化のフォント サイズ",
-  "Prop_comparison_pillBold": "変化を太字"
+  "Prop_comparison_pillBold": "変化を太字",
+  "Prop_referenceLines_ref1Width": "線 1 の太さ",
+  "Prop_referenceLines_ref2Width": "線 2 の太さ",
+  "Prop_referenceLines_ref3Width": "線 3 の太さ (Pro)",
+  "Prop_referenceLines_labelFontFamily": "ラベルのフォント",
+  "Prop_referenceLines_labelFontSize": "ラベルのフォント サイズ"
 }

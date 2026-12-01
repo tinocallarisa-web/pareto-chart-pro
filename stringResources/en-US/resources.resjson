@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Label font",
   "Prop_comparison_pillFontFamily": "Change font",
   "Prop_comparison_pillFontSize": "Change font size",
-  "Prop_comparison_pillBold": "Bold change"
+  "Prop_comparison_pillBold": "Bold change",
+  "Prop_referenceLines_ref1Width": "Line 1 width",
+  "Prop_referenceLines_ref2Width": "Line 2 width",
+  "Prop_referenceLines_ref3Width": "Line 3 width (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Label font",
+  "Prop_referenceLines_labelFontSize": "Label font size"
 }

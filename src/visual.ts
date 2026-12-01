@@ -150,6 +150,11 @@ interface Settings {
     ref3Value:    number;
     ref3Color:    string;
     ref3Label:    string;
+    ref1Width:    number;
+    ref2Width:    number;
+    ref3Width:    number;
+    refFont:      string;
+    refFontSize:  number;
     // valueLabels group
     showLabels:   boolean;
     labelFontSize:number;
@@ -348,6 +353,11 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         ref3Value:    num("referenceLines", "ref3Value",   50),
         ref3Color:    col("referenceLines", "ref3Color",   "#27AE60"),
         ref3Label:    txt("referenceLines", "ref3Label",   "50%"),
+        ref1Width:    Math.min(6, Math.max(0.5, num("referenceLines", "ref1Width", 1.5))),
+        ref2Width:    Math.min(6, Math.max(0.5, num("referenceLines", "ref2Width", 1.5))),
+        ref3Width:    Math.min(6, Math.max(0.5, num("referenceLines", "ref3Width", 1.5))),
+        refFont:      txt("referenceLines", "labelFontFamily", ""),
+        refFontSize:  num("referenceLines", "labelFontSize", TEXT_DEFAULTS.axis),
 
         showLabels:    boo("valueLabels", "show",          true),
         labelFontSize: num("valueLabels", "fontSize",      TEXT_DEFAULTS.dataLabel),
@@ -412,13 +422,13 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         abcFont:        txt("abcZones", "labelFontFamily", ""),
     };
     // Tamaño mínimo de texto (Accesibilidad, 1.8): ninguna fuente que elige el usuario baja de él.
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
         (r as any)[k] = Math.max(r.minText, (r as any)[k]);
     }
     // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí, y el texto encoge con el
     // visual (escala 0,6–1 por debajo de ~760×440), nunca bajo el mínimo de Accesibilidad. Todo el dibujo va en px.
     r.minText = ptToPx(r.minText);
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
         (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]) * escala);
     }
     return r;
@@ -2496,18 +2506,20 @@ export class Visual implements IVisual {
 
         // Reference lines
         const refLines = [
-            { show: s.showRef1, value: s.ref1Value, color: s.ref1Color, label: s.ref1Label },
-            { show: s.showRef2, value: s.ref2Value, color: s.ref2Color, label: s.ref2Label },
-            { show: s.showRef3 && this.previewOf("a third reference line"), value: s.ref3Value, color: s.ref3Color, label: s.ref3Label },
+            { show: s.showRef1, value: s.ref1Value, color: s.ref1Color, label: s.ref1Label, width: s.ref1Width },
+            { show: s.showRef2, value: s.ref2Value, color: s.ref2Color, label: s.ref2Label, width: s.ref2Width },
+            { show: s.showRef3 && this.previewOf("a third reference line"), value: s.ref3Value, color: s.ref3Color, label: s.ref3Label, width: s.ref3Width },
         ];
 
+        // Etiquetas: su tamaño (1.9), reducido como los ejes en un panel pequeño (fs/axisFontSize), nunca bajo el mínimo.
+        const refFs = Math.max(s.minText, s.refFontSize * (s.axisFontSize > 0 ? fs / s.axisFontSize : 1));
         refLines.forEach(ref => {
             if (!ref.show || ref.value <= 0 || ref.value >= 100) return;
 
             const refColor = this.resolveColor(ref.color, hcFg, isHC);
             const yH = yR(ref.value);
 
-            this.drawDashedLine(gp, 0, W, yH, yH, refColor, 1.5);
+            this.drawDashedLine(gp, 0, W, yH, yH, refColor, ref.width);   // 1.9: grosor del panel (antes fijo 1,5)
 
             // Inside the plot, at the right end and just above the line. At x = -4 it
             // sat on top of the left axis tick labels and neither could be read.
@@ -2516,7 +2528,7 @@ export class Visual implements IVisual {
                 .attr("x", W - 4).attr("y", yH - 4)
                 .attr("text-anchor", "end")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
-                .style("font-size", fs + "px").style("font-weight", "600").style("fill", refColor)   // tamaño de los ejes (antes 10 px fijos)
+                .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", "600").style("fill", refColor)
                 .style("paint-order", "stroke").style("stroke", isHC ? hcBg : "#FFFFFF")
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
                 .text(ref.label || this.pct(ref.value, 0));
@@ -2524,13 +2536,13 @@ export class Visual implements IVisual {
             const crossBin = bins.find(b => b.cumPct >= ref.value);
             if (crossBin) {
                 const xV = centre(crossBin);
-                this.drawDashedLine(gp, xV, xV, 0, H, refColor, 1.5, true);
+                this.drawDashedLine(gp, xV, xV, 0, H, refColor, ref.width, true);
 
                 gp.append("text")
                     .attr("x", xV).attr("y", -4)
                     .attr("text-anchor", "middle")
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
-                    .style("font-size", fs + "px").style("fill", refColor)
+                    .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("fill", refColor)
                     .text(crossBin.label);
             }
         });
@@ -2984,7 +2996,7 @@ export class Visual implements IVisual {
         x1: number, x2: number, y1: number, y2: number,
         color: string, width: number, vertical = false
     ): void {
-        const dash = 7;
+        const dash = Math.max(7, width * 3);   // el trazo crece con el grosor (1.9): una línea gruesa se sigue leyendo discontinua
         const len  = vertical ? Math.abs(y2 - y1) : Math.abs(x2 - x1);
         for (let i = 0; i <= len; i += dash * 2) {
             const end = Math.min(i + dash, len);

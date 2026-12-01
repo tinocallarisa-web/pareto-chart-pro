@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Carattere etichetta",
   "Prop_comparison_pillFontFamily": "Carattere della variazione",
   "Prop_comparison_pillFontSize": "Dimensione carattere della variazione",
-  "Prop_comparison_pillBold": "Variazione in grassetto"
+  "Prop_comparison_pillBold": "Variazione in grassetto",
+  "Prop_referenceLines_ref1Width": "Spessore linea 1",
+  "Prop_referenceLines_ref2Width": "Spessore linea 2",
+  "Prop_referenceLines_ref3Width": "Spessore linea 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Carattere etichetta",
+  "Prop_referenceLines_labelFontSize": "Dimensione carattere etichetta"
 }

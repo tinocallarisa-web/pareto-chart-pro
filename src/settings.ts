@@ -1,5 +1,6 @@
 "use strict";
 
+import powerbi from "powerbi-visuals-api";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
 import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
@@ -145,21 +146,28 @@ export class ReferenceLinesCard extends SimpleCard {
     ref1Value = new NumUpDown({ name: "ref1Value",   displayName: "Line 1 — cumulative % threshold", displayNameKey: "Prop_referenceLines_ref1Value", value: 80 });
     ref1Color = new ColorPicker({ name: "ref1Color", displayName: "Line 1 color", displayNameKey: "Prop_referenceLines_ref1Color", value: { value: "#E84444" } });
     ref1Label = new TextInput({ name: "ref1Label",   displayName: "Line 1 label", displayNameKey: "Prop_referenceLines_ref1Label", value: "80%", placeholder: "80%" });
+    ref1Width = new NumUpDown({ name: "ref1Width",   displayName: "Line 1 width", displayNameKey: "Prop_referenceLines_ref1Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
     showRef2  = new ToggleSwitch({ name: "showRef2", displayName: "Show line 2", displayNameKey: "Prop_referenceLines_showRef2", value: false });
     ref2Value = new NumUpDown({ name: "ref2Value",   displayName: "Line 2 — cumulative % threshold", displayNameKey: "Prop_referenceLines_ref2Value", value: 60 });
     ref2Color = new ColorPicker({ name: "ref2Color", displayName: "Line 2 color", displayNameKey: "Prop_referenceLines_ref2Color", value: { value: "#9B59B6" } });
     ref2Label = new TextInput({ name: "ref2Label",   displayName: "Line 2 label", displayNameKey: "Prop_referenceLines_ref2Label", value: "60%", placeholder: "60%" });
+    ref2Width = new NumUpDown({ name: "ref2Width",   displayName: "Line 2 width", displayNameKey: "Prop_referenceLines_ref2Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
     showRef3  = new ToggleSwitch({ name: "showRef3", displayName: "Show line 3 (Pro)", displayNameKey: "Prop_referenceLines_showRef3", value: false });
     ref3Value = new NumUpDown({ name: "ref3Value",   displayName: "Line 3 — cumulative % threshold (Pro)", displayNameKey: "Prop_referenceLines_ref3Value", value: 50 });
     ref3Color = new ColorPicker({ name: "ref3Color", displayName: "Line 3 color (Pro)", displayNameKey: "Prop_referenceLines_ref3Color", value: { value: "#27AE60" } });
     ref3Label = new TextInput({ name: "ref3Label",   displayName: "Line 3 label (Pro)", displayNameKey: "Prop_referenceLines_ref3Label", value: "50%", placeholder: "50%" });
+    // 1.9: fuente y tamaño de las etiquetas (antes los de los ejes; sin elegir, los siguen).
+    labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_referenceLines_labelFontFamily", value: FONT_STACK });
+    labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis });
+    ref3Width = new NumUpDown({ name: "ref3Width",   displayName: "Line 3 width (Pro)", displayNameKey: "Prop_referenceLines_ref3Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
     slices = [
-        this.showRef1, this.ref1Value, this.ref1Color, this.ref1Label,
-        this.showRef2, this.ref2Value, this.ref2Color, this.ref2Label,
-        this.showRef3, this.ref3Value, this.ref3Color, this.ref3Label,
+        this.showRef1, this.ref1Value, this.ref1Color, this.ref1Label, this.ref1Width,
+        this.showRef2, this.ref2Value, this.ref2Color, this.ref2Label, this.ref2Width,
+        this.showRef3, this.ref3Value, this.ref3Color, this.ref3Label, this.ref3Width,
+        this.labelFontFamily, this.labelFontSize,
     ];
 }
 

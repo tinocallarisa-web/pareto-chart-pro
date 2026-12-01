@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Lettertype van label",
   "Prop_comparison_pillFontFamily": "Lettertype van wijziging",
   "Prop_comparison_pillFontSize": "Tekengrootte van wijziging",
-  "Prop_comparison_pillBold": "Wijziging vet"
+  "Prop_comparison_pillBold": "Wijziging vet",
+  "Prop_referenceLines_ref1Width": "Dikte lijn 1",
+  "Prop_referenceLines_ref2Width": "Dikte lijn 2",
+  "Prop_referenceLines_ref3Width": "Dikte lijn 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Lettertype van label",
+  "Prop_referenceLines_labelFontSize": "Tekengrootte label"
 }

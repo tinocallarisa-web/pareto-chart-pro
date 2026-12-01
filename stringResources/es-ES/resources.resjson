@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "Fuente de la etiqueta",
   "Prop_comparison_pillFontFamily": "Fuente del cambio",
   "Prop_comparison_pillFontSize": "Tamaño de fuente del cambio",
-  "Prop_comparison_pillBold": "Cambio en negrita"
+  "Prop_comparison_pillBold": "Cambio en negrita",
+  "Prop_referenceLines_ref1Width": "Grosor de la línea 1",
+  "Prop_referenceLines_ref2Width": "Grosor de la línea 2",
+  "Prop_referenceLines_ref3Width": "Grosor de la línea 3 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "Fuente de la etiqueta",
+  "Prop_referenceLines_labelFontSize": "Tamaño de fuente de la etiqueta"
 }

@@ -242,5 +242,10 @@
   "Prop_abcZones_labelFontFamily": "标签字体",
   "Prop_comparison_pillFontFamily": "变化字体",
   "Prop_comparison_pillFontSize": "变化字号",
-  "Prop_comparison_pillBold": "变化加粗"
+  "Prop_comparison_pillBold": "变化加粗",
+  "Prop_referenceLines_ref1Width": "线 1 粗细",
+  "Prop_referenceLines_ref2Width": "线 2 粗细",
+  "Prop_referenceLines_ref3Width": "线 3 粗细 (Pro)",
+  "Prop_referenceLines_labelFontFamily": "标签字体",
+  "Prop_referenceLines_labelFontSize": "标签字号"
 }
