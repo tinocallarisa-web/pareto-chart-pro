@@ -1,5 +1,26 @@
 # Changelog — Pareto Chart Pro
 
+
+## [1.9.0.0] — unreleased
+
+### Added
+- **Font pickers**, as in the native visuals: *Axes → Font* (axes, value labels, summary, ABC zones and the rest of the
+  chart text), *Legend → Font* and *Small multiples → Title font*. Until you choose one, the text uses the style's font
+  (serif in Ledger and Editorial) or Power BI's.
+
+### Fixed
+- **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and
+  *Exclude* acted on one entity of the bar. It now opens the visual's menu; a bar with a single entity keeps its own.
+
+### Changed
+- **Text sizes are in points, like the native visuals.** Axes, value labels, summary, small multiple titles, legend,
+  ABC labels and *Minimum text size* are read in pt (they were px). Defaults: 9 pt (axes, labels, summary, legend),
+  10 pt (small multiple titles), 7 pt minimum. A size you set by hand looks a third larger than before; reports saved
+  with the 1.5 *Compact* template keep their small text.
+- **Text shrinks with the visual.** Below about 760 × 440 every text scales down with the visual, to 60 % at most and
+  never below *Minimum text size*, which is now the only floor (no fixed 8 or 9 px).
+- The default font is the one Power BI uses (Segoe UI, with its web font in the service and on Mac).
+
 ## [1.8.0.0] — 2026-11
 
 ### Added

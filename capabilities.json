@@ -425,6 +425,15 @@
             }
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_axes_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "showXLabel": {
           "displayName": "Show X axis label",
           "displayNameKey": "Prop_axes_showXLabel",
@@ -708,6 +717,15 @@
           "displayNameKey": "Prop_smallMultiples_titleFontSize",
           "type": {
             "numeric": true
+          }
+        },
+        "titleFontFamily": {
+          "displayName": "Title font",
+          "displayNameKey": "Prop_smallMultiples_titleFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "titleColor": {
@@ -998,6 +1016,15 @@
           "displayNameKey": "Prop_legend_fontSize",
           "type": {
             "numeric": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_legend_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "color": {

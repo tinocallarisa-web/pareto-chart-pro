@@ -29,6 +29,7 @@ import {
 // Solo los estilos de la 1.6 en adelante. visual.less no se ha importado nunca (la 1.5 publicada no lleva CSS) y sus
 // reglas chocarían con lo que se ve hoy (p. ej. .bar:hover con !important pisaría el atenuado de la selección).
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
+import { fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 import "./../style/pareto.less";
 
@@ -94,6 +95,10 @@ const MARGIN            = { top: 28, right: 64, bottom: 68, left: 64 };
 
 // ─── Settings ─────────────────────────────────────────────────────────────────
 interface Settings {
+    // fuentes (1.9): vacío = la del estilo o la de Power BI
+    chartFont:    string;
+    legFont:      string;
+    smTitleFont:  string;
     // accessibility (1.8)
     hcMode:       string;
     focusColor:   string;
@@ -207,8 +212,8 @@ const TEMPLATES: Record<string, Record<string, Record<string, any>>> = {
         axes: { axisColor: "#000000" }, referenceLines: { ref1Color: "#000000" }, summary: { color: "#000000" } },
     soft: { pareto: { barColor: "#9DC3E6", barOpacity: 100, borderWidth: 1, borderColor: "#5B9BD5" },
         cumulativeLine: { lineColor: "#F4B183" }, referenceLines: { ref1Color: "#C9A0DC" } },
-    compact: { axes: { fontSize: 9 }, summary: { fontSize: 10 }, cumulativeLine: { dotRadius: 3, lineWidth: 1.5 },
-        valueLabels: { fontSize: 8 }, pareto: { barGap: 1 } },
+    compact: { axes: { fontSize: 6.75 }, summary: { fontSize: 7.5 }, cumulativeLine: { dotRadius: 3, lineWidth: 1.5 },   // pt: los 9/10/8 px de la 1.5
+        valueLabels: { fontSize: 6 }, pareto: { barGap: 1 } },
     ibcs: { pareto: { ibcsMode: true }, referenceLines: { ref1Color: "#000000" }, summary: { color: "#000000" } },
     // The six styles of the TCViz collection (1.7), Pro with preview: the same looks as KPI Card and Histogram.
     boardroom: estilo({ bar: "#C9A45C", line: "#F2F0E8", ref: "#EB8A7B", axis: "#9FB0C6", grid: "#2A3E5C", text: "#F2F0E8", beyond: "#3A4E6C",
@@ -281,7 +286,7 @@ function reportTemplate(host: IVisualHost): Record<string, Record<string, any>> 
     return t;
 }
 
-function readSettings(dv: DataView, efectiva?: string): Settings {
+function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
     const o   = dv?.metadata?.objects;
     const tpl = TEMPLATES[efectiva ?? String((o?.["style"]?.["template"] as string) ?? "report")] ?? {};
     const tv  = (g: string, p: string): any => tpl[g]?.[p];
@@ -316,7 +321,7 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
 
         axisColor:    col("axes", "axisColor",        "#444444"),
         gridColor:    col("axes", "gridColor",        "#e0e0e0"),
-        axisFontSize: num("axes", "fontSize",         11),
+        axisFontSize: num("axes", "fontSize",         TEXT_DEFAULTS.axis),
         showXLabel:   boo("axes", "showXLabel",       true),
         showYLabel:   boo("axes", "showYLabel",       true),
 
@@ -339,12 +344,12 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
         ref3Label:    txt("referenceLines", "ref3Label",   "50%"),
 
         showLabels:    boo("valueLabels", "show",          true),
-        labelFontSize: num("valueLabels", "fontSize",      10),
+        labelFontSize: num("valueLabels", "fontSize",      TEXT_DEFAULTS.dataLabel),
         labelColor:    col("valueLabels", "color",         "#444444"),
         showPercent:   boo("valueLabels", "showPercent",   true),
 
         sumShow:       boo("summary", "show",     true),
-        sumFontSize:   num("summary", "fontSize", 12),
+        sumFontSize:   num("summary", "fontSize", TEXT_DEFAULTS.dataLabel),
         sumColor:      col("summary", "color",    "#333333"),
 
         cmpShowBars:   boo("comparison", "showBars",  true),
@@ -357,7 +362,7 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
 
         smColumns:     num("smallMultiples", "columns",       0),
         smGap:         num("smallMultiples", "gap",           14),
-        smTitleSize:   num("smallMultiples", "titleFontSize", 12),
+        smTitleSize:   num("smallMultiples", "titleFontSize", TEXT_DEFAULTS.smTitle),
         smTitleColor:  col("smallMultiples", "titleColor",    "#333333"),
         smTitleBold:   boo("smallMultiples", "titleBold",     true),
         smTitleAlign:  txt("smallMultiples", "titleAlign",    "left"),
@@ -368,7 +373,7 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
         abcShow:       boo("abcZones", "show",       false),
         legShow:       boo("legend", "show",     false),
         legPos:        txt("legend", "position", "top"),
-        legFontSize:   num("legend", "fontSize", 10),
+        legFontSize:   num("legend", "fontSize", TEXT_DEFAULTS.legend),
         legColor:      col("legend", "color",    "#605E5C"),
         abcA:          num("abcZones", "aCut",       80),
         abcB:          num("abcZones", "bCut",       95),
@@ -376,7 +381,7 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
         abcBColor:     col("abcZones", "bColor",     "#3E9C5B"),
         abcCColor:     col("abcZones", "cColor",     "#A0A0A0"),
         abcLabels:     boo("abcZones", "showLabels", true),
-        abcLabelSize:  num("abcZones", "labelSize",  10),
+        abcLabelSize:  num("abcZones", "labelSize",  TEXT_DEFAULTS.dataLabel),
         abcZoneOpacity: num("abcZones", "zoneOpacity", 12),
         abcLabelColor: col("abcZones", "labelColor", ""),
         abcLabelBg:    col("abcZones", "labelBg",    "#FFFFFF"),
@@ -389,11 +394,20 @@ function readSettings(dv: DataView, efectiva?: string): Settings {
         hcMode:         txt("accessibility", "highContrast", "auto") === "on" ? "on" : "auto",
         focusColor:     col("accessibility", "focusColor",   "#000000"),
         focusWidth:     Math.min(6, Math.max(1, num("accessibility", "focusWidth", 3))),
-        minText:        Math.min(24, Math.max(6, num("accessibility", "minTextSize", 6))),
+        minText:        Math.min(24, Math.max(6, num("accessibility", "minTextSize", TEXT_DEFAULTS.minText))),
+        chartFont:      txt("axes", "fontFamily", ""),
+        legFont:        txt("legend", "fontFamily", ""),
+        smTitleFont:    txt("smallMultiples", "titleFontFamily", ""),
     };
     // Tamaño mínimo de texto (Accesibilidad, 1.8): ninguna fuente que elige el usuario baja de él.
     for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize"] as const) {
         (r as any)[k] = Math.max(r.minText, (r as any)[k]);
+    }
+    // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí, y el texto encoge con el
+    // visual (escala 0,6–1 por debajo de ~760×440), nunca bajo el mínimo de Accesibilidad. Todo el dibujo va en px.
+    r.minText = ptToPx(r.minText);
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize"] as const) {
+        (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]) * escala);
     }
     return r;
 }
@@ -604,6 +618,10 @@ export class Visual implements IVisual {
     private measureName = "";
     private cmpName = "";
     private formatMode = false;
+    /** Factor del texto según el tamaño del visual (0,6–1), como Waterfall y Bullet. */
+    private escalaTexto = 1;
+    /** Fuente del estilo en vigor (Ledger y Editorial: serif), para lo que el autor no ha elegido. */
+    private fuenteEstilo = "";
     private guideStep = 1;
     private guideEl: HTMLDivElement | null = null;
     /** Formato desde el lienzo (on-object). */
@@ -694,7 +712,9 @@ export class Visual implements IVisual {
             if (!this.canInteract) return;
             const target = event.target as Element;
             const datum  = d3.select<Element, BinDatum>(target).datum();
-            const selId  = datum?.indices?.length && this.lastCatCol
+            // Una barra con varias entidades no tiene una sola identidad: con la de la primera, "Incluir/Excluir" actuaba
+            // solo sobre ella. Se abre el menú del visual; con una entidad, el suyo (1.9, como Tile Grid y Treemap).
+            const selId  = datum?.indices?.length === 1 && this.lastCatCol
                 ? (this.binSelIds(datum, 1)[0] ?? null)
                 : null;
             this.selectionManager.showContextMenu(selId, {
@@ -769,7 +789,9 @@ export class Visual implements IVisual {
             this.lastDataView = dv;
             TEMPLATES.report = reportTemplate(this.host);
             this.tplEfectiva = this.plantillaEfectiva(dv);
-            this.settings = readSettings(dv, this.tplEfectiva);
+            const vp0 = options.viewport;
+            this.escalaTexto = vp0 && vp0.width > 0 && vp0.height > 0 ? Math.min(1, Math.max(0.6, Math.min(vp0.width / 760, vp0.height / 440))) : 1;
+            this.settings = readSettings(dv, this.tplEfectiva, this.escalaTexto);
             const cols = dv?.metadata?.columns ?? [];
             this.hasCmpField   = cols.some(c => c.roles?.["comparison"]);
             this.hasPanelField = cols.some(c => c.roles?.["panel"]);
@@ -904,7 +926,7 @@ export class Visual implements IVisual {
                     && this.licenseEnvSupported && this.licenseInfoAvailable;
                 // A collection style needs the licence (or the preview): known only now, so the settings are read again.
                 const efectiva = this.plantillaEfectiva(dv);
-                if (efectiva !== this.tplEfectiva) { this.tplEfectiva = efectiva; this.settings = readSettings(dv, efectiva); }
+                if (efectiva !== this.tplEfectiva) { this.tplEfectiva = efectiva; this.settings = readSettings(dv, efectiva, this.escalaTexto); }
                 this.aplicarAspecto();
 
                 // After the licence is known, and only if the user actually
@@ -1100,7 +1122,9 @@ export class Visual implements IVisual {
     /** Background and font of a collection style, on the visual's own container. */
     private aplicarAspecto(): void {
         const look = this.pal()?.isHighContrast ? {} : (STYLE_LOOK[this.tplEfectiva] ?? {});
-        this.container.style("background", look.grad ?? look.bg ?? null).style("font-family", look.font ?? null);
+        this.fuenteEstilo = look.font ?? "";
+        // Fuente del gráfico: la elegida en Ejes, si no la del estilo, si no la de Power BI (con wf_segoe-ui).
+        this.container.style("background", look.grad ?? look.bg ?? null).style("font-family", fontStack(this.settings.chartFont || this.fuenteEstilo));
     }
 
     private previewOf(feature: string): boolean {
@@ -1867,7 +1891,7 @@ export class Visual implements IVisual {
         // With a border or a background the panel is a box: 6 px of air around its title and chart.
         const boxed  = multi && (s.smBorder || !!s.smBackground);
         const pad    = boxed ? 6 : 0;
-        const titleH = multi ? Math.max(9, s.smTitleSize) + 8 + pad : 0;
+        const titleH = multi ? s.smTitleSize + 8 + pad : 0;
         const cellW  = (VW - gap * (cols - 1)) / cols;
         const cellH  = (VH - noticeH - (legTop ? 0 : legendH) - gap * (rows - 1)) / rows;
 
@@ -1897,9 +1921,11 @@ export class Visual implements IVisual {
             if (multi) {
                 const centro = s.smTitleAlign === "center";
                 const title = pg.append("text")
-                    .attr("x", centro ? cellW / 2 : pad).attr("y", Math.max(9, s.smTitleSize) + pad)
+                    .attr("x", centro ? cellW / 2 : pad).attr("y", s.smTitleSize + pad)
                     .attr("text-anchor", centro ? "middle" : "start")
-                    .style("font-size", Math.max(9, s.smTitleSize) + "px")
+                    // tipografia: px (readSettings ya pasó a px los pt del panel)
+                    .style("font-size", s.smTitleSize + "px")
+                    .style("font-family", fontStack(s.smTitleFont || s.chartFont || this.fuenteEstilo))
                     .style("font-weight", s.smTitleBold ? "600" : "400")
                     .style("fill", isHC ? hcFg : s.smTitleColor)
                     .text(p.title);
@@ -1923,6 +1949,7 @@ export class Visual implements IVisual {
             this.svg.append("text")
                 .attr("x", 4).attr("y", 12)
                 .attr("text-anchor", "start")
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", this.fz(10) + "px").style("fill", isHC ? hcFgNeutral : "#E8A020")
                 .text(this.isDesktop
                     ? this.tf("UI_TruncDesktop", "⚠ Partial data: {0} rows. Power BI Desktop cannot load more — publish to the Service for the full dataset.", shown)
@@ -2033,8 +2060,8 @@ export class Visual implements IVisual {
         const compact = VW < 360 || VH < 240;
         const tiny    = VW < 240 || VH < 170;
 
-        const fs = tiny    ? Math.max(8, s.axisFontSize - 3)
-                 : compact ? Math.max(9, s.axisFontSize - 2)
+        const fs = tiny    ? Math.max(s.minText, s.axisFontSize - 3)
+                 : compact ? Math.max(s.minText, s.axisFontSize - 2)
                  : s.axisFontSize;
 
         const showXLabel    = s.showXLabel && !compact;
@@ -2044,7 +2071,7 @@ export class Visual implements IVisual {
         // looked wrong: a 52% first bar with its cumulative dot at "42%".
         const showRightAxis = true;
         const showSummary   = s.sumShow && VH >= 120 && VW >= 200;
-        const sumFs         = compact ? Math.max(9, s.sumFontSize - 2) : s.sumFontSize;
+        const sumFs         = compact ? Math.max(s.minText, s.sumFontSize - 2) : s.sumFontSize;
         const summaryH      = showSummary ? sumFs + 10 : 0;
 
         const mTop = (tiny ? 10 : compact ? 16 : MARGIN.top) + summaryH;
@@ -2086,6 +2113,7 @@ export class Visual implements IVisual {
         if (showSummary) {
             const st = g.append("text").classed("pareto-summary", true)
                 .attr("x", 0).attr("y", sumFs)
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", sumFs + "px")
                 .style("fill", isHC ? hcFg : s.sumColor)
                 .text(this.summaryText(p));
@@ -2151,6 +2179,7 @@ export class Visual implements IVisual {
                     .append("g").classed("abc-label", true);
                 const textos = etiquetas.append("text")
                     .attr("x", z => z.x0 + 4 + 3).attr("y", lfs + 3)
+                    // tipografia: px (readSettings ya pasó a px los pt del panel)
                     .style("font-size", lfs + "px").style("font-weight", "700")
                     .style("fill", z => isHC ? hcFg : (s.abcLabelColor || z.color))
                     // Without a background, a halo of the page colour: the cumulative line crosses zone C up there.
@@ -2191,6 +2220,7 @@ export class Visual implements IVisual {
         xAxis.selectAll("text")
             .attr("transform", "rotate(-40)")
             .style("text-anchor", "end")
+            // tipografia: px (readSettings ya pasó a px los pt del panel)
             .style("font-size", fs + "px")
             .style("fill", axisColor)
             .style("display", (_d, i) => (i % everyNth === 0 ? null : "none"));
@@ -2198,6 +2228,7 @@ export class Visual implements IVisual {
 
         const yAxisL = gp.append("g").classed("axis", true)
             .call(d3.axisLeft(yL).ticks(6).tickFormat(d => this.pct(Number(d), 0)));
+        // tipografia: px (readSettings ya pasó a px los pt del panel)
         yAxisL.selectAll("text").style("fill", axisColor).style("font-size", fs + "px");
         yAxisL.selectAll("line, path").style("stroke", axisColor);
 
@@ -2205,6 +2236,7 @@ export class Visual implements IVisual {
             const yAxisR = gp.append("g").classed("axis", true)
                 .attr("transform", `translate(${W},0)`)
                 .call(d3.axisRight(yR).ticks(tiny ? 2 : compact ? 3 : 5).tickFormat(d => this.pct(Number(d), 0)));
+            // tipografia: px (readSettings ya pasó a px los pt del panel)
             yAxisR.selectAll("text").style("fill", axisColor).style("font-size", fs + "px");
             yAxisR.selectAll("line, path").style("stroke", axisColor);
         }
@@ -2215,6 +2247,7 @@ export class Visual implements IVisual {
                 .attr("transform", `rotate(-90)`)
                 .attr("x", -H / 2).attr("y", -(M.left - 14))
                 .attr("text-anchor", "middle")
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", fs + "px").style("fill", axisColor)
                 .text(this.t("UI_AxisY", "% of total value"));
         }
@@ -2222,6 +2255,7 @@ export class Visual implements IVisual {
             gp.append("text")
                 .attr("x", W / 2).attr("y", H + baseBottom - 10)
                 .attr("text-anchor", "middle")
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", fs + "px").style("fill", axisColor)
                 .text(bins[0]?.named
                     ? (this.lastCatCol?.source?.displayName ?? "")
@@ -2350,6 +2384,7 @@ export class Visual implements IVisual {
                 .attr("x", b => curX(b) + curW / 2)
                 .attr("y", b => barTop(b) - 4)
                 .attr("text-anchor", "middle")
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", lfs + "px")
                 .style("fill", labelColor)
                 .text(b => (b.avgDiv > 1 ? "ø " : "") + (s.showPercent ? this.pct(hS(b), 1) : this.formatter("0.0").format(hS(b))));
@@ -2359,7 +2394,7 @@ export class Visual implements IVisual {
         // pp, not %: going from a 20% share to 23% is +3 pp, while "+3%" would read
         // as a 3% relative growth. Hidden when they do not fit the bars at all.
         if (p.hasCmp && s.cmpShowPills) {
-            const pfs = Math.max(8, Math.min(10, fs - 1));
+            const pfs = Math.max(s.minText, fs - 1);
             const texts = bins.map(b => b.cmpShare != null ? this.pp(b.pctShare - b.cmpShare) : "");
             const longest = d3.max(texts, x => x.length) ?? 0;
             const pillW = longest * pfs * 0.58 + 8;
@@ -2379,6 +2414,7 @@ export class Visual implements IVisual {
                     .attr("stroke", isHC ? hcFg : "none");
                 pill.append("text")
                     .attr("text-anchor", "middle").attr("dy", "0.35em")
+                    // tipografia: px (readSettings ya pasó a px los pt del panel)
                     .style("font-size", pfs + "px").style("font-weight", "600")
                     .style("fill", isHC ? hcFg : "#FFFFFF")
                     .text(d => d.txt);
@@ -2457,6 +2493,7 @@ export class Visual implements IVisual {
                 .classed("ref-label", true)
                 .attr("x", W - 4).attr("y", yH - 4)
                 .attr("text-anchor", "end")
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", this.fz(10) + "px").style("font-weight", "600").style("fill", refColor)
                 .style("paint-order", "stroke").style("stroke", isHC ? hcBg : "#FFFFFF")
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
@@ -2470,6 +2507,7 @@ export class Visual implements IVisual {
                 gp.append("text")
                     .attr("x", xV).attr("y", -4)
                     .attr("text-anchor", "middle")
+                    // tipografia: px (readSettings ya pasó a px los pt del panel)
                     .style("font-size", this.fz(10) + "px").style("fill", refColor)
                     .text(crossBin.label);
             }
@@ -2553,7 +2591,7 @@ export class Visual implements IVisual {
 
         const openMenu = (event: Event, b: BinDatum): void => {
             const rect = (event.currentTarget as SVGRectElement).getBoundingClientRect();
-            const selId = b.indices.length && this.lastCatCol
+            const selId = b.indices.length === 1 && this.lastCatCol   // varias entidades: menú del visual
                 ? (this.binSelIds(b, 1)[0] ?? null)
                 : null;
             this.selectionManager.showContextMenu(selId, {
@@ -2694,7 +2732,8 @@ export class Visual implements IVisual {
         const band = this.container.append("div").classed("pc-range", true)
             .style("position", "absolute").style("left", `${left}px`).style("top", `${top + y}px`)
             .style("width", `${W}px`).style("height", `${shortcutsOn ? 58 : 34}px`).style("z-index", "3")
-            .style("font-size", `${Math.max(9, fs - 1)}px`).style("line-height", "1").style("color", txt)
+            // tipografia: px (readSettings ya pasó a px los pt del panel)
+            .style("font-size", `${Math.max(this.settings.minText, fs - 1)}px`).style("line-height", "1").style("color", txt)
             .on("click", (e: MouseEvent) => e.stopPropagation());
         const abs = (cls: string) => band.append("div").classed(cls, true).style("position", "absolute");
         const trackY = 8;
@@ -2731,6 +2770,7 @@ export class Visual implements IVisual {
         let staleRow: d3.Selection<HTMLDivElement, unknown, null, undefined> | null = null;
         const pill = (parent: d3.Selection<HTMLDivElement, unknown, null, undefined>, text: string, on: boolean) => {
             const b = parent.append("button").attr("type", "button").text(text)
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font", "inherit").style("font-size", this.fz(10) + "px").style("line-height", "1").style("height", "18px")
                 .style("padding", "0 8px").style("border-radius", "9px").style("cursor", "pointer").style("white-space", "nowrap")
                 .style("border", `1px solid ${on ? accent : txt}`).style("background", on ? accent : "transparent")
@@ -3174,6 +3214,7 @@ export class Visual implements IVisual {
             .style("bottom", "0").style("padding", "8px 12px").style("z-index", "4")
             .style("background", hc ? (pal.background?.value ?? "#000000") : "#FDF3E7")
             .style("border-top", `1px solid ${hc ? (pal.foreground?.value ?? "#FFFFFF") : "#E8A020"}`)
+            // tipografia: px (readSettings ya pasó a px los pt del panel)
             .style("font-size", this.fz(11) + "px").style("color", hc ? (pal.foreground?.value ?? "#FFFFFF") : "#7A4E12")
             .style("line-height", "1.4");
 
@@ -3207,9 +3248,11 @@ export class Visual implements IVisual {
                 .style("justify-content", "center");
 
             const wrapper = indicator.append("div").style("text-align", "center");
+            // tipografia: px (readSettings ya pasó a px los pt del panel)
             wrapper.append("div").style("font-size", "28px").style("margin-bottom", "8px").text("⏳");
             wrapper.append("div")
                 .classed("loading-text", true)
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", this.fz(13) + "px")
                 .style("color", "#888");
         }
@@ -3438,7 +3481,8 @@ export class Visual implements IVisual {
                 if (it.kind === "line") ig.append("circle").attr("cx", x + 6).attr("cy", cy).attr("r", 2.5).attr("fill", it.color);
             }
             ig.append("text").attr("x", x + 16).attr("y", cy).attr("dominant-baseline", "central")
-                .style("font-size", fs + "px").style("fill", txt).text(it.label);
+                // tipografia: px (readSettings ya pasó a px los pt del panel)
+                .style("font-size", fs + "px").style("font-family", fontStack(s.legFont || s.chartFont || this.fuenteEstilo)).style("fill", txt).text(it.label);
             x += w + 14;
         }
     }

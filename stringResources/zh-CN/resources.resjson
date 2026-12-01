@@ -233,5 +233,8 @@
   "Enum_hc_on": "开",
   "Prop_accessibility_focusColor": "焦点颜色",
   "Prop_accessibility_focusWidth": "焦点宽度",
-  "Prop_accessibility_minTextSize": "最小文本大小"
+  "Prop_accessibility_minTextSize": "最小文本大小",
+  "Prop_axes_fontFamily": "字体",
+  "Prop_legend_fontFamily": "字体",
+  "Prop_smallMultiples_titleFontFamily": "标题字体"
 }

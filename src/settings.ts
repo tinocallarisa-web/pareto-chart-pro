@@ -1,6 +1,7 @@
 "use strict";
 
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 
 // ─── Aliases ──────────────────────────────────────────────────────────────────
@@ -11,6 +12,7 @@ import NumUpDown    = formattingSettings.NumUpDown;
 import TextInput    = formattingSettings.TextInput;
 import Model        = formattingSettings.Model;
 import AutoDropdown = formattingSettings.AutoDropdown;
+import FontPicker   = formattingSettings.FontPicker;
 
 // Every card and slice carries a displayNameKey: FormattingSettingsService gets the
 // localization manager, and the key resolves against stringResources/<locale>. The
@@ -97,11 +99,12 @@ export class AxesCard extends SimpleCard {
 
     axisColor  = new ColorPicker({ name: "axisColor",  displayName: "Axis text color", displayNameKey: "Prop_axes_axisColor", value: { value: "#444444" } });
     gridColor  = new ColorPicker({ name: "gridColor",  displayName: "Grid color",      displayNameKey: "Prop_axes_gridColor", value: { value: "#e0e0e0" } });
-    fontSize   = new NumUpDown({ name: "fontSize",     displayName: "Font size",       displayNameKey: "Prop_axes_fontSize", value: 11 });
+    fontSize   = new NumUpDown({ name: "fontSize",     displayName: "Font size",       displayNameKey: "Prop_axes_fontSize", value: TEXT_DEFAULTS.axis });   // pt (antes px)
+    fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_axes_fontFamily", value: FONT_STACK });
     showXLabel = new ToggleSwitch({ name: "showXLabel", displayName: "Show X axis label", displayNameKey: "Prop_axes_showXLabel", value: true });
     showYLabel = new ToggleSwitch({ name: "showYLabel", displayName: "Show Y axis label", displayNameKey: "Prop_axes_showYLabel", value: true });
 
-    slices = [this.axisColor, this.gridColor, this.fontSize, this.showXLabel, this.showYLabel];
+    slices = [this.axisColor, this.gridColor, this.fontFamily, this.fontSize, this.showXLabel, this.showYLabel];
 }
 
 // ─── Range bar (1.7) ──────────────────────────────────────────────────────────
@@ -167,7 +170,7 @@ export class SummaryCard extends SimpleCard {
     displayNameKey = "Obj_summary";
 
     show     = new ToggleSwitch({ name: "show",     displayName: "Show summary", displayNameKey: "Prop_summary_show", value: true });
-    fontSize = new NumUpDown({    name: "fontSize", displayName: "Font size",    displayNameKey: "Prop_summary_fontSize", value: 12 });
+    fontSize = new NumUpDown({    name: "fontSize", displayName: "Font size",    displayNameKey: "Prop_summary_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt (antes 12 px)
     color    = new ColorPicker({  name: "color",    displayName: "Color",        displayNameKey: "Prop_summary_color", value: { value: "#333333" } });
 
     slices = [this.show, this.fontSize, this.color];
@@ -200,7 +203,8 @@ export class SmallMultiplesCard extends SimpleCard {
     // spacing before 1.7, and the title stays bold as it was.
     columns       = new NumUpDown({   name: "columns",       displayName: "Columns (0 = automatic)", displayNameKey: "Prop_smallMultiples_columns", value: 0 });
     gap           = new NumUpDown({   name: "gap",           displayName: "Space between panels", displayNameKey: "Prop_smallMultiples_gap", value: 14 });
-    titleFontSize = new NumUpDown({   name: "titleFontSize", displayName: "Title size", displayNameKey: "Prop_smallMultiples_titleFontSize", value: 12 });
+    titleFontSize = new NumUpDown({   name: "titleFontSize", displayName: "Title size", displayNameKey: "Prop_smallMultiples_titleFontSize", value: TEXT_DEFAULTS.smTitle });   // pt
+    titleFontFamily = new FontPicker({ name: "titleFontFamily", displayName: "Title font", displayNameKey: "Prop_smallMultiples_titleFontFamily", value: FONT_STACK });
     titleColor    = new ColorPicker({ name: "titleColor",    displayName: "Title color", displayNameKey: "Prop_smallMultiples_titleColor", value: { value: "#333333" } });
     titleBold     = new ToggleSwitch({ name: "titleBold",    displayName: "Bold title", displayNameKey: "Prop_smallMultiples_titleBold", value: true });
     titleAlign    = new AutoDropdown({ name: "titleAlign",   displayName: "Title alignment", displayNameKey: "Prop_smallMultiples_titleAlign", value: "left" });
@@ -208,7 +212,7 @@ export class SmallMultiplesCard extends SimpleCard {
     border        = new ToggleSwitch({ name: "border",       displayName: "Panel border", displayNameKey: "Prop_smallMultiples_border", value: false });
     borderColor   = new ColorPicker({ name: "borderColor",   displayName: "Panel border color", displayNameKey: "Prop_smallMultiples_borderColor", value: { value: "#E1DFDD" } });
 
-    slices = [this.columns, this.gap, this.titleFontSize, this.titleColor, this.titleBold, this.titleAlign,
+    slices = [this.columns, this.gap, this.titleFontFamily, this.titleFontSize, this.titleColor, this.titleBold, this.titleAlign,
         this.background, this.border, this.borderColor];
 }
 
@@ -244,7 +248,7 @@ export class ValueLabelsCard extends SimpleCard {
     displayNameKey = "Obj_valueLabels";
 
     show        = new ToggleSwitch({ name: "show",        displayName: "Show",        displayNameKey: "Prop_valueLabels_show", value: true });
-    fontSize    = new NumUpDown({ name: "fontSize",       displayName: "Font size",   displayNameKey: "Prop_valueLabels_fontSize", value: 10 });
+    fontSize    = new NumUpDown({ name: "fontSize",       displayName: "Font size",   displayNameKey: "Prop_valueLabels_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt
     color       = new ColorPicker({ name: "color",        displayName: "Color",       displayNameKey: "Prop_valueLabels_color", value: { value: "#444444" } });
     showPercent = new ToggleSwitch({ name: "showPercent", displayName: "Show % sign", displayNameKey: "Prop_valueLabels_showPercent", value: true });
 
@@ -270,9 +274,10 @@ export class LegendCard extends SimpleCard {
     displayNameKey = "Obj_legend";
     show     = new ToggleSwitch({ name: "show", displayName: "Show legend", displayNameKey: "Prop_legend_show", value: false });
     position = new AutoDropdown({ name: "position", displayName: "Position", displayNameKey: "Prop_legend_position", value: "top" });
-    fontSize = new NumUpDown({ name: "fontSize", displayName: "Font size", displayNameKey: "Prop_legend_fontSize", value: 10 });
+    fontSize = new NumUpDown({ name: "fontSize", displayName: "Font size", displayNameKey: "Prop_legend_fontSize", value: TEXT_DEFAULTS.legend });   // pt
+    fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_legend_fontFamily", value: FONT_STACK });
     color    = new ColorPicker({ name: "color", displayName: "Text color", displayNameKey: "Prop_legend_color", value: { value: "#605E5C" } });
-    slices = [this.show, this.position, this.fontSize, this.color];
+    slices = [this.show, this.position, this.fontFamily, this.fontSize, this.color];
 }
 
 // ─── Accessibility (1.8) ──────────────────────────────────────────────────────
@@ -284,7 +289,7 @@ export class AccessibilityCard extends SimpleCard {
     highContrast = new AutoDropdown({ name: "highContrast", displayName: "High contrast", displayNameKey: "Prop_accessibility_highContrast", value: "auto" });
     focusColor   = new ColorPicker({ name: "focusColor", displayName: "Focus color", displayNameKey: "Prop_accessibility_focusColor", value: { value: "#000000" } });
     focusWidth   = new NumUpDown({ name: "focusWidth", displayName: "Focus width", displayNameKey: "Prop_accessibility_focusWidth", value: 3 });
-    minTextSize  = new NumUpDown({ name: "minTextSize", displayName: "Minimum text size", displayNameKey: "Prop_accessibility_minTextSize", value: 6 });
+    minTextSize  = new NumUpDown({ name: "minTextSize", displayName: "Minimum text size", displayNameKey: "Prop_accessibility_minTextSize", value: TEXT_DEFAULTS.minText });   // pt
     slices = [this.highContrast, this.focusColor, this.focusWidth, this.minTextSize];
 }
 
