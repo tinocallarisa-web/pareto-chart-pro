@@ -36,6 +36,7 @@ P = {
 "Line 2 width": ["Espessura da linha 2", "Épaisseur de la ligne 2", "Stärke Linie 2", "Spessore linea 2", "Dikte lijn 2", "Grubość linii 2", "線 2 の太さ", "线 2 粗细", "선 2 두께", "Grosor de la línea 2"],
 "Line 3 width (Pro)": ["Espessura da linha 3 (Pro)", "Épaisseur de la ligne 3 (Pro)", "Stärke Linie 3 (Pro)", "Spessore linea 3 (Pro)", "Dikte lijn 3 (Pro)", "Grubość linii 3 (Pro)", "線 3 の太さ (Pro)", "线 3 粗细 (Pro)", "선 3 두께 (Pro)", "Grosor de la línea 3 (Pro)"],
 "Label font size": ["Tamanho da fonte do rótulo", "Taille de police de l'étiquette", "Schriftgröße der Beschriftung", "Dimensione carattere etichetta", "Tekengrootte van label", "Rozmiar czcionki etykiety", "ラベルのフォント サイズ", "标签字号", "레이블 글꼴 크기", "Tamaño de fuente de la etiqueta"],
+"Bold label": ["Rótulo em negrito", "Étiquette en gras", "Beschriftung fett", "Etichetta in grassetto", "Label vet", "Pogrubiona etykieta", "ラベルを太字", "标签加粗", "굵은 레이블", "Etiqueta en negrita"],
 "Label font": ["Fonte do rótulo", "Police de l'étiquette", "Beschriftungsschriftart", "Carattere etichetta", "Lettertype van label", "Czcionka etykiety", "ラベルのフォント", "标签字体", "레이블 글꼴", "Fuente de la etiqueta"],
 "Title font": ["Fonte do título", "Police du titre", "Titelschriftart", "Carattere del titolo", "Lettertype van titel", "Czcionka tytułu", "タイトルのフォント", "标题字体", "제목 글꼴", "Fuente del título"],
 "Font size": ["Tamanho da fonte", "Taille de police", "Schriftgröße", "Dimensione carattere", "Tekengrootte", "Rozmiar czcionki", "フォント サイズ", "字号", "글꼴 크기", "Tamaño de fuente"],

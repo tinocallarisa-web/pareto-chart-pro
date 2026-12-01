@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Épaisseur de la ligne 2",
   "Prop_referenceLines_ref3Width": "Épaisseur de la ligne 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Police de l'étiquette",
-  "Prop_referenceLines_labelFontSize": "Taille de police de l’étiquette"
+  "Prop_referenceLines_labelFontSize": "Taille de police de l’étiquette",
+  "Prop_referenceLines_labelBold": "Étiquette en gras"
 }

@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Spessore linea 2",
   "Prop_referenceLines_ref3Width": "Spessore linea 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Carattere etichetta",
-  "Prop_referenceLines_labelFontSize": "Dimensione carattere etichetta"
+  "Prop_referenceLines_labelFontSize": "Dimensione carattere etichetta",
+  "Prop_referenceLines_labelBold": "Etichetta in grassetto"
 }

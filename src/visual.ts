@@ -155,6 +155,7 @@ interface Settings {
     ref3Width:    number;
     refFont:      string;
     refFontSize:  number;
+    refBold:      boolean;
     // valueLabels group
     showLabels:   boolean;
     labelFontSize:number;
@@ -358,6 +359,7 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         ref3Width:    Math.min(6, Math.max(0.5, num("referenceLines", "ref3Width", 1.5))),
         refFont:      txt("referenceLines", "labelFontFamily", ""),
         refFontSize:  num("referenceLines", "labelFontSize", TEXT_DEFAULTS.axis),
+        refBold:      boo("referenceLines", "labelBold", true),
 
         showLabels:    boo("valueLabels", "show",          true),
         labelFontSize: num("valueLabels", "fontSize",      TEXT_DEFAULTS.dataLabel),
@@ -2528,7 +2530,7 @@ export class Visual implements IVisual {
                 .attr("x", W - 4).attr("y", yH - 4)
                 .attr("text-anchor", "end")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
-                .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", "600").style("fill", refColor)
+                .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", s.refBold ? "600" : "400").style("fill", refColor)
                 .style("paint-order", "stroke").style("stroke", isHC ? hcBg : "#FFFFFF")
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
                 .text(ref.label || this.pct(ref.value, 0));
@@ -2542,7 +2544,7 @@ export class Visual implements IVisual {
                     .attr("x", xV).attr("y", -4)
                     .attr("text-anchor", "middle")
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
-                    .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("fill", refColor)
+                    .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", s.refBold ? "600" : "400").style("fill", refColor)
                     .text(crossBin.label);
             }
         });

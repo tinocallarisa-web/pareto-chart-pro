@@ -161,13 +161,14 @@ export class ReferenceLinesCard extends SimpleCard {
     // 1.9: fuente y tamaño de las etiquetas (antes los de los ejes; sin elegir, los siguen).
     labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_referenceLines_labelFontFamily", value: FONT_STACK });
     labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis });
+    labelBold       = new ToggleSwitch({ name: "labelBold", displayName: "Bold label", displayNameKey: "Prop_referenceLines_labelBold", value: true });
     ref3Width = new NumUpDown({ name: "ref3Width",   displayName: "Line 3 width (Pro)", displayNameKey: "Prop_referenceLines_ref3Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
     slices = [
         this.showRef1, this.ref1Value, this.ref1Color, this.ref1Label, this.ref1Width,
         this.showRef2, this.ref2Value, this.ref2Color, this.ref2Label, this.ref2Width,
         this.showRef3, this.ref3Value, this.ref3Color, this.ref3Label, this.ref3Width,
-        this.labelFontFamily, this.labelFontSize,
+        this.labelFontFamily, this.labelFontSize, this.labelBold,
     ];
 }
 

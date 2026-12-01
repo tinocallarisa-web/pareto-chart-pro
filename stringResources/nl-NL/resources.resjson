@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Dikte lijn 2",
   "Prop_referenceLines_ref3Width": "Dikte lijn 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Lettertype van label",
-  "Prop_referenceLines_labelFontSize": "Tekengrootte label"
+  "Prop_referenceLines_labelFontSize": "Tekengrootte label",
+  "Prop_referenceLines_labelBold": "Label vet"
 }

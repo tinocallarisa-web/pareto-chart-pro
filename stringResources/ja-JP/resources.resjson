@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "線 2 の太さ",
   "Prop_referenceLines_ref3Width": "線 3 の太さ (Pro)",
   "Prop_referenceLines_labelFontFamily": "ラベルのフォント",
-  "Prop_referenceLines_labelFontSize": "ラベルのフォント サイズ"
+  "Prop_referenceLines_labelFontSize": "ラベルのフォント サイズ",
+  "Prop_referenceLines_labelBold": "ラベルを太字"
 }

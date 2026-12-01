@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Stärke Linie 2",
   "Prop_referenceLines_ref3Width": "Stärke Linie 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Beschriftungsschriftart",
-  "Prop_referenceLines_labelFontSize": "Schriftgröße der Beschriftung"
+  "Prop_referenceLines_labelFontSize": "Schriftgröße der Beschriftung",
+  "Prop_referenceLines_labelBold": "Beschriftung fett"
 }

@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Espessura da linha 2",
   "Prop_referenceLines_ref3Width": "Espessura da linha 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Fonte do rótulo",
-  "Prop_referenceLines_labelFontSize": "Tamanho da fonte do rótulo"
+  "Prop_referenceLines_labelFontSize": "Tamanho da fonte do rótulo",
+  "Prop_referenceLines_labelBold": "Rótulo em negrito"
 }

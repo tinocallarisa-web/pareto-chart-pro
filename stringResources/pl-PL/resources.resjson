@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Grubość linii 2",
   "Prop_referenceLines_ref3Width": "Grubość linii 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Czcionka etykiety",
-  "Prop_referenceLines_labelFontSize": "Rozmiar czcionki etykiety"
+  "Prop_referenceLines_labelFontSize": "Rozmiar czcionki etykiety",
+  "Prop_referenceLines_labelBold": "Pogrubiona etykieta"
 }

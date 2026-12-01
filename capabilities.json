@@ -625,6 +625,13 @@
           "type": {
             "numeric": true
           }
+        },
+        "labelBold": {
+          "displayName": "Bold label",
+          "displayNameKey": "Prop_referenceLines_labelBold",
+          "type": {
+            "bool": true
+          }
         }
       }
     },

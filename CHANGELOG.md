@@ -14,7 +14,7 @@
   bars the change shrinks to fit, and is left out only when it does not fit even at *Minimum text size*.
 
 - **Reference lines: width and label font.** *Line 1 / 2 / 3 width* (0.5–6, 1.5 as before; the dashes grow with it),
-  *Label font* and *Label font size* (9 pt; before they followed the axes).
+  *Label font*, *Label font size* (9 pt; before they followed the axes) and *Bold label* (on, as before).
 
 ### Fixed
 - **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and

@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Grosor de la línea 2",
   "Prop_referenceLines_ref3Width": "Grosor de la línea 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Fuente de la etiqueta",
-  "Prop_referenceLines_labelFontSize": "Tamaño de fuente de la etiqueta"
+  "Prop_referenceLines_labelFontSize": "Tamaño de fuente de la etiqueta",
+  "Prop_referenceLines_labelBold": "Etiqueta en negrita"
 }

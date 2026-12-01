@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "선 2 두께",
   "Prop_referenceLines_ref3Width": "선 3 두께 (Pro)",
   "Prop_referenceLines_labelFontFamily": "레이블 글꼴",
-  "Prop_referenceLines_labelFontSize": "레이블 글꼴 크기"
+  "Prop_referenceLines_labelFontSize": "레이블 글꼴 크기",
+  "Prop_referenceLines_labelBold": "굵은 레이블"
 }

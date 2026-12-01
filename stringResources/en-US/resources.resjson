@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "Line 2 width",
   "Prop_referenceLines_ref3Width": "Line 3 width (Pro)",
   "Prop_referenceLines_labelFontFamily": "Label font",
-  "Prop_referenceLines_labelFontSize": "Label font size"
+  "Prop_referenceLines_labelFontSize": "Label font size",
+  "Prop_referenceLines_labelBold": "Bold label"
 }

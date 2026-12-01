@@ -247,5 +247,6 @@
   "Prop_referenceLines_ref2Width": "线 2 粗细",
   "Prop_referenceLines_ref3Width": "线 3 粗细 (Pro)",
   "Prop_referenceLines_labelFontFamily": "标签字体",
-  "Prop_referenceLines_labelFontSize": "标签字号"
+  "Prop_referenceLines_labelFontSize": "标签字号",
+  "Prop_referenceLines_labelBold": "标签加粗"
 }
