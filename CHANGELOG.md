@@ -1,7 +1,7 @@
 # Changelog — Pareto Chart Pro
 
 
-## [1.9.0.0] — unreleased
+## [1.9.0.0] — 2026-12-01
 
 ### Added
 - **A font picker for every text**, as in the native visuals: *Axes → Font* (axes, reference line labels and the rest of
