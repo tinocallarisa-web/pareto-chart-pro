@@ -2412,9 +2412,13 @@ export class Visual implements IVisual {
         // pp, not %: going from a 20% share to 23% is +3 pp, while "+3%" would read
         // as a 3% relative growth. Hidden when they do not fit the bars at all.
         if (p.hasCmp && s.cmpShowPills) {
-            const pfs = Math.max(s.minText, s.cmpPillSize);   // 1.9: su propio tamaño (antes el de los ejes − 1)
             const texts = bins.map(b => b.cmpShare != null ? this.pp(b.pctShare - b.cmpShare) : "");
             const longest = d3.max(texts, x => x.length) ?? 0;
+            // 1.9: su propio tamaño (antes el de los ejes − 1) como MÁXIMO: si no cabe en la barra, encoge hasta caber, y
+            // solo se omite si ni con el mínimo de Accesibilidad entra (al estrenar el tamaño propio, 9 pt no cabía en
+            // barras estrechas y las píldoras desaparecían; Tino, 01-12-2026).
+            const cabePfs = longest > 0 ? (xScale.step() + 2 - 8) / (longest * 0.58) : s.cmpPillSize;
+            const pfs = Math.max(s.minText, Math.min(s.cmpPillSize, cabePfs));
             const pillW = longest * pfs * 0.58 + 8;
             if (pillW <= xScale.step() + 2) {
                 const pill = gp.selectAll(".cmp-pill")

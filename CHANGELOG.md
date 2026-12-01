@@ -10,8 +10,8 @@
   Editorial), then Power BI's.
 
 - **The change values (pp) of the comparison are configurable** (Pro): *Comparison → Change font*, *Change font size*
-  (9 pt by default; before, one less than the axes) and *Bold change* (on, as before). When they do not fit the bars they
-  are still left out, as before.
+  (9 pt by default; before, one less than the axes) and *Bold change* (on, as before). The size is a maximum: on narrow
+  bars the change shrinks to fit, and is left out only when it does not fit even at *Minimum text size*.
 
 ### Fixed
 - **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and
