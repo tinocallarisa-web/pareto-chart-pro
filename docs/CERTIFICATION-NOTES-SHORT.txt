@@ -35,7 +35,8 @@ visual is inserted with no fields. Never in the selection callback or while
 dragging. Range bar: applyJsonFilter as a bar click; never reapplied alone.
 
 PRIVACY: no external calls or telemetry; privileges: []. No localStorage or
-cookies. Licensing only via IVisualLicenseManager (pareto-chart-pro-tcviz);
+cookies. Licensing only via IVisualLicenseManager (plan pareto-pro-2026; legacy
+pareto-chart-pro-tcviz also accepted);
 Active and Warning accepted. No purchase UI.
 
 RENDERING EVENTS: 1 Started + 1 Finished/Failed per update(). Dragging calls

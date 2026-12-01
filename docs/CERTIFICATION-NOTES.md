@@ -78,7 +78,7 @@ groups several entities. See CHANGELOG.md.
 - **Visual Name:** Pareto Chart Pro
 - **GUID:** ParetoChartPro1A2B3C4D5E6F7A8B9C0D
 - **Version:** 1.9.0.0
-- **Plan ID / spIdentifier:** pareto-chart-pro-tcviz
+- **Plan ID / spIdentifier:** `pareto-pro-2026` (on sale); the legacy `pareto-chart-pro-tcviz` is also accepted
 - **Certification Branch:** https://github.com/tinocallarisa-web/pareto-chart-pro/tree/certification
 - **Support URL:** https://tinocallarisa-web.github.io/pareto-chart-pro/support.html
 - **Privacy URL:** https://tinocallarisa-web.github.io/pareto-chart-pro/privacy.html
@@ -152,7 +152,7 @@ Free tier:
 - Accessibility card: high contrast `auto` / `on`, focus colour and width, minimum text size
 - Summary sentence, named bars (30 entities or fewer), 12 languages, model number formats
 
-Pro tier (plan `pareto-chart-pro-tcviz`):
+Pro tier (plan `pareto-pro-2026`):
 - Custom bin size 1–20% (up to 100 bars)
 - Outlier exclusion (top/bottom % trimming)
 - Value labels on bars
@@ -228,7 +228,7 @@ for segment continuation.
    to the 80% cumulative threshold.
 
 ### Pro tier
-1. Assign a test account an active `pareto-chart-pro-tcviz` plan.
+1. Assign a test account an active `pareto-pro-2026` plan.
 2. `Format Pane → Pareto → Bars with names → Bins of entities`, then `Bin size %` — set 5% and confirm 20 bars.
    `Vital few by name + rest` names every entity up to 80% (`Max named bars`, 10–50).
 3. `Exclude top %` / `Exclude bottom %` — confirm entities are trimmed before binning.
