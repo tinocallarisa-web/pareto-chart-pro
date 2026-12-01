@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Minimalny rozmiar tekstu",
   "Prop_axes_fontFamily": "Czcionka",
   "Prop_legend_fontFamily": "Czcionka",
-  "Prop_smallMultiples_titleFontFamily": "Czcionka tytułu"
+  "Prop_smallMultiples_titleFontFamily": "Czcionka tytułu",
+  "Prop_valueLabels_fontFamily": "Czcionka",
+  "Prop_summary_fontFamily": "Czcionka",
+  "Prop_abcZones_labelFontFamily": "Czcionka etykiety"
 }

@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "최소 텍스트 크기",
   "Prop_axes_fontFamily": "글꼴",
   "Prop_legend_fontFamily": "글꼴",
-  "Prop_smallMultiples_titleFontFamily": "제목 글꼴"
+  "Prop_smallMultiples_titleFontFamily": "제목 글꼴",
+  "Prop_valueLabels_fontFamily": "글꼴",
+  "Prop_summary_fontFamily": "글꼴",
+  "Prop_abcZones_labelFontFamily": "레이블 글꼴"
 }

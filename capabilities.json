@@ -610,6 +610,15 @@
             "numeric": true
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_summary_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "color": {
           "displayName": "Color",
           "displayNameKey": "Prop_summary_color",
@@ -911,6 +920,15 @@
             }
           }
         },
+        "labelFontFamily": {
+          "displayName": "Label font",
+          "displayNameKey": "Prop_abcZones_labelFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "labelColor": {
           "displayName": "Label colour",
           "displayNameKey": "Prop_abcZones_labelColor",
@@ -959,6 +977,15 @@
           "type": {
             "formatting": {
               "fontSize": true
+            }
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_valueLabels_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
             }
           }
         },

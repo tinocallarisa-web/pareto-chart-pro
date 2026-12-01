@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "最小文本大小",
   "Prop_axes_fontFamily": "字体",
   "Prop_legend_fontFamily": "字体",
-  "Prop_smallMultiples_titleFontFamily": "标题字体"
+  "Prop_smallMultiples_titleFontFamily": "标题字体",
+  "Prop_valueLabels_fontFamily": "字体",
+  "Prop_summary_fontFamily": "字体",
+  "Prop_abcZones_labelFontFamily": "标签字体"
 }

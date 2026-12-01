@@ -99,6 +99,9 @@ interface Settings {
     chartFont:    string;
     legFont:      string;
     smTitleFont:  string;
+    labelFont:    string;
+    sumFont:      string;
+    abcFont:      string;
     // accessibility (1.8)
     hcMode:       string;
     focusColor:   string;
@@ -398,6 +401,9 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         chartFont:      txt("axes", "fontFamily", ""),
         legFont:        txt("legend", "fontFamily", ""),
         smTitleFont:    txt("smallMultiples", "titleFontFamily", ""),
+        labelFont:      txt("valueLabels", "fontFamily", ""),
+        sumFont:        txt("summary", "fontFamily", ""),
+        abcFont:        txt("abcZones", "labelFontFamily", ""),
     };
     // Tamaño mínimo de texto (Accesibilidad, 1.8): ninguna fuente que elige el usuario baja de él.
     for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize"] as const) {
@@ -1819,7 +1825,11 @@ export class Visual implements IVisual {
     }
 
     /** Fuente fija del visual con el tamaño mínimo de Accesibilidad (1.8). */
-    private fz(px: number): number { return Math.max(this.settings?.minText ?? 6, px); }
+    /** Texto propio de tamaño fijo (avisos, deslizador): también encoge con el visual, nunca bajo el mínimo. */
+    private fz(px: number): number { return Math.max(this.settings?.minText ?? 8, px * this.escalaTexto); }
+
+    /** Fuente de un texto: la suya, si no la del gráfico (Ejes), si no la del estilo, si no la de Power BI. */
+    private fuente(propia: string): string { return fontStack(propia || this.settings?.chartFont || this.fuenteEstilo); }
 
     // ── Resolve color (high contrast aware) ───────────────────────────────────
     private resolveColor(userColor: string, hcColor: string, isHighContrast: boolean): string {
@@ -2115,6 +2125,7 @@ export class Visual implements IVisual {
                 .attr("x", 0).attr("y", sumFs)
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", sumFs + "px")
+                .style("font-family", this.fuente(s.sumFont))
                 .style("fill", isHC ? hcFg : s.sumColor)
                 .text(this.summaryText(p));
             this.fitText(st.node(), VW);
@@ -2172,7 +2183,7 @@ export class Visual implements IVisual {
                 .attr("stroke", isHC ? hcFg : "none")
                 .attr("stroke-dasharray", isHC ? "3,3" : null);
             if (s.abcLabels) {
-                const lfs = Math.max(s.minText, 7, Math.min(24, s.abcLabelSize || 10));
+                const lfs = Math.max(s.minText, s.abcLabelSize);   // sin suelo fijo de 7 px: el del panel
                 const bgOp = isHC ? 1 : Math.max(0, Math.min(100, s.abcLabelBgOpacity)) / 100;
                 const bg = isHC ? hcBg : (s.abcLabelBg || "#FFFFFF");
                 const etiquetas = zg.selectAll("g.abc-label").data(zones.filter(z => z.x1 - z.x0 > lfs * 3.4)).enter()
@@ -2180,7 +2191,7 @@ export class Visual implements IVisual {
                 const textos = etiquetas.append("text")
                     .attr("x", z => z.x0 + 4 + 3).attr("y", lfs + 3)
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
-                    .style("font-size", lfs + "px").style("font-weight", "700")
+                    .style("font-size", lfs + "px").style("font-family", this.fuente(s.abcFont)).style("font-weight", "700")
                     .style("fill", z => isHC ? hcFg : (s.abcLabelColor || z.color))
                     // Without a background, a halo of the page colour: the cumulative line crosses zone C up there.
                     .style("paint-order", "stroke").style("stroke", bgOp > 0 ? "none" : bg)
@@ -2371,7 +2382,7 @@ export class Visual implements IVisual {
         let labelH = 0;
         // Solo si caben en su barra: en un mosaico estrecho se pisaban ("3.5%3.5%…"). El dato sigue en el tooltip.
         // Accesibilidad (1.8): el tamaño mínimo manda también sobre el ajuste al ancho de la barra.
-        const lfsPrev = Math.max(s.minText, 7, Math.min(s.labelFontSize, curW * 0.4));
+        const lfsPrev = Math.max(s.minText, Math.min(s.labelFontSize, curW * 0.4));
         const caben   = bins.every(b => (s.showPercent ? this.pct(b.pctShare, 1) : this.formatter("0.0").format(b.pctShare)).length * lfsPrev * 0.58 <= curW + 2);
         if (s.showLabels && this.previewOf("value labels") && caben) {
             const labelColor = this.resolveColor(s.labelColor, hcFg, isHC);
@@ -2386,6 +2397,7 @@ export class Visual implements IVisual {
                 .attr("text-anchor", "middle")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", lfs + "px")
+                .style("font-family", this.fuente(s.labelFont))
                 .style("fill", labelColor)
                 .text(b => (b.avgDiv > 1 ? "ø " : "") + (s.showPercent ? this.pct(hS(b), 1) : this.formatter("0.0").format(hS(b))));
         }
@@ -2494,7 +2506,7 @@ export class Visual implements IVisual {
                 .attr("x", W - 4).attr("y", yH - 4)
                 .attr("text-anchor", "end")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
-                .style("font-size", this.fz(10) + "px").style("font-weight", "600").style("fill", refColor)
+                .style("font-size", fs + "px").style("font-weight", "600").style("fill", refColor)   // tamaño de los ejes (antes 10 px fijos)
                 .style("paint-order", "stroke").style("stroke", isHC ? hcBg : "#FFFFFF")
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
                 .text(ref.label || this.pct(ref.value, 0));
@@ -2508,7 +2520,7 @@ export class Visual implements IVisual {
                     .attr("x", xV).attr("y", -4)
                     .attr("text-anchor", "middle")
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
-                    .style("font-size", this.fz(10) + "px").style("fill", refColor)
+                    .style("font-size", fs + "px").style("fill", refColor)
                     .text(crossBin.label);
             }
         });

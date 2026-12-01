@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Minimale tekstgrootte",
   "Prop_axes_fontFamily": "Lettertype",
   "Prop_legend_fontFamily": "Lettertype",
-  "Prop_smallMultiples_titleFontFamily": "Lettertype van titel"
+  "Prop_smallMultiples_titleFontFamily": "Lettertype van titel",
+  "Prop_valueLabels_fontFamily": "Lettertype",
+  "Prop_summary_fontFamily": "Lettertype",
+  "Prop_abcZones_labelFontFamily": "Lettertype van label"
 }

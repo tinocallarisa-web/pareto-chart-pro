@@ -32,6 +32,7 @@ P = {
 "Axis text color": ["Cor do texto dos eixos", "Couleur du texte des axes", "Textfarbe der Achsen", "Colore testo degli assi", "Tekstkleur assen", "Kolor tekstu osi", "軸のテキストの色", "轴文本颜色", "축 텍스트 색"],
 "Grid color": ["Cor da grade", "Couleur du quadrillage", "Rasterfarbe", "Colore griglia", "Rasterkleur", "Kolor siatki", "グリッドの色", "网格颜色", "눈금선 색"],
 "Font": ["Fonte", "Police", "Schriftart", "Carattere", "Lettertype", "Czcionka", "フォント", "字体", "글꼴", "Fuente"],
+"Label font": ["Fonte do rótulo", "Police de l'étiquette", "Beschriftungsschriftart", "Carattere etichetta", "Lettertype van label", "Czcionka etykiety", "ラベルのフォント", "标签字体", "레이블 글꼴", "Fuente de la etiqueta"],
 "Title font": ["Fonte do título", "Police du titre", "Titelschriftart", "Carattere del titolo", "Lettertype van titel", "Czcionka tytułu", "タイトルのフォント", "标题字体", "제목 글꼴", "Fuente del título"],
 "Font size": ["Tamanho da fonte", "Taille de police", "Schriftgröße", "Dimensione carattere", "Tekengrootte", "Rozmiar czcionki", "フォント サイズ", "字号", "글꼴 크기", "Tamaño de fuente"],
 "Show X axis label": ["Mostrar rótulo do eixo X", "Afficher le titre de l’axe X", "X-Achsenbeschriftung anzeigen", "Mostra etichetta asse X", "Label X-as weergeven", "Pokaż etykietę osi X", "X 軸ラベルを表示", "显示 X 轴标签", "X축 레이블 표시"],

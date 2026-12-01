@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Minimum text size",
   "Prop_axes_fontFamily": "Font",
   "Prop_legend_fontFamily": "Font",
-  "Prop_smallMultiples_titleFontFamily": "Title font"
+  "Prop_smallMultiples_titleFontFamily": "Title font",
+  "Prop_valueLabels_fontFamily": "Font",
+  "Prop_summary_fontFamily": "Font",
+  "Prop_abcZones_labelFontFamily": "Label font"
 }

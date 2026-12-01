@@ -171,9 +171,10 @@ export class SummaryCard extends SimpleCard {
 
     show     = new ToggleSwitch({ name: "show",     displayName: "Show summary", displayNameKey: "Prop_summary_show", value: true });
     fontSize = new NumUpDown({    name: "fontSize", displayName: "Font size",    displayNameKey: "Prop_summary_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt (antes 12 px)
+    fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_summary_fontFamily", value: FONT_STACK });
     color    = new ColorPicker({  name: "color",    displayName: "Color",        displayNameKey: "Prop_summary_color", value: { value: "#333333" } });
 
-    slices = [this.show, this.fontSize, this.color];
+    slices = [this.show, this.fontFamily, this.fontSize, this.color];
 }
 
 // ─── Comparison Card (Pro) ────────────────────────────────────────────────────
@@ -232,13 +233,14 @@ export class AbcZonesCard extends SimpleCard {
     zoneOpacity = new NumUpDown({ name: "zoneOpacity", displayName: "Zone opacity %", displayNameKey: "Prop_abcZones_zoneOpacity", value: 12 });
     showLabels = new ToggleSwitch({ name: "showLabels", displayName: "Show zone labels", displayNameKey: "Prop_abcZones_showLabels", value: true });
     // 1.7, as in Bubble & Scatter: the labels sit over the bars and the line, so their size and background matter.
-    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: 10 });
+    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: TEXT_DEFAULTS.dataLabel });   // pt (antes 10 px)
+    labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_abcZones_labelFontFamily", value: FONT_STACK });
     labelColor     = new ColorPicker({ name: "labelColor",     displayName: "Label colour", displayNameKey: "Prop_abcZones_labelColor", value: { value: "" } });
     labelBg        = new ColorPicker({ name: "labelBg",        displayName: "Label background", displayNameKey: "Prop_abcZones_labelBg", value: { value: "#FFFFFF" } });
     labelBgOpacity = new NumUpDown({   name: "labelBgOpacity", displayName: "Label background opacity %", displayNameKey: "Prop_abcZones_labelBgOpacity", value: 85 });
 
     slices = [this.show, this.aCut, this.bCut, this.aColor, this.bColor, this.cColor, this.zoneOpacity, this.showLabels,
-        this.labelSize, this.labelColor, this.labelBg, this.labelBgOpacity];
+        this.labelFontFamily, this.labelSize, this.labelColor, this.labelBg, this.labelBgOpacity];
 }
 
 // ─── Value Labels Card ────────────────────────────────────────────────────────
@@ -249,10 +251,11 @@ export class ValueLabelsCard extends SimpleCard {
 
     show        = new ToggleSwitch({ name: "show",        displayName: "Show",        displayNameKey: "Prop_valueLabels_show", value: true });
     fontSize    = new NumUpDown({ name: "fontSize",       displayName: "Font size",   displayNameKey: "Prop_valueLabels_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt
+    fontFamily  = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_valueLabels_fontFamily", value: FONT_STACK });
     color       = new ColorPicker({ name: "color",        displayName: "Color",       displayNameKey: "Prop_valueLabels_color", value: { value: "#444444" } });
     showPercent = new ToggleSwitch({ name: "showPercent", displayName: "Show % sign", displayNameKey: "Prop_valueLabels_showPercent", value: true });
 
-    slices = [this.show, this.fontSize, this.color, this.showPercent];
+    slices = [this.show, this.fontFamily, this.fontSize, this.color, this.showPercent];
 }
 
 // ─── Root Model ───────────────────────────────────────────────────────────────

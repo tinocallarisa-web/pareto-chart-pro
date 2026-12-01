@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Minimale Textgröße",
   "Prop_axes_fontFamily": "Schriftart",
   "Prop_legend_fontFamily": "Schriftart",
-  "Prop_smallMultiples_titleFontFamily": "Titelschriftart"
+  "Prop_smallMultiples_titleFontFamily": "Titelschriftart",
+  "Prop_valueLabels_fontFamily": "Schriftart",
+  "Prop_summary_fontFamily": "Schriftart",
+  "Prop_abcZones_labelFontFamily": "Beschriftungsschriftart"
 }

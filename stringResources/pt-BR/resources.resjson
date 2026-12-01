@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Tamanho mínimo do texto",
   "Prop_axes_fontFamily": "Fonte",
   "Prop_legend_fontFamily": "Fonte",
-  "Prop_smallMultiples_titleFontFamily": "Fonte do título"
+  "Prop_smallMultiples_titleFontFamily": "Fonte do título",
+  "Prop_valueLabels_fontFamily": "Fonte",
+  "Prop_summary_fontFamily": "Fonte",
+  "Prop_abcZones_labelFontFamily": "Fonte do rótulo"
 }

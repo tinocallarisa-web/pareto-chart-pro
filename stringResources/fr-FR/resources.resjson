@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Taille de texte minimale",
   "Prop_axes_fontFamily": "Police",
   "Prop_legend_fontFamily": "Police",
-  "Prop_smallMultiples_titleFontFamily": "Police du titre"
+  "Prop_smallMultiples_titleFontFamily": "Police du titre",
+  "Prop_valueLabels_fontFamily": "Police",
+  "Prop_summary_fontFamily": "Police",
+  "Prop_abcZones_labelFontFamily": "Police de l'étiquette"
 }

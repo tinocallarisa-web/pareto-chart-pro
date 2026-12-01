@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Dimensione minima del testo",
   "Prop_axes_fontFamily": "Carattere",
   "Prop_legend_fontFamily": "Carattere",
-  "Prop_smallMultiples_titleFontFamily": "Carattere del titolo"
+  "Prop_smallMultiples_titleFontFamily": "Carattere del titolo",
+  "Prop_valueLabels_fontFamily": "Carattere",
+  "Prop_summary_fontFamily": "Carattere",
+  "Prop_abcZones_labelFontFamily": "Carattere etichetta"
 }

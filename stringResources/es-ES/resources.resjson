@@ -236,5 +236,8 @@
   "Prop_accessibility_minTextSize": "Tamaño mínimo del texto",
   "Prop_axes_fontFamily": "Fuente",
   "Prop_legend_fontFamily": "Fuente",
-  "Prop_smallMultiples_titleFontFamily": "Fuente del título"
+  "Prop_smallMultiples_titleFontFamily": "Fuente del título",
+  "Prop_valueLabels_fontFamily": "Fuente",
+  "Prop_summary_fontFamily": "Fuente",
+  "Prop_abcZones_labelFontFamily": "Fuente de la etiqueta"
 }
