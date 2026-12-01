@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Carattere del titolo",
   "Prop_valueLabels_fontFamily": "Carattere",
   "Prop_summary_fontFamily": "Carattere",
-  "Prop_abcZones_labelFontFamily": "Carattere etichetta"
+  "Prop_abcZones_labelFontFamily": "Carattere etichetta",
+  "Prop_comparison_pillFontFamily": "Carattere della variazione",
+  "Prop_comparison_pillFontSize": "Dimensione carattere della variazione",
+  "Prop_comparison_pillBold": "Variazione in grassetto"
 }

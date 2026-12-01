@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Title font",
   "Prop_valueLabels_fontFamily": "Font",
   "Prop_summary_fontFamily": "Font",
-  "Prop_abcZones_labelFontFamily": "Label font"
+  "Prop_abcZones_labelFontFamily": "Label font",
+  "Prop_comparison_pillFontFamily": "Change font",
+  "Prop_comparison_pillFontSize": "Change font size",
+  "Prop_comparison_pillBold": "Bold change"
 }

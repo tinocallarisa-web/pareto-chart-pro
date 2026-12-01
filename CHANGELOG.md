@@ -9,6 +9,10 @@
   multiples → Title font*. A text without its own font takes the axes font, then the style's (serif in Ledger and
   Editorial), then Power BI's.
 
+- **The change values (pp) of the comparison are configurable** (Pro): *Comparison → Change font*, *Change font size*
+  (9 pt by default; before, one less than the axes) and *Bold change* (on, as before). When they do not fit the bars they
+  are still left out, as before.
+
 ### Fixed
 - **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and
   *Exclude* acted on one entity of the bar. It now opens the visual's menu; a bar with a single entity keeps its own.

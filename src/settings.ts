@@ -190,8 +190,12 @@ export class ComparisonCard extends SimpleCard {
     showPills = new ToggleSwitch({ name: "showPills", displayName: "Show change (pp) per bar", displayNameKey: "Prop_comparison_showPills", value: true });
     upColor   = new ColorPicker({  name: "upColor",   displayName: "Increase color", displayNameKey: "Prop_comparison_upColor", value: { value: "#2E7D32" } });
     downColor = new ColorPicker({  name: "downColor", displayName: "Decrease color", displayNameKey: "Prop_comparison_downColor", value: { value: "#C62828" } });
+    // 1.9: los valores de cambio (pp) se configuran como cualquier texto: fuente, tamaño (pt) y negrita.
+    pillFontFamily = new FontPicker({ name: "pillFontFamily", displayName: "Change font", displayNameKey: "Prop_comparison_pillFontFamily", value: FONT_STACK });
+    pillFontSize   = new NumUpDown({  name: "pillFontSize",   displayName: "Change font size", displayNameKey: "Prop_comparison_pillFontSize", value: TEXT_DEFAULTS.dataLabel });
+    pillBold       = new ToggleSwitch({ name: "pillBold",     displayName: "Bold change", displayNameKey: "Prop_comparison_pillBold", value: true });
 
-    slices = [this.showBars, this.barColor, this.showLine, this.lineColor, this.showPills, this.upColor, this.downColor];
+    slices = [this.showBars, this.barColor, this.showLine, this.lineColor, this.showPills, this.pillFontFamily, this.pillFontSize, this.pillBold, this.upColor, this.downColor];
 }
 
 // ─── Small Multiples Card (Pro) ───────────────────────────────────────────────

@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Lettertype van titel",
   "Prop_valueLabels_fontFamily": "Lettertype",
   "Prop_summary_fontFamily": "Lettertype",
-  "Prop_abcZones_labelFontFamily": "Lettertype van label"
+  "Prop_abcZones_labelFontFamily": "Lettertype van label",
+  "Prop_comparison_pillFontFamily": "Lettertype van wijziging",
+  "Prop_comparison_pillFontSize": "Tekengrootte van wijziging",
+  "Prop_comparison_pillBold": "Wijziging vet"
 }

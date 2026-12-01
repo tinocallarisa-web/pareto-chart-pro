@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Fonte do título",
   "Prop_valueLabels_fontFamily": "Fonte",
   "Prop_summary_fontFamily": "Fonte",
-  "Prop_abcZones_labelFontFamily": "Fonte do rótulo"
+  "Prop_abcZones_labelFontFamily": "Fonte do rótulo",
+  "Prop_comparison_pillFontFamily": "Fonte da variação",
+  "Prop_comparison_pillFontSize": "Tamanho da fonte da variação",
+  "Prop_comparison_pillBold": "Variação em negrito"
 }

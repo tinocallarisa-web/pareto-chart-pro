@@ -700,6 +700,29 @@
               }
             }
           }
+        },
+        "pillFontFamily": {
+          "displayName": "Change font",
+          "displayNameKey": "Prop_comparison_pillFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "pillFontSize": {
+          "displayName": "Change font size",
+          "displayNameKey": "Prop_comparison_pillFontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "pillBold": {
+          "displayName": "Bold change",
+          "displayNameKey": "Prop_comparison_pillBold",
+          "type": {
+            "bool": true
+          }
         }
       }
     },

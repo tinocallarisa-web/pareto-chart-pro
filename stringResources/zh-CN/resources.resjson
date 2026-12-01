@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "标题字体",
   "Prop_valueLabels_fontFamily": "字体",
   "Prop_summary_fontFamily": "字体",
-  "Prop_abcZones_labelFontFamily": "标签字体"
+  "Prop_abcZones_labelFontFamily": "标签字体",
+  "Prop_comparison_pillFontFamily": "变化字体",
+  "Prop_comparison_pillFontSize": "变化字号",
+  "Prop_comparison_pillBold": "变化加粗"
 }

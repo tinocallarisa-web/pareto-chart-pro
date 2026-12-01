@@ -167,6 +167,9 @@ interface Settings {
     cmpShowPills: boolean;
     cmpUpColor:   string;
     cmpDownColor: string;
+    cmpPillFont:  string;
+    cmpPillSize:  number;
+    cmpPillBold:  boolean;
     // smallMultiples group (Pro)
     smColumns:    number;
     smGap:        number;
@@ -362,6 +365,9 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         cmpShowPills:  boo("comparison", "showPills", true),
         cmpUpColor:    col("comparison", "upColor",   "#2E7D32"),
         cmpDownColor:  col("comparison", "downColor", "#C62828"),
+        cmpPillFont:   txt("comparison", "pillFontFamily", ""),
+        cmpPillSize:   num("comparison", "pillFontSize", TEXT_DEFAULTS.dataLabel),
+        cmpPillBold:   boo("comparison", "pillBold", true),
 
         smColumns:     num("smallMultiples", "columns",       0),
         smGap:         num("smallMultiples", "gap",           14),
@@ -406,13 +412,13 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         abcFont:        txt("abcZones", "labelFontFamily", ""),
     };
     // Tamaño mínimo de texto (Accesibilidad, 1.8): ninguna fuente que elige el usuario baja de él.
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize"] as const) {
         (r as any)[k] = Math.max(r.minText, (r as any)[k]);
     }
     // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí, y el texto encoge con el
     // visual (escala 0,6–1 por debajo de ~760×440), nunca bajo el mínimo de Accesibilidad. Todo el dibujo va en px.
     r.minText = ptToPx(r.minText);
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize"] as const) {
         (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]) * escala);
     }
     return r;
@@ -2406,7 +2412,7 @@ export class Visual implements IVisual {
         // pp, not %: going from a 20% share to 23% is +3 pp, while "+3%" would read
         // as a 3% relative growth. Hidden when they do not fit the bars at all.
         if (p.hasCmp && s.cmpShowPills) {
-            const pfs = Math.max(s.minText, fs - 1);
+            const pfs = Math.max(s.minText, s.cmpPillSize);   // 1.9: su propio tamaño (antes el de los ejes − 1)
             const texts = bins.map(b => b.cmpShare != null ? this.pp(b.pctShare - b.cmpShare) : "");
             const longest = d3.max(texts, x => x.length) ?? 0;
             const pillW = longest * pfs * 0.58 + 8;
@@ -2427,7 +2433,7 @@ export class Visual implements IVisual {
                 pill.append("text")
                     .attr("text-anchor", "middle").attr("dy", "0.35em")
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
-                    .style("font-size", pfs + "px").style("font-weight", "600")
+                    .style("font-size", pfs + "px").style("font-family", this.fuente(s.cmpPillFont)).style("font-weight", s.cmpPillBold ? "600" : "400")
                     .style("fill", isHC ? hcFg : "#FFFFFF")
                     .text(d => d.txt);
             }

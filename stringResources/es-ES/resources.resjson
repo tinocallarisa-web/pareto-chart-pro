@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Fuente del título",
   "Prop_valueLabels_fontFamily": "Fuente",
   "Prop_summary_fontFamily": "Fuente",
-  "Prop_abcZones_labelFontFamily": "Fuente de la etiqueta"
+  "Prop_abcZones_labelFontFamily": "Fuente de la etiqueta",
+  "Prop_comparison_pillFontFamily": "Fuente del cambio",
+  "Prop_comparison_pillFontSize": "Tamaño de fuente del cambio",
+  "Prop_comparison_pillBold": "Cambio en negrita"
 }

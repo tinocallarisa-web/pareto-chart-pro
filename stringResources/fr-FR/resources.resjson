@@ -239,5 +239,8 @@
   "Prop_smallMultiples_titleFontFamily": "Police du titre",
   "Prop_valueLabels_fontFamily": "Police",
   "Prop_summary_fontFamily": "Police",
-  "Prop_abcZones_labelFontFamily": "Police de l'étiquette"
+  "Prop_abcZones_labelFontFamily": "Police de l'étiquette",
+  "Prop_comparison_pillFontFamily": "Police de la variation",
+  "Prop_comparison_pillFontSize": "Taille de police de la variation",
+  "Prop_comparison_pillBold": "Variation en gras"
 }
