@@ -14,9 +14,11 @@
   bars the change shrinks to fit, and is left out only when it does not fit even at *Minimum text size*.
 
 - **Reference lines: width and label font.** *Line 1 / 2 / 3 width* (0.5–6, 1.5 as before; the dashes grow with it),
-  *Label font*, *Label font size* (9 pt; before they followed the axes) and *Bold label* (on, as before).
+  *Label font*, *Label font size* (9 pt; before, a fixed 10 px) and *Bold label* (on, as before).
 
 ### Fixed
+- **In the dark styles (Boardroom, Aurora) the reference line label had a white halo** that showed as a white patch; the
+  halo now takes the style's background.
 - **Right-click on a bar that groups several entities** opened the menu for the first entity only, so *Include* and
   *Exclude* acted on one entity of the bar. It now opens the visual's menu; a bar with a single entity keeps its own.
 
@@ -24,10 +26,11 @@
 - **Text sizes are in points, like the native visuals.** Axes, value labels, summary, small multiple titles, legend,
   ABC labels and *Minimum text size* are read in pt (they were px). Defaults: 9 pt (axes, labels, summary, legend),
   10 pt (small multiple titles), 7 pt minimum. A size you set by hand looks a third larger than before; reports saved
-  with the 1.5 *Compact* template keep their small text.
+  with the 1.5 *Compact* template keep their smaller text, down to *Minimum text size* (7 pt; set it to 6 for the old
+  look).
 - **Text shrinks with the visual.** Below about 760 × 440 every text scales down with the visual, to 60 % at most and
-  never below *Minimum text size*, which is now the only floor (no fixed 7, 8 or 9 px). Reference line labels follow
-  the axes size (they were a fixed 10 px).
+  never below *Minimum text size*, which is now the only floor (no fixed 7, 8 or 9 px). Reference line labels have
+  their own size and shrink with the axes (they were a fixed 10 px).
 - The default font is the one Power BI uses (Segoe UI, with its web font in the service and on Mac).
 
 ## [1.8.0.0] — 2026-11

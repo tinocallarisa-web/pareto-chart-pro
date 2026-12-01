@@ -646,6 +646,8 @@ export class Visual implements IVisual {
     private escalaTexto = 1;
     /** Fuente del estilo en vigor (Ledger y Editorial: serif), para lo que el autor no ha elegido. */
     private fuenteEstilo = "";
+    /** Fondo del estilo en vigor, para el halo de las etiquetas sobre el gráfico (blanco con Report theme). */
+    private fondoEstilo = "#FFFFFF";
     private guideStep = 1;
     private guideEl: HTMLDivElement | null = null;
     /** Formato desde el lienzo (on-object). */
@@ -1147,6 +1149,7 @@ export class Visual implements IVisual {
     private aplicarAspecto(): void {
         const look = this.pal()?.isHighContrast ? {} : (STYLE_LOOK[this.tplEfectiva] ?? {});
         this.fuenteEstilo = look.font ?? "";
+        this.fondoEstilo = look.bg ?? "#FFFFFF";
         // Fuente del gráfico: la elegida en Ejes, si no la del estilo, si no la de Power BI (con wf_segoe-ui).
         this.container.style("background", look.grad ?? look.bg ?? null).style("font-family", fontStack(this.settings.chartFont || this.fuenteEstilo));
     }
@@ -2531,7 +2534,7 @@ export class Visual implements IVisual {
                 .attr("text-anchor", "end")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", s.refBold ? "600" : "400").style("fill", refColor)
-                .style("paint-order", "stroke").style("stroke", isHC ? hcBg : "#FFFFFF")
+                .style("paint-order", "stroke").style("stroke", isHC ? hcBg : this.fondoEstilo)   // halo del fondo del estilo (blanco sobre Boardroom/Aurora era una mancha)
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
                 .text(ref.label || this.pct(ref.value, 0));
 

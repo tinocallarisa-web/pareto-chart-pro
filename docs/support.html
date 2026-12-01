@@ -485,7 +485,7 @@
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Axis text color</td><td>#444444</td><td>Color of axis tick labels.</td></tr>
     <tr><td>Grid color</td><td>#e0e0e0</td><td>Color of horizontal grid lines.</td></tr>
-    <tr><td>Font</td><td>Segoe UI</td><td>Font of the axes and of every text without its own font.</td></tr>
+    <tr><td>Font</td><td>Segoe UI (serif in Ledger and Editorial)</td><td>Font of the axes and of every text without its own font.</td></tr>
     <tr><td>Font size</td><td>9 pt</td><td>Axis label font size, in points like the native visuals.</td></tr>
     <tr><td>Show X axis label</td><td>On</td><td>Toggle the "% of entities (best → worst)" label.</td></tr>
     <tr><td>Show Y axis label</td><td>On</td><td>Toggle the "% of total value" label.</td></tr>
@@ -1002,7 +1002,7 @@
   <details>
     <summary>Does the visual send my data anywhere?</summary>
     <div class="faq-body">
-      <p>No. All data processing happens locally inside Power BI. The only external network request is the license validation call to the Microsoft licensing API (<code>IVisualLicenseManager</code>) — this is the standard Power BI mechanism and shares no report data. See the <a href="privacy.html" style="color:var(--acc);">Privacy Policy</a> for full details.</p>
+      <p>No. All data processing happens locally inside Power BI. The visual makes no network requests of its own; licences are checked by Power BI through Microsoft's licensing API (<code>IVisualLicenseManager</code>) — this is the standard Power BI mechanism and shares no report data. See the <a href="privacy.html" style="color:var(--acc);">Privacy Policy</a> for full details.</p>
     </div>
   </details>
 

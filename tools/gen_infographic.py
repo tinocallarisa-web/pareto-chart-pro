@@ -85,6 +85,13 @@ try:
     viejo = "Sample report on Begudes Nord, a fictitious drinks company — Power BI Desktop, TCViz theme"
     assert viejo in ficha
     ficha = ficha.replace(viejo, DATOS + " — drawn by the visual, Report theme, free tier")
+    # Pasos de la ficha web anteriores a la 1.7 (barras por tramos, umbral en Threshold Colors): con más de 30 entidades
+    # salen las 15 mayores por nombre y el 80 % lo marca la línea de referencia 1 (auditoría 01-12-2026).
+    for v, n in (("The bars come out ranked and binned, with the cumulative % curve over them.",
+                  "The largest entities come out by name and the rest by rank, with the cumulative % curve over them."),
+                 ("Set the cumulative threshold under Threshold Colors to see where the 80/20 point falls.",
+                  "Reference line 1 marks 80%: change it under Reference Lines.")):
+        ficha = ficha.replace(v, n)
     h1 = os.path.join(OUT, "infographic.html")
     open(h1, "w", encoding="utf-8").write(ficha)
     render(h1, "infographic")
@@ -147,14 +154,14 @@ una(1, "Which products make 80 % of sales?", "400 products: the vital few by nam
      "▲ and ▼ next to a name give its move in the ranking since last year.",
      "The summary, the top 15 by name and the range bar are free; the comparison, ABC zones and the vital few by name are Pro."])
 w = lambda px: f"{px * 0.82:.0f}px"   # las tres a la misma escala: 0,82 px de imagen por px del visual
-h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot, at the same scale: names give way to ranks and the summary stays.") + f"""
+h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot: the text shrinks with the visual, names give way to ranks and the summary stays.") + f"""
 <div class="tres"><div class="card l"><b>Large · 900 × 520</b><img src="{cap('61_size_l')}" style="width:{w(900)}"></div>
 <div class="card"><b>Medium · 520 × 330</b><img src="{cap('61_size_m')}" style="width:{w(520)}"></div>
 <div class="card"><b>Small · 340 × 190</b><img src="{cap('61_size_s')}" style="width:{w(340)}"></div></div>""" + PIE, UNA)
 render(h3, "Screenshot_2")
 est = "".join(f'<div class="card"><img src="{cap("62_style_" + s)}"><b>{s.title()}</b></div>'
               for s in ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"))
-h4 = pagina("Screenshot_3", cabecera("Six collection styles (Pro)", "The same looks as the rest of TCViz, so a page with other TCViz visuals reads as one report. Free: the Report theme and Classic.") +
+h4 = pagina("Screenshot_3", cabecera("Six collection styles (Pro)", "The same looks as the rest of TCViz, so a page with other TCViz visuals reads as one report. Free: the Report theme and six style templates.") +
             f'<div class="est">{est}</div>' + PIE.replace(", Report theme", ""), UNA)
 render(h4, "Screenshot_3")
 print("ok")

@@ -5,7 +5,10 @@
 
 ## New in 1.9.0.0
 
-No change to privileges or the Free/Pro split. Sizes in points converted once in `readSettings` (`ptToPx`), text that
+No change to privileges or the Free/Pro split. Additions only, nothing renamed or removed: `axes.fontFamily`,
+`valueLabels.fontFamily`, `summary.fontFamily`, `legend.fontFamily`, `abcZones.labelFontFamily`,
+`smallMultiples.titleFontFamily`, `referenceLines.ref1Width/ref2Width/ref3Width/labelFontFamily/labelFontSize/labelBold`,
+`comparison.pillFontFamily/pillFontSize/pillBold`. The default of `minTextSize` is now 7 (pt). Sizes in points converted once in `readSettings` (`ptToPx`), text that
 scales with the viewport (0.6–1) with `accessibility.minTextSize` as the only floor; a `formatting.fontFamily` property
 for every text (axes, valueLabels, summary, legend, abcZones, smallMultiples, referenceLines, comparison); reference
 line width per line and label size/bold; comparison change size/bold; context menu without identity on a bar that

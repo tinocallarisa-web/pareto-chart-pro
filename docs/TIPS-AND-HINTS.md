@@ -15,6 +15,8 @@ No DAX, no pre-sorting, no cumulative measure. Ranking, named bars and the cumul
 - **Sizes in points**, like the native visuals (9 pt; panel titles 10 pt; minimum 7 pt). Below about 760 × 440 the whole chart's text shrinks with the visual, never below *Minimum text size*.
 - **Reference lines:** a width per line, and label font, size and bold.
 - **Comparison changes (Pro):** font, size and bold; on narrow bars they shrink to fit.
+- **Right-click on a bar that groups several entities** opens the visual's menu (it used to act on the first entity only).
+- **Text looks larger after updating?** Lower the size (12 → 9). **Smaller on a small tile?** It shrinks with the visual down to Minimum text size; raise that.
 - **Updating from 1.8:** a size you set by hand looks a third larger — lower it (e.g. 12 → 9).
 
 ## New in 1.8.0.0

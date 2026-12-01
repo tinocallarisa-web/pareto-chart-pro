@@ -129,7 +129,7 @@ Editing this file changes nothing in the offer. In Partner Center:
 3. **Offer listing → Search keywords:** unchanged.
 4. **Offer listing → Videos:** unchanged, `https://www.youtube.com/watch?v=1LLgEmXuA_8` (canonical
    `watch?v=` form; never `youtu.be`).
-5. **Plans:** unchanged in 1.8 (the Free/Pro split does not change); nothing to paste.
+5. **Plans:** unchanged in 1.9 (the Free/Pro split does not change); nothing to paste.
 6. **Technical configuration:** the 1.9.0.0 `.pbiviz` and the `.pbix` sample (without `_test`).
 7. **Review and publish → Notes for certification:** `docs/CERTIFICATION-NOTES-SHORT.txt`.
 8. **Screenshots**, only if replaced: 1.8 adds nothing visible to a default chart; if the current ones still
