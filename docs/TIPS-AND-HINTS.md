@@ -1,4 +1,4 @@
-# Tips & Hints — Pareto Chart Pro (v1.8.0.0)
+# Tips & Hints — Pareto Chart Pro (v1.9.0.0)
 
 ## Getting started
 1. **Entity** — a categorical dimension (Customer, Product, SKU, Supplier). A hierarchy here enables drilldown.
@@ -8,6 +8,14 @@
 5. **Small multiples** *(Pro)* — a field such as Region or Plant, for one Pareto per value.
 
 No DAX, no pre-sorting, no cumulative measure. Ranking, named bars and the cumulative line are automatic.
+
+## New in 1.9.0.0
+
+- **A font for every text** — axes, value labels, summary, ABC zone labels, reference-line labels, comparison changes, legend and panel titles. A text without its own font takes the axes font.
+- **Sizes in points**, like the native visuals (9 pt; panel titles 10 pt; minimum 7 pt). Below about 760 × 440 the whole chart's text shrinks with the visual, never below *Minimum text size*.
+- **Reference lines:** a width per line, and label font, size and bold.
+- **Comparison changes (Pro):** font, size and bold; on narrow bars they shrink to fit.
+- **Updating from 1.8:** a size you set by hand looks a third larger — lower it (e.g. 12 → 9).
 
 ## New in 1.8.0.0
 

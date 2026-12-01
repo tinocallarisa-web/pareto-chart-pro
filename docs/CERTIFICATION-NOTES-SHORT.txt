@@ -1,4 +1,4 @@
-Pareto Chart Pro 1.8.0.0 GUID ParetoChartPro1A2B3C4D5E6F7A8B9C0D
+Pareto Chart Pro 1.9.0.0 GUID ParetoChartPro1A2B3C4D5E6F7A8B9C0D
 Repo (branch certification): https://github.com/tinocallarisa-web/pareto-chart-pro
 Support: https://tinocallarisa-web.github.io/pareto-chart-pro/support.html
 Privacy: https://tinocallarisa-web.github.io/pareto-chart-pro/privacy.html
@@ -11,20 +11,18 @@ WORKING under the "Pro preview" watermark (centred, lists the Pro features in
 use, never over the data), with Power BI's banner and Upgrade bar.
 Intentional. Reading view/no licence info: FREE result, no watermark.
 
-WHAT CHANGED IN 1.8 (Free/Pro split unchanged)
-1. New object "accessibility" (last card, Free): highContrast (enum auto/on;
-   on = black on white without the Windows theme), focusColor (#000000),
-   focusWidth (3, 1-6 px), minTextSize (6, 6-24).
-2. pareto.ibcsMode: display name only, now "IBCS-style monochrome". Same
-   property, same behaviour.
-3. pareto.barColor fx: selector created with createDataViewWildcardSelector;
-   altConstantSelector null (fixed colour stored once). Same behaviour.
-4. Pro preview watermark: common TCViz component.
+WHAT CHANGED IN 1.9 (Free/Pro split and privileges unchanged)
+1. Sizes in pt (ptToPx); text scales with the viewport, floor minTextSize.
+2. A fontFamily (formatting) property for every text: axes, valueLabels,
+   summary, legend, abcZones, smallMultiples, referenceLines, comparison.
+3. referenceLines: line widths, label size/bold. comparison: pill size/bold.
+4. Context menu on a bar of several entities: visual menu (no identity).
 Nothing renamed or removed.
 
 TESTING
 1. Format > Accessibility > High contrast = On: chart in black on white.
 2. Minimum text size = 14: axes, summary and legend are never smaller.
+   Axes > Font = Georgia: chart text changes; Legend > Font overrides it.
 3. Tab into the chart, arrows between bars: focus ring uses Focus color/width.
    Enter/Space select (Ctrl adds), Esc clears, Shift+F10 context menu.
 4. Pareto > Bar color > fx: rule colours bars; Reset to default clears it.

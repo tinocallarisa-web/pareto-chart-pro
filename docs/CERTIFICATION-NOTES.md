@@ -1,7 +1,15 @@
-# Certification Notes — Pareto Chart Pro v1.8.0.0
+# Certification Notes — Pareto Chart Pro v1.9.0.0
 
 > 1.8.0.0: the text pasted into Partner Center is `CERTIFICATION-NOTES-SHORT.txt`; the full list of changes is in
 > CHANGELOG.md. The 1.8 section below is the long form; the 1.7 and 1.5 sections and the reference sections still hold.
+
+## New in 1.9.0.0
+
+No change to privileges or the Free/Pro split. Sizes in points converted once in `readSettings` (`ptToPx`), text that
+scales with the viewport (0.6–1) with `accessibility.minTextSize` as the only floor; a `formatting.fontFamily` property
+for every text (axes, valueLabels, summary, legend, abcZones, smallMultiples, referenceLines, comparison); reference
+line width per line and label size/bold; comparison change size/bold; context menu without identity on a bar that
+groups several entities. See CHANGELOG.md.
 
 ## New in 1.8.0.0 (paste-ready summary: `CERTIFICATION-NOTES-SHORT.txt`)
 - **Capabilities, additions only (nothing renamed or removed):** new object `accessibility` (last card, Free):
@@ -69,7 +77,7 @@
 ## General Information
 - **Visual Name:** Pareto Chart Pro
 - **GUID:** ParetoChartPro1A2B3C4D5E6F7A8B9C0D
-- **Version:** 1.8.0.0
+- **Version:** 1.9.0.0
 - **Plan ID / spIdentifier:** pareto-chart-pro-tcviz
 - **Certification Branch:** https://github.com/tinocallarisa-web/pareto-chart-pro/tree/certification
 - **Support URL:** https://tinocallarisa-web.github.io/pareto-chart-pro/support.html

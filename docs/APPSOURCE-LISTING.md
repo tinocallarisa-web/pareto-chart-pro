@@ -1,4 +1,4 @@
-# AppSource listing copy — Pareto Chart Pro v1.8.0.0 (DRAFT, not submitted yet)
+# AppSource listing copy — Pareto Chart Pro v1.9.0.0
 
 Paste-ready text for Partner Center. **Editing this file does not change the offer**: the fields
 Microsoft reviews live only in Partner Center, and have to be pasted by hand.
@@ -61,8 +61,8 @@ GETTING STARTED
 Documentation, scenarios and sample data: https://tinocallarisa-web.github.io/pareto-chart-pro/support.html
 Support: support@tcviz.com
 
-WHAT'S NEW IN 1.8.0.0
-A free Accessibility card (high contrast forced on, focus ring colour and width, minimum text size); the common TCViz "Pro preview" watermark, centred and never over the data; the IBCS switch is now called "IBCS-style monochrome".
+WHAT'S NEW IN 1.9.0.0
+A font for every text, sizes in points like the native visuals and text that shrinks with the visual on small tiles; reference lines with their own width and label font; comparison changes (pp) with their own font and size. 1.8 added a free Accessibility card and the common Pro preview watermark.
 ```
 
 Paste the **HTML**, not this text: `python C:\tcviz\utillaje\ficha_html.py "C:\tcviz\dev\Pareto\pareto-chart-pro"`
@@ -119,7 +119,7 @@ The price of an existing plan cannot be changed: that is why 1.7 goes with a new
 
 ---
 
-## What to paste by hand in Partner Center (1.8.0.0)
+## What to paste by hand in Partner Center (1.9.0.0)
 
 Editing this file changes nothing in the offer. In Partner Center:
 
@@ -130,7 +130,7 @@ Editing this file changes nothing in the offer. In Partner Center:
 4. **Offer listing → Videos:** unchanged, `https://www.youtube.com/watch?v=1LLgEmXuA_8` (canonical
    `watch?v=` form; never `youtu.be`).
 5. **Plans:** unchanged in 1.8 (the Free/Pro split does not change); nothing to paste.
-6. **Technical configuration:** the 1.8.0.0 `.pbiviz` and the `.pbix` sample (without `_test`).
+6. **Technical configuration:** the 1.9.0.0 `.pbiviz` and the `.pbix` sample (without `_test`).
 7. **Review and publish → Notes for certification:** `docs/CERTIFICATION-NOTES-SHORT.txt`.
 8. **Screenshots**, only if replaced: 1.8 adds nothing visible to a default chart; if the current ones still
    show the 1.6 look (Clean), a 1.8 visual opens in Report theme with the top 15 by name.

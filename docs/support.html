@@ -179,7 +179,7 @@
 
 <div class="wrap">
 
-  <div class="verpill">Visual v1.8.0.0 &nbsp;·&nbsp; docs updated 19 Nov 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
+  <div class="verpill">Visual v1.9.0.0 &nbsp;·&nbsp; docs updated 1 Dec 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
 
   <p class="lead"><strong>Help for this visual:</strong>
   <a href="https://tcviz.com/guides/pareto-pro.html">step-by-step guide</a> ·
@@ -205,8 +205,17 @@
   <a href="tips.html#scenarios">Tips &amp; scenarios</a>.</p>
 
   <!-- What's new -->
-  <h2 id="whats-new">What's new in 1.8.0.0</h2>
+  <h2 id="whats-new">What's new in 1.9.0.0</h2>
   <div class="card">
+    <ul>
+      <li><strong>A font for every text</strong> — axes, value labels, summary, ABC zone labels, reference-line labels, comparison changes, legend and panel titles each have their own <em>Font</em>.</li>
+      <li><strong>Text in points</strong>, like the native visuals (9 pt by default, panel titles 10 pt, minimum 7 pt), and <strong>text that shrinks with the visual</strong> below about 760 × 440, never below <em>Minimum text size</em>.</li>
+      <li><strong>Reference lines</strong> — a width per line, label font, size and bold.</li>
+      <li><strong>Comparison changes (pp)</strong> <span class="badge badge-pro">Pro</span> — font, size and bold; on narrow bars they shrink to fit.</li>
+      <li>Right-click on a bar that groups several entities opens the visual's menu (it used to act on the first entity only).</li>
+    </ul>
+    <p><strong>Updating from 1.8:</strong> font sizes are now points: a size you set by hand looks a third larger — lower it (e.g. 12 → 9).</p>
+    <p><strong>New in 1.8.0.0:</strong></p>
     <ul>
       <li><strong>Accessibility card</strong> <span class="badge badge-free">Free</span> — the last card of the format pane.
       <strong>High contrast</strong>: Automatic (follows the Windows contrast theme) or On (black on white, also without the
@@ -476,7 +485,8 @@
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Axis text color</td><td>#444444</td><td>Color of axis tick labels.</td></tr>
     <tr><td>Grid color</td><td>#e0e0e0</td><td>Color of horizontal grid lines.</td></tr>
-    <tr><td>Font size</td><td>11</td><td>Axis label font size in points.</td></tr>
+    <tr><td>Font</td><td>Segoe UI</td><td>Font of the axes and of every text without its own font.</td></tr>
+    <tr><td>Font size</td><td>9 pt</td><td>Axis label font size, in points like the native visuals.</td></tr>
     <tr><td>Show X axis label</td><td>On</td><td>Toggle the "% of entities (best → worst)" label.</td></tr>
     <tr><td>Show Y axis label</td><td>On</td><td>Toggle the "% of total value" label.</td></tr>
   </table>
@@ -498,14 +508,19 @@
     <tr><td>Line 1 — cumulative % threshold</td><td>80</td><td>Cumulative % value where the line is drawn (0–100).</td></tr>
     <tr><td>Line 1 color</td><td>#E84444</td><td>Color of the reference line and labels.</td></tr>
     <tr><td>Line 1 label</td><td>"80%"</td><td>Text shown at the right end of the line, inside the plot.</td></tr>
-    <tr><td>Show line 2 / 3</td><td>Off</td><td>Same settings as line 1, for additional thresholds.</td></tr>
+    <tr><td>Show line 2 / 3</td><td>Off</td><td>Same settings as line 1, for additional thresholds (line 3: Pro).</td></tr>
+    <tr><td>Line 1 / 2 / 3 width</td><td>1.5</td><td>0.5–6. The dashes grow with the width.</td></tr>
+    <tr><td>Label font</td><td>the axes font</td><td>Font of the line labels.</td></tr>
+    <tr><td>Label font size</td><td>9 pt</td><td>Size of the line labels.</td></tr>
+    <tr><td>Bold label</td><td>On</td><td>Turn off for regular-weight labels.</td></tr>
   </table>
 
   <h3>Value Labels <span class="badge badge-pro">Pro</span></h3>
   <table>
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Show</td><td>On</td><td>Display the percentage value above each bar.</td></tr>
-    <tr><td>Font size</td><td>10</td><td>Label font size in points.</td></tr>
+    <tr><td>Font</td><td>the axes font</td><td>Font of the labels.</td></tr>
+    <tr><td>Font size</td><td>9 pt</td><td>Label font size.</td></tr>
     <tr><td>Color</td><td>#444444</td><td>Label text color.</td></tr>
     <tr><td>Show % sign</td><td>On</td><td>Append "%" to the label value.</td></tr>
   </table>
@@ -514,7 +529,8 @@
   <table>
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Show summary</td><td>On</td><td>The sentence above the chart: how many entities make the threshold share of the total, counted exactly.</td></tr>
-    <tr><td>Font size</td><td>12</td><td>Size of the sentence.</td></tr>
+    <tr><td>Font</td><td>the axes font</td><td>Font of the sentence.</td></tr>
+    <tr><td>Font size</td><td>9 pt</td><td>Size of the sentence; it is shortened with “…” when it does not fit.</td></tr>
     <tr><td>Color</td><td>#333333</td><td>Color of the sentence.</td></tr>
   </table>
 
@@ -527,6 +543,9 @@
     <tr><td>Show comparison line</td><td>On</td><td>Dashed cumulative line of the comparison period.</td></tr>
     <tr><td>Comparison line color</td><td>#8C8C8C</td><td>Color of the dashed line.</td></tr>
     <tr><td>Show change (pp) per bar</td><td>On</td><td>Pills above the bars with the change in share, in percentage points.</td></tr>
+    <tr><td>Change font</td><td>the axes font</td><td>Font of the pills.</td></tr>
+    <tr><td>Change font size</td><td>9 pt</td><td>A maximum: on narrow bars the pills shrink to fit, and are left out only when they do not fit even at the minimum text size.</td></tr>
+    <tr><td>Bold change</td><td>On</td><td>Turn off for regular-weight pills.</td></tr>
     <tr><td>Increase color</td><td>#2E7D32</td><td>Pill color when the share went up.</td></tr>
     <tr><td>Decrease color</td><td>#C62828</td><td>Pill color when the share went down.</td></tr>
   </table>
@@ -537,7 +556,8 @@
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Columns (0 = automatic)</td><td>0</td><td>Panels per row. 0 lays them out automatically for the visual's shape.</td></tr>
     <tr><td>Space between panels</td><td>14</td><td>Gap between panels, in pixels.</td></tr>
-    <tr><td>Title size</td><td>12</td><td>Size of each panel's title.</td></tr>
+    <tr><td>Title font</td><td>the axes font</td><td>Font of the panel titles.</td></tr>
+    <tr><td>Title size</td><td>10 pt</td><td>Size of each panel's title.</td></tr>
     <tr><td>Title color</td><td>#333333</td><td>Color of each panel's title.</td></tr>
     <tr><td>Bold title</td><td>On</td><td>Draw the panel titles in bold.</td></tr>
     <tr><td>Title alignment</td><td>Left</td><td>Left or Center.</td></tr>
@@ -555,7 +575,8 @@
     <tr><td>Class A / B / C color</td><td>blue / green / grey</td><td>Color of each band.</td></tr>
     <tr><td>Zone opacity %</td><td>12</td><td>Strength of the shading. 0 leaves only the labels.</td></tr>
     <tr><td>Show zone labels</td><td>On</td><td>Label each band with its class and share of entities.</td></tr>
-    <tr><td>Label font size</td><td>10</td><td>Size of the zone labels.</td></tr>
+    <tr><td>Label font</td><td>the axes font</td><td>Font of the zone labels.</td></tr>
+    <tr><td>Label font size</td><td>9 pt</td><td>Size of the zone labels.</td></tr>
     <tr><td>Label colour</td><td>The zone's colour</td><td>Text colour of the labels.</td></tr>
     <tr><td>Label background</td><td>#FFFFFF</td><td>Fill behind each label.</td></tr>
     <tr><td>Label background opacity %</td><td>85</td><td>Opacity of that fill.</td></tr>
@@ -574,7 +595,8 @@
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Show legend</td><td>Off</td><td>The bars (with your measure's name), the cumulative line and, when on, the comparison and the A, B and C classes.</td></tr>
     <tr><td>Position</td><td>Top</td><td>Top or bottom of the visual.</td></tr>
-    <tr><td>Font size</td><td>10</td><td>Size of the legend text.</td></tr>
+    <tr><td>Font</td><td>the axes font</td><td>Font of the legend.</td></tr>
+    <tr><td>Font size</td><td>9 pt</td><td>Size of the legend text.</td></tr>
     <tr><td>Text color</td><td>#605E5C</td><td>Color of the legend text.</td></tr>
   </table>
   <h3 id="format-accessibility">Accessibility <span class="badge badge-free">Free</span></h3>
@@ -583,7 +605,7 @@
     <tr><td>High contrast</td><td>Automatic (Windows setting)</td><td><strong>Automatic</strong> follows the Windows contrast theme. <strong>On</strong> draws the chart in black on white even when Windows has no contrast theme.</td></tr>
     <tr><td>Focus color</td><td>#000000</td><td>Colour of the keyboard focus ring around a bar. In a contrast theme the ring takes the theme's selection colour.</td></tr>
     <tr><td>Focus width</td><td>3</td><td>Thickness of that ring, 1–6 px.</td></tr>
-    <tr><td>Minimum text size</td><td>6</td><td>6–24. Axes, value labels, summary, legend, small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn smaller, whatever the other cards or a style template say.</td></tr>
+    <tr><td>Minimum text size</td><td>7 pt</td><td>6–24 pt. Axes, value labels, summary, legend, small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn smaller, whatever the other cards or a style template say.</td></tr>
   </table>
 
   <p>Format on the canvas: in format mode, click the bars, the cumulative line, the summary, an axis, the value labels, the ABC labels or the legend to format them where they are.</p>
@@ -647,7 +669,7 @@
       the report.</li>
       <li><strong>Focus color</strong> and <strong>Focus width</strong> — the ring that shows which bar has the keyboard
       focus. Black and 3 px by default; the width goes from 1 to 6 px.</li>
-      <li><strong>Minimum text size</strong> — 6 by default, up to 24. The axes, value labels, summary, legend,
+      <li><strong>Minimum text size</strong> — 7 pt by default, 6 to 24. The axes, value labels, summary, legend,
       small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn
       smaller than this, even if another card or a style template asks for less.</li>
     </ul>
@@ -966,7 +988,7 @@
   <details>
     <summary>Text in my chart is too small to read. Can I set a minimum size?</summary>
     <div class="faq-body">
-      <p>Yes. <strong>Format → Accessibility → Minimum text size</strong> (6 by default, up to 24). The axes, value labels, summary, legend, small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn smaller, even when another card or a style template sets a smaller size.</p>
+      <p>Yes. <strong>Format → Accessibility → Minimum text size</strong> (7 pt by default, 6 to 24). Below about 760 × 440 the text also shrinks with the visual, down to this size. The axes, value labels, summary, legend, small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn smaller, even when another card or a style template sets a smaller size.</p>
     </div>
   </details>
 
@@ -1057,7 +1079,7 @@
   <details>
     <summary>How do I show a legend?</summary>
     <div class="faq-body">
-      <p><strong>Format → Legend → Show legend</strong>. It lists the bars (with the name of your measure), the cumulative line and, when they are on, the comparison and the A, B and C classes. Choose top or bottom, the font size and the text colour. It is off by default and steps aside in very small visuals.</p>
+      <p><strong>Format → Legend → Show legend</strong>. It lists the bars (with the name of your measure), the cumulative line and, when they are on, the comparison and the A, B and C classes. Choose top or bottom, the font, the font size and the text colour. It is off by default and steps aside in very small visuals.</p>
     </div>
   </details>
 
