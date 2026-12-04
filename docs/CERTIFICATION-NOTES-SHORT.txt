@@ -30,7 +30,8 @@ TESTING
 5. Pareto > Bar color > fx: rule colours bars; Reset to default clears it.
 
 PERSISTENCE / FILTER
-persistProperties: setup guide clicks, Apply format, a template change, and once when a new
+persistProperties: setup guide clicks, Apply/close of the format
+panel, a template change, and once when a new
 visual is inserted with no fields. Never in the selection callback or while
 dragging. Range bar: applyJsonFilter as a bar click; never reapplied alone.
 

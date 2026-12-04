@@ -63,7 +63,7 @@ groups several entities. See CHANGELOG.md.
   `applyJsonFilter` with the exact entity filter, the same path as a bar click. If other filters change the data, the
   bar shows "Range out of date" with Reapply / Clear; it never reapplies by itself. Over 10,000 entities it shows a
   notice and does not filter. Not drawn with small multiples, on a hierarchy level that can still drill down, when interactions are not
-  allowed (`hostCapabilities.allowInteractions`) or in tiles below about 220 × 160 px.
+  allowed (`hostCapabilities.allowInteractions`) or in tiles below about 190 × 140 px.
 - **Comparison (Pro), named bars:** rank-change mark next to the name (▲3, ▼2, new), a "Rank #x (was #y)" tooltip row,
   and "· N no longer among them" in the summary, omitted when there is a tie at either cut.
 - **Styles.** Default template `report` (the report theme's colours via `host.colorPalette`); the six 1.6 templates
@@ -89,7 +89,7 @@ groups several entities. See CHANGELOG.md.
 ## General Information
 - **Visual Name:** Pareto Chart Pro
 - **GUID:** ParetoChartPro1A2B3C4D5E6F7A8B9C0D
-- **Version:** 1.9.0.0
+- **Version:** 1.10.0.0
 - **Plan ID / spIdentifier:** `pareto-pro-2026` (on sale); the legacy `pareto-chart-pro-tcviz` is also accepted
 - **Certification Branch:** https://github.com/tinocallarisa-web/pareto-chart-pro/tree/certification
 - **Support URL:** https://tinocallarisa-web.github.io/pareto-chart-pro/support.html
@@ -112,7 +112,8 @@ rank range — which is what keeps the chart readable from tens to hundreds of t
   infrastructure and carries no report data.
 - **Nothing is persisted** outside the report. Filters (bar clicks and the range bar) go through
   `host.applyJsonFilter` into `general.filter`, the standard Power BI filter mechanism. Format
-  properties are persisted only from setup guide clicks, a template change, and once on inserting a
+  properties are persisted only from setup guide clicks, a template change, *Apply* or closing the copy/paste format panel,
+  and once on inserting a
   new visual (`pareto.namedBars = top15`), as described in the 1.7 section.
 - No local file access, no `localStorage`, no cookies.
 
@@ -163,11 +164,13 @@ Free tier:
 - Keyboard navigation, screen-reader labels, high contrast mode
 - Accessibility card: high contrast `auto` / `on`, focus colour and width, minimum text size
 - Summary sentence, named bars (30 entities or fewer), 12 languages, model number formats
+- Copy and paste format between Paretos
 
 Pro tier (plan `pareto-pro-2026`):
 - Custom bin size 1–20% (up to 100 bars)
 - Outlier exclusion (top/bottom % trimming)
 - Value labels on bars
+- Annotations: notes from a text measure (`Annotations` field)
 - Third reference line
 - Period comparison (`Comparison value`), with rank marks and "no longer among them" on named bars
 - Small multiples (`Small multiples`) and its panel options, ABC zones and their opacity / label options

@@ -450,7 +450,7 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
     // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí. 1.10: el dibujo se hace a
     // tamaño lógico y se reduce ENTERO (escala 0,6–1 por debajo de ~760×440), así que aquí el texto no se encoge: solo se
     // sube el mínimo de Accesibilidad para que, ya reducido, se siga cumpliendo.
-    for (const k of ["refFontSize", "cmpPillSize", "abcLabelSize", "annSize"] as const) r[k] = Math.min(Math.max(24, r.minText), r[k]);
+    r.annSize = Math.min(Math.max(24, r.minText), r.annSize);
     r.minText = ptToPx(r.minText) / escala;
     for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize", "annSize"] as const) {
         (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]));
@@ -952,7 +952,8 @@ export class Visual implements IVisual {
 
             const activeEl = (this.container.node() as HTMLElement)?.ownerDocument?.activeElement;
             this.restoreFocusAfterRender = !!activeEl
-                && (this.container.node() as HTMLElement).contains(activeEl);
+                && (this.container.node() as HTMLElement).contains(activeEl)
+                && !activeEl.closest(".tcviz-formato");   // el panel sigue en pie: el foco es suyo, o Ctrl+V iría a una barra
 
             this.container.selectAll(".loading-indicator").remove();
             this.painting = true;
@@ -1460,17 +1461,20 @@ export class Visual implements IVisual {
         // resolverlo bin a bin pintaba unas pocas barras con el color elegido y dejaba el
         // resto en el azul por defecto. Medido con 500.000 entidades: 4 barras de 20.
         //
-        // Un unico color distinto = constante del usuario, y vale para TODAS las barras.
+        // Un unico color distinto EN TODAS las categorias = constante del usuario, y vale para TODAS las barras. Si hay
+        // categorias sin color es una regla fx con un solo caso ("si > X, rojo") y manda por barra (1.10). Con modelos
+        // grandes no se puede distinguir: Power BI no entrega el color de todas.
         // Varios = hay una regla fx gobernando, y entonces si manda el color por bin.
         this.uniformBarColor = null;
         if (catObjects?.length) {
             const distintos = new Set<string>();
+            let sinColor = false;
             for (const o of catObjects) {
                 const c = (o?.["pareto"]?.["barColor"] as powerbi.Fill)?.solid?.color;
-                if (typeof c === "string" && c.length > 0) { distintos.add(c); }
+                if (typeof c === "string" && c.length > 0) { distintos.add(c); } else { sinColor = true; }
                 if (distintos.size > 1) { break; }
             }
-            if (distintos.size === 1) { this.uniformBarColor = distintos.values().next().value; }
+            if (distintos.size === 1 && (!(sinColor || catObjects.length < catCol.values.length) || this.colorParcial())) { this.uniformBarColor = distintos.values().next().value; }
         }
 
         this.panels = [];
@@ -1695,7 +1699,7 @@ export class Visual implements IVisual {
             let ruleColor: string | null = null;
             for (const r of b) {
                 ruleColor = ruleColorAt(r.index);
-                if (ruleColor) break;
+                if (ruleColor || !this.colorParcial()) break;
             }
 
             const isNamed = named || (hybrid && k < head);
@@ -3905,6 +3909,9 @@ export class Visual implements IVisual {
         this.panelFormato.colores(pal?.isHighContrast ? { fondo: pal.background?.value || "#000000", texto: pal.foreground?.value || "#FFFFFF",
             borde: pal.foregroundSelected?.value || "#FFFF00" } : null);
     }
+
+    /** Above the first segment Power BI may hand back the fx colors of only part of the entities. */
+    private colorParcial(): boolean { return (this.lastCatCol?.values.length ?? 0) > 30000; }
 
     private pegarFormato(nuevo: any, spec: EspecificacionFormato): void {
         const c: any = cambiosFormato(nuevo, this.lastDataView?.metadata?.objects as any, spec, { style: { copyFormat: false } });

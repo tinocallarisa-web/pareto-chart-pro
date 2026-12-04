@@ -5,6 +5,11 @@ import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
 import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 
+/** Limits of a number in the panel: the pasted format respects them too. */
+const rango = (min: number, max: number) => ({
+    minValue: { type: powerbi.visuals.ValidatorType.Min as const, value: min }, maxValue: { type: powerbi.visuals.ValidatorType.Max as const, value: max }
+});
+
 // ─── Aliases ──────────────────────────────────────────────────────────────────
 import SimpleCard   = formattingSettings.SimpleCard;
 import ColorPicker  = formattingSettings.ColorPicker;
@@ -58,10 +63,10 @@ export class ParetoCard extends SimpleCard {
         // informes guardados antes de la 1.6).
         altConstantSelector: null as any,
     });
-    barOpacity  = new NumUpDown({ name: "barOpacity",  displayName: "Bar opacity %", displayNameKey: "Prop_pareto_barOpacity", value: 85 });
+    barOpacity  = new NumUpDown({ name: "barOpacity",  displayName: "Bar opacity %", displayNameKey: "Prop_pareto_barOpacity", value: 85, options: rango(0, 100) });
     borderColor = new ColorPicker({ name: "borderColor", displayName: "Border color", displayNameKey: "Prop_pareto_borderColor", value: { value: "#2E5BA8" } });
-    borderWidth = new NumUpDown({ name: "borderWidth", displayName: "Border width", displayNameKey: "Prop_pareto_borderWidth", value: 0 });
-    barGap      = new NumUpDown({ name: "barGap",      displayName: "Bar gap px",   displayNameKey: "Prop_pareto_barGap", value: 2 });
+    borderWidth = new NumUpDown({ name: "borderWidth", displayName: "Border width", displayNameKey: "Prop_pareto_borderWidth", value: 0, options: rango(0, 10) });
+    barGap      = new NumUpDown({ name: "barGap",      displayName: "Bar gap px",   displayNameKey: "Prop_pareto_barGap", value: 2, options: rango(0, 40) });
     ibcsMode    = new ToggleSwitch({ name: "ibcsMode",  displayName: "IBCS-style monochrome", displayNameKey: "Prop_pareto_ibcsMode", value: false });
 
     slices = [
@@ -100,7 +105,7 @@ export class AxesCard extends SimpleCard {
 
     axisColor  = new ColorPicker({ name: "axisColor",  displayName: "Axis text color", displayNameKey: "Prop_axes_axisColor", value: { value: "#444444" } });
     gridColor  = new ColorPicker({ name: "gridColor",  displayName: "Grid color",      displayNameKey: "Prop_axes_gridColor", value: { value: "#e0e0e0" } });
-    fontSize   = new NumUpDown({ name: "fontSize",     displayName: "Font size",       displayNameKey: "Prop_axes_fontSize", value: TEXT_DEFAULTS.axis });   // pt (antes px)
+    fontSize   = new NumUpDown({ name: "fontSize",     displayName: "Font size",       displayNameKey: "Prop_axes_fontSize", value: TEXT_DEFAULTS.axis, options: rango(6, 60) });   // pt (antes px)
     fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_axes_fontFamily", value: FONT_STACK });
     showXLabel = new ToggleSwitch({ name: "showXLabel", displayName: "Show X axis label", displayNameKey: "Prop_axes_showXLabel", value: true });
     showYLabel = new ToggleSwitch({ name: "showYLabel", displayName: "Show Y axis label", displayNameKey: "Prop_axes_showYLabel", value: true });
@@ -129,9 +134,9 @@ export class CumulativeLineCard extends SimpleCard {
     displayNameKey = "Obj_cumulativeLine";
 
     lineColor = new ColorPicker({ name: "lineColor", displayName: "Line color", displayNameKey: "Prop_cumulativeLine_lineColor", value: { value: "#ED7D31" } });
-    lineWidth = new NumUpDown({ name: "lineWidth",   displayName: "Line width", displayNameKey: "Prop_cumulativeLine_lineWidth", value: 2 });
+    lineWidth = new NumUpDown({ name: "lineWidth",   displayName: "Line width", displayNameKey: "Prop_cumulativeLine_lineWidth", value: 2, options: rango(0, 12) });
     showDots  = new ToggleSwitch({ name: "showDots", displayName: "Show dots",  displayNameKey: "Prop_cumulativeLine_showDots", value: true });
-    dotRadius = new NumUpDown({ name: "dotRadius",   displayName: "Dot radius", displayNameKey: "Prop_cumulativeLine_dotRadius", value: 4 });
+    dotRadius = new NumUpDown({ name: "dotRadius",   displayName: "Dot radius", displayNameKey: "Prop_cumulativeLine_dotRadius", value: 4, options: rango(0, 20) });
 
     slices = [this.lineColor, this.lineWidth, this.showDots, this.dotRadius];
 }
@@ -160,7 +165,7 @@ export class ReferenceLinesCard extends SimpleCard {
     ref3Label = new TextInput({ name: "ref3Label",   displayName: "Line 3 label (Pro)", displayNameKey: "Prop_referenceLines_ref3Label", value: "50%", placeholder: "50%" });
     // 1.9: fuente y tamaño de las etiquetas (antes los de los ejes; sin elegir, los siguen).
     labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_referenceLines_labelFontFamily", value: FONT_STACK });
-    labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
+    labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 60 } } });
     labelBold       = new ToggleSwitch({ name: "labelBold", displayName: "Bold label", displayNameKey: "Prop_referenceLines_labelBold", value: true });
     ref3Width = new NumUpDown({ name: "ref3Width",   displayName: "Line 3 width (Pro)", displayNameKey: "Prop_referenceLines_ref3Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
@@ -179,7 +184,7 @@ export class SummaryCard extends SimpleCard {
     displayNameKey = "Obj_summary";
 
     show     = new ToggleSwitch({ name: "show",     displayName: "Show summary", displayNameKey: "Prop_summary_show", value: true });
-    fontSize = new NumUpDown({    name: "fontSize", displayName: "Font size",    displayNameKey: "Prop_summary_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt (antes 12 px)
+    fontSize = new NumUpDown({    name: "fontSize", displayName: "Font size",    displayNameKey: "Prop_summary_fontSize", value: TEXT_DEFAULTS.dataLabel, options: rango(6, 60) });   // pt (antes 12 px)
     fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_summary_fontFamily", value: FONT_STACK });
     color    = new ColorPicker({  name: "color",    displayName: "Color",        displayNameKey: "Prop_summary_color", value: { value: "#333333" } });
 
@@ -201,7 +206,7 @@ export class ComparisonCard extends SimpleCard {
     downColor = new ColorPicker({  name: "downColor", displayName: "Decrease color", displayNameKey: "Prop_comparison_downColor", value: { value: "#C62828" } });
     // 1.9: los valores de cambio (pp) se configuran como cualquier texto: fuente, tamaño (pt) y negrita.
     pillFontFamily = new FontPicker({ name: "pillFontFamily", displayName: "Change font", displayNameKey: "Prop_comparison_pillFontFamily", value: FONT_STACK });
-    pillFontSize   = new NumUpDown({  name: "pillFontSize",   displayName: "Change font size", displayNameKey: "Prop_comparison_pillFontSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
+    pillFontSize   = new NumUpDown({  name: "pillFontSize",   displayName: "Change font size", displayNameKey: "Prop_comparison_pillFontSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 60 } } });
     pillBold       = new ToggleSwitch({ name: "pillBold",     displayName: "Bold change", displayNameKey: "Prop_comparison_pillBold", value: true });
 
     slices = [this.showBars, this.barColor, this.showLine, this.lineColor, this.showPills, this.pillFontFamily, this.pillFontSize, this.pillBold, this.upColor, this.downColor];
@@ -215,9 +220,9 @@ export class SmallMultiplesCard extends SimpleCard {
 
     // The 9 options common to the collection (05-11-2026), with Histogram's internal names. Gap keeps 14, Pareto's
     // spacing before 1.7, and the title stays bold as it was.
-    columns       = new NumUpDown({   name: "columns",       displayName: "Columns (0 = automatic)", displayNameKey: "Prop_smallMultiples_columns", value: 0 });
-    gap           = new NumUpDown({   name: "gap",           displayName: "Space between panels", displayNameKey: "Prop_smallMultiples_gap", value: 14 });
-    titleFontSize = new NumUpDown({   name: "titleFontSize", displayName: "Title size", displayNameKey: "Prop_smallMultiples_titleFontSize", value: TEXT_DEFAULTS.smTitle });   // pt
+    columns       = new NumUpDown({   name: "columns",       displayName: "Columns (0 = automatic)", displayNameKey: "Prop_smallMultiples_columns", value: 0, options: rango(0, 20) });
+    gap           = new NumUpDown({   name: "gap",           displayName: "Space between panels", displayNameKey: "Prop_smallMultiples_gap", value: 14, options: rango(0, 60) });
+    titleFontSize = new NumUpDown({   name: "titleFontSize", displayName: "Title size", displayNameKey: "Prop_smallMultiples_titleFontSize", value: TEXT_DEFAULTS.smTitle, options: rango(6, 60) });   // pt
     titleFontFamily = new FontPicker({ name: "titleFontFamily", displayName: "Title font", displayNameKey: "Prop_smallMultiples_titleFontFamily", value: FONT_STACK });
     titleColor    = new ColorPicker({ name: "titleColor",    displayName: "Title color", displayNameKey: "Prop_smallMultiples_titleColor", value: { value: "#333333" } });
     titleBold     = new ToggleSwitch({ name: "titleBold",    displayName: "Bold title", displayNameKey: "Prop_smallMultiples_titleBold", value: true });
@@ -243,14 +248,14 @@ export class AbcZonesCard extends SimpleCard {
     bColor     = new ColorPicker({  name: "bColor",     displayName: "Class B color", displayNameKey: "Prop_abcZones_bColor", value: { value: "#3E9C5B" } });
     cColor     = new ColorPicker({  name: "cColor",     displayName: "Class C color", displayNameKey: "Prop_abcZones_cColor", value: { value: "#A0A0A0" } });
     // 1.7, as in Bubble & Scatter: on a strong panel background the tint muddies the chart; 0 leaves only the labels.
-    zoneOpacity = new NumUpDown({ name: "zoneOpacity", displayName: "Zone opacity %", displayNameKey: "Prop_abcZones_zoneOpacity", value: 12 });
+    zoneOpacity = new NumUpDown({ name: "zoneOpacity", displayName: "Zone opacity %", displayNameKey: "Prop_abcZones_zoneOpacity", value: 12, options: rango(0, 100) });
     showLabels = new ToggleSwitch({ name: "showLabels", displayName: "Show zone labels", displayNameKey: "Prop_abcZones_showLabels", value: true });
     // 1.7, as in Bubble & Scatter: the labels sit over the bars and the line, so their size and background matter.
-    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });   // pt (antes 10 px)
+    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 60 } } });   // pt (antes 10 px)
     labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_abcZones_labelFontFamily", value: FONT_STACK });
     labelColor     = new ColorPicker({ name: "labelColor",     displayName: "Label colour", displayNameKey: "Prop_abcZones_labelColor", value: { value: "" } });
     labelBg        = new ColorPicker({ name: "labelBg",        displayName: "Label background", displayNameKey: "Prop_abcZones_labelBg", value: { value: "#FFFFFF" } });
-    labelBgOpacity = new NumUpDown({   name: "labelBgOpacity", displayName: "Label background opacity %", displayNameKey: "Prop_abcZones_labelBgOpacity", value: 85 });
+    labelBgOpacity = new NumUpDown({   name: "labelBgOpacity", displayName: "Label background opacity %", displayNameKey: "Prop_abcZones_labelBgOpacity", value: 85, options: rango(0, 100) });
 
     slices = [this.show, this.aCut, this.bCut, this.aColor, this.bColor, this.cColor, this.zoneOpacity, this.showLabels,
         this.labelFontFamily, this.labelSize, this.labelColor, this.labelBg, this.labelBgOpacity];
@@ -281,7 +286,7 @@ export class ValueLabelsCard extends SimpleCard {
     displayNameKey = "Obj_valueLabels";
 
     show        = new ToggleSwitch({ name: "show",        displayName: "Show",        displayNameKey: "Prop_valueLabels_show", value: true });
-    fontSize    = new NumUpDown({ name: "fontSize",       displayName: "Font size",   displayNameKey: "Prop_valueLabels_fontSize", value: TEXT_DEFAULTS.dataLabel });   // pt
+    fontSize    = new NumUpDown({ name: "fontSize",       displayName: "Font size",   displayNameKey: "Prop_valueLabels_fontSize", value: TEXT_DEFAULTS.dataLabel, options: rango(6, 60) });   // pt
     fontFamily  = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_valueLabels_fontFamily", value: FONT_STACK });
     color       = new ColorPicker({ name: "color",        displayName: "Color",       displayNameKey: "Prop_valueLabels_color", value: { value: "#444444" } });
     showPercent = new ToggleSwitch({ name: "showPercent", displayName: "Show % sign", displayNameKey: "Prop_valueLabels_showPercent", value: true });
@@ -311,7 +316,7 @@ export class LegendCard extends SimpleCard {
     show     = new ToggleSwitch({ name: "show", displayName: "Show legend", displayNameKey: "Prop_legend_show", value: false });
     position = new AutoDropdown({ name: "position", displayName: "Position", displayNameKey: "Prop_legend_position", value: "top" });
     title    = new TextInput({ name: "title", displayName: "Title", displayNameKey: "Prop_legend_title", value: "", placeholder: "" });
-    fontSize = new NumUpDown({ name: "fontSize", displayName: "Font size", displayNameKey: "Prop_legend_fontSize", value: TEXT_DEFAULTS.legend });   // pt
+    fontSize = new NumUpDown({ name: "fontSize", displayName: "Font size", displayNameKey: "Prop_legend_fontSize", value: TEXT_DEFAULTS.legend, options: rango(6, 60) });   // pt
     fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_legend_fontFamily", value: FONT_STACK });
     color    = new ColorPicker({ name: "color", displayName: "Text color", displayNameKey: "Prop_legend_color", value: { value: "#605E5C" } });
     slices = [this.show, this.position, this.title, this.fontFamily, this.fontSize, this.color];

@@ -98,6 +98,27 @@ async def formato(b):
     check("informe de antes de la 1.6 (color fijo por entidad): manda el pegado", barra == "#AA5500", barra)
     await pg.close()
 
+    # Regla fx con un solo caso (3 entidades de 400): solo esas barras, y pegar un formato no la borra
+    d = dv({"style": {"guide": False, "copyFormat": True}, "pareto": {"namedBars": "top15"}})
+    d["categorical"]["categories"][0]["objects"] = [{"pareto": {"barColor": col("#C00000")}} if k in (0, 2, 4) else None for k in range(400)]
+    pg = await page(b, "sim_pro", d, 900, 520, view=1); await pg.evaluate(HOST, [d, 900, 520]); await pg.wait_for_timeout(200)
+    rojas = "() => Array.from(document.querySelectorAll('.bar')).filter(x => x.getAttribute('fill') === '#C00000').length"
+    r1 = await pg.evaluate(rojas)
+    await pg.fill(".tcviz-formato textarea", txt); await pg.click(".tcviz-formato button:has-text('Apply')"); await pg.wait_for_timeout(300)
+    r2 = await pg.evaluate(rojas)
+    check("regla fx de un solo color: solo las 3 barras que la cumplen, también tras pegar", r1 == 3 and r2 == 3, f"{r1} / {r2}")
+    await pg.close()
+
+    c = await abrir(b, {"style": {"guide": False, "copyFormat": True}})
+    await c.focus(".tcviz-formato textarea"); await c.evaluate("() => __pinta()"); await c.wait_for_timeout(250)
+    check("un repintado no quita el foco al panel", await c.evaluate("() => !!document.activeElement.closest('.tcviz-formato')"))
+    malo = json.loads(txt); malo["objects"].setdefault("pareto", {})["barOpacity"] = 500
+    await c.fill(".tcviz-formato textarea", json.dumps(malo)); ap = c.locator(".tcviz-formato button:has-text('Apply')")
+    if await ap.is_enabled(): await ap.click(); await c.wait_for_timeout(300)
+    op = (await objs(c)).get("pareto", {}).get("barOpacity")
+    check("un número fuera de rango no entra", op is None or 0 <= op <= 100, str(op))
+    await c.close()
+
     print("Elegir estilo, deshacer y volver a elegir")
     e = await abrir(b, {"style": {"template": "report", "guide": False}, "pareto": {"barColor": col("#AA5500")}})
     await pon(e, "style", "template", "boardroom"); await e.wait_for_timeout(200)

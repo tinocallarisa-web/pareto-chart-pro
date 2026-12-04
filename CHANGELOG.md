@@ -22,6 +22,8 @@
 
 ### Fixed
 - The numbers and names of the axes did not take the font chosen in *Axes → Font*.
+- A conditional formatting rule with a single case ("if above X, red") painted every bar; now only those that meet it. A bar
+  that groups entities takes the color of its top-ranked one.
 - With the range bar off, or with small multiples, long names ran over the title of the horizontal axis.
 
 ## [1.9.0.0] — 2026-12-01
