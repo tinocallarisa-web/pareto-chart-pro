@@ -262,5 +262,17 @@
   "Feat_notes": "批注",
   "UI_TipNote": "备注",
   "UI_NoteMore": "另有 {0} 条",
-  "Guide_NoteWhy": "文本度量值：为所选条形添加备注"
+  "Guide_NoteWhy": "文本度量值：为所选条形添加备注",
+  "Obj_zoom": "缩放 (Pro)",
+  "Prop_zoom_show": "缩放和平移",
+  "Prop_legend_title": "标题",
+  "UI_ZoomOut": "缩小",
+  "UI_ZoomIn": "放大",
+  "UI_ZoomLeft": "左移",
+  "UI_ZoomRight": "右移",
+  "UI_ZoomReset": "显示全部",
+  "UI_ZoomRange": "#{0}–#{1}（共 {2}）",
+  "Feat_zoom": "缩放和平移",
+  "Guide_TryZoom": "缩放和平移",
+  "Guide_TryZoomWhy": "用滚轮查看条形内部，并沿排名拖动"
 }

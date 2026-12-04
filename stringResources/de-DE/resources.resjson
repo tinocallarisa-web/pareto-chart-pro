@@ -262,5 +262,17 @@
   "Feat_notes": "Anmerkungen",
   "UI_TipNote": "Notiz",
   "UI_NoteMore": "+{0} weitere",
-  "Guide_NoteWhy": "ein Textmeasure: eine Notiz an den Balken Ihrer Wahl"
+  "Guide_NoteWhy": "ein Textmeasure: eine Notiz an den Balken Ihrer Wahl",
+  "Obj_zoom": "Zoom (Pro)",
+  "Prop_zoom_show": "Zoomen und verschieben",
+  "Prop_legend_title": "Titel",
+  "UI_ZoomOut": "Verkleinern",
+  "UI_ZoomIn": "Vergrößern",
+  "UI_ZoomLeft": "Nach links",
+  "UI_ZoomRight": "Nach rechts",
+  "UI_ZoomReset": "Alles anzeigen",
+  "UI_ZoomRange": "#{0}–#{1} von {2}",
+  "Feat_zoom": "Zoomen und Verschieben",
+  "Guide_TryZoom": "Zoomen und verschieben",
+  "Guide_TryZoomWhy": "mit dem Mausrad in einen Balken schauen und entlang der Rangfolge ziehen"
 }

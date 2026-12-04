@@ -927,6 +927,19 @@
         }
       }
     },
+    "zoom": {
+      "displayName": "Zoom (Pro)",
+      "displayNameKey": "Obj_zoom",
+      "properties": {
+        "show": {
+          "displayName": "Zoom and pan",
+          "displayNameKey": "Prop_zoom_show",
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
     "abcZones": {
       "displayName": "ABC zones (Pro)",
       "displayNameKey": "Obj_abcZones",
@@ -1194,6 +1207,13 @@
                 "displayNameKey": "Enum_legend_bottom"
               }
             ]
+          }
+        },
+        "title": {
+          "displayName": "Title",
+          "displayNameKey": "Prop_legend_title",
+          "type": {
+            "text": true
           }
         },
         "fontSize": {

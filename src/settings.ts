@@ -303,6 +303,16 @@ export class StyleCard extends SimpleCard {
     slices = [this.template, this.copyFormat, this.guide];
 }
 
+// ─── Zoom (Pro, 1.10) ─────────────────────────────────────────────────────────
+// Off by default: with it on, the wheel over the chart zooms instead of scrolling the page.
+export class ZoomCard extends SimpleCard {
+    name = "zoom";
+    displayName = "Zoom (Pro)";
+    displayNameKey = "Obj_zoom";
+    show = new ToggleSwitch({ name: "show", displayName: "Zoom and pan", displayNameKey: "Prop_zoom_show", value: false });
+    slices = [this.show];
+}
+
 // ─── Legend (1.6) ─────────────────────────────────────────────────────────────
 export class LegendCard extends SimpleCard {
     name = "legend";
@@ -310,10 +320,11 @@ export class LegendCard extends SimpleCard {
     displayNameKey = "Obj_legend";
     show     = new ToggleSwitch({ name: "show", displayName: "Show legend", displayNameKey: "Prop_legend_show", value: false });
     position = new AutoDropdown({ name: "position", displayName: "Position", displayNameKey: "Prop_legend_position", value: "top" });
+    title    = new TextInput({ name: "title", displayName: "Title", displayNameKey: "Prop_legend_title", value: "", placeholder: "" });
     fontSize = new NumUpDown({ name: "fontSize", displayName: "Font size", displayNameKey: "Prop_legend_fontSize", value: TEXT_DEFAULTS.legend });   // pt
     fontFamily = new FontPicker({ name: "fontFamily", displayName: "Font", displayNameKey: "Prop_legend_fontFamily", value: FONT_STACK });
     color    = new ColorPicker({ name: "color", displayName: "Text color", displayNameKey: "Prop_legend_color", value: { value: "#605E5C" } });
-    slices = [this.show, this.position, this.fontFamily, this.fontSize, this.color];
+    slices = [this.show, this.position, this.title, this.fontFamily, this.fontSize, this.color];
 }
 
 // ─── Accessibility (1.8) ──────────────────────────────────────────────────────
@@ -344,6 +355,7 @@ export class ParetoFormattingSettings extends Model {
     annotations     = new AnnotationsCard();
     valueLabels     = new ValueLabelsCard();
     legend          = new LegendCard();
+    zoom            = new ZoomCard();
     accessibility   = new AccessibilityCard();
 
     // Common order of the collection (05-11-2026): Style template, the visual's own cards from most to least used,
@@ -360,6 +372,7 @@ export class ParetoFormattingSettings extends Model {
         this.annotations,
         this.comparison,
         this.rangeBar,
+        this.zoom,
         this.axes,
         this.legend,
         this.smallMultiples,

@@ -262,5 +262,17 @@
   "Feat_notes": "annotations",
   "UI_TipNote": "Note",
   "UI_NoteMore": "+{0} more",
-  "Guide_NoteWhy": "a text measure: a note on the bars you choose"
+  "Guide_NoteWhy": "a text measure: a note on the bars you choose",
+  "Obj_zoom": "Zoom (Pro)",
+  "Prop_zoom_show": "Zoom and pan",
+  "Prop_legend_title": "Title",
+  "UI_ZoomOut": "Zoom out",
+  "UI_ZoomIn": "Zoom in",
+  "UI_ZoomLeft": "Move left",
+  "UI_ZoomRight": "Move right",
+  "UI_ZoomReset": "Show everything",
+  "UI_ZoomRange": "#{0}–#{1} of {2}",
+  "Feat_zoom": "zoom and pan",
+  "Guide_TryZoom": "Zoom and pan",
+  "Guide_TryZoomWhy": "look inside a bar with the wheel, and drag along the ranking"
 }

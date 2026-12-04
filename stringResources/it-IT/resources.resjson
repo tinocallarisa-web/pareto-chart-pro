@@ -262,5 +262,17 @@
   "Feat_notes": "annotazioni",
   "UI_TipNote": "Nota",
   "UI_NoteMore": "+{0} altre",
-  "Guide_NoteWhy": "una misura di testo: una nota sulle barre che scegli"
+  "Guide_NoteWhy": "una misura di testo: una nota sulle barre che scegli",
+  "Obj_zoom": "Zoom (Pro)",
+  "Prop_zoom_show": "Zoom e spostamento",
+  "Prop_legend_title": "Titolo",
+  "UI_ZoomOut": "Riduci",
+  "UI_ZoomIn": "Ingrandisci",
+  "UI_ZoomLeft": "Sposta a sinistra",
+  "UI_ZoomRight": "Sposta a destra",
+  "UI_ZoomReset": "Mostra tutto",
+  "UI_ZoomRange": "#{0}–#{1} di {2}",
+  "Feat_zoom": "zoom e spostamento",
+  "Guide_TryZoom": "Zoom e spostamento",
+  "Guide_TryZoomWhy": "guarda dentro una barra con la rotellina e trascina lungo la classifica"
 }

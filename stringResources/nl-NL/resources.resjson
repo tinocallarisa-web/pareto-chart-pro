@@ -262,5 +262,17 @@
   "Feat_notes": "aantekeningen",
   "UI_TipNote": "Notitie",
   "UI_NoteMore": "+{0} meer",
-  "Guide_NoteWhy": "een tekstmeting: een notitie bij de balken die u kiest"
+  "Guide_NoteWhy": "een tekstmeting: een notitie bij de balken die u kiest",
+  "Obj_zoom": "Zoom (Pro)",
+  "Prop_zoom_show": "Zoomen en schuiven",
+  "Prop_legend_title": "Titel",
+  "UI_ZoomOut": "Uitzoomen",
+  "UI_ZoomIn": "Inzoomen",
+  "UI_ZoomLeft": "Naar links",
+  "UI_ZoomRight": "Naar rechts",
+  "UI_ZoomReset": "Alles weergeven",
+  "UI_ZoomRange": "#{0}–#{1} van {2}",
+  "Feat_zoom": "zoomen en schuiven",
+  "Guide_TryZoom": "Zoomen en schuiven",
+  "Guide_TryZoomWhy": "kijk met het wiel in een balk en sleep langs de rangschikking"
 }

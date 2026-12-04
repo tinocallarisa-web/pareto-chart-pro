@@ -262,5 +262,17 @@
   "Feat_notes": "adnotacje",
   "UI_TipNote": "Notatka",
   "UI_NoteMore": "+{0} więcej",
-  "Guide_NoteWhy": "miara tekstowa: notatka przy wybranych słupkach"
+  "Guide_NoteWhy": "miara tekstowa: notatka przy wybranych słupkach",
+  "Obj_zoom": "Powiększenie (Pro)",
+  "Prop_zoom_show": "Powiększanie i przesuwanie",
+  "Prop_legend_title": "Tytuł",
+  "UI_ZoomOut": "Pomniejsz",
+  "UI_ZoomIn": "Powiększ",
+  "UI_ZoomLeft": "W lewo",
+  "UI_ZoomRight": "W prawo",
+  "UI_ZoomReset": "Pokaż wszystko",
+  "UI_ZoomRange": "#{0}–#{1} z {2}",
+  "Feat_zoom": "powiększanie i przesuwanie",
+  "Guide_TryZoom": "Powiększanie i przesuwanie",
+  "Guide_TryZoomWhy": "zajrzyj do słupka kółkiem myszy i przeciągaj wzdłuż rankingu"
 }
