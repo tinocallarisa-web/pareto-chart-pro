@@ -61,6 +61,8 @@ async def main():
         pg = await page(b, "sim_free", con(), 900, 520, view=1, license=True, name="92_free_edicion"); r = await pg.evaluate(MIDE)
         wm = await pg.evaluate("() => { const w = document.querySelector('.tcviz-wm'); return w ? getComputedStyle(w).display + w.textContent : ''; }")
         check("Free editando: se ven bajo la marca de agua, que las nombra", r["notas"] >= 4 and "flex" in wm and "annotations" in wm, wm); await pg.close()
+        pg = await page(b, "sim_pro", dv({"style": {"guide": False}, "legend": {"show": True, "title": "Begudes Nord"}}, cmp=True), 900, 520, name="93_titulo_leyenda")
+        check("título de la leyenda", await pg.evaluate("() => (document.querySelector('.pc-legend-title') || {}).textContent") == "Begudes Nord"); await pg.close()
         await b.close()
     print(f"\n{len(FALLOS)} fallos" + (": " + ", ".join(FALLOS) if FALLOS else "")); sys.exit(1 if FALLOS else 0)
 

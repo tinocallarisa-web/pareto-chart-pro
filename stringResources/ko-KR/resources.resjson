@@ -263,18 +263,5 @@
   "UI_TipNote": "메모",
   "UI_NoteMore": "외 {0}개",
   "Guide_NoteWhy": "텍스트 측정값: 선택한 막대에 메모 추가",
-  "Obj_zoom": "확대/축소(Pro)",
-  "Prop_zoom_show": "확대/축소 및 이동",
-  "Prop_legend_title": "제목",
-  "UI_ZoomOut": "축소",
-  "UI_ZoomIn": "확대",
-  "UI_ZoomLeft": "왼쪽으로 이동",
-  "UI_ZoomRight": "오른쪽으로 이동",
-  "UI_ZoomReset": "모두 표시",
-  "UI_ZoomRange": "#{0}–#{1} / {2}",
-  "Feat_zoom": "확대/축소 및 이동",
-  "Guide_TryZoom": "확대/축소 및 이동",
-  "Guide_TryZoomWhy": "막대를 두 번 클릭해 안에 있는 항목을 보고 순위를 따라 드래그",
-  "UI_TipOpen": "두 번 클릭",
-  "UI_TipOpenWhat": "안의 {0}개 보기"
+  "Prop_legend_title": "제목"
 }

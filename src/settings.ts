@@ -303,16 +303,6 @@ export class StyleCard extends SimpleCard {
     slices = [this.template, this.copyFormat, this.guide];
 }
 
-// ─── Zoom (Pro, 1.10) ─────────────────────────────────────────────────────────
-// Off by default: with it on, the wheel over the chart zooms instead of scrolling the page.
-export class ZoomCard extends SimpleCard {
-    name = "zoom";
-    displayName = "Zoom (Pro)";
-    displayNameKey = "Obj_zoom";
-    show = new ToggleSwitch({ name: "show", displayName: "Zoom and pan", displayNameKey: "Prop_zoom_show", value: false });
-    slices = [this.show];
-}
-
 // ─── Legend (1.6) ─────────────────────────────────────────────────────────────
 export class LegendCard extends SimpleCard {
     name = "legend";
@@ -355,7 +345,6 @@ export class ParetoFormattingSettings extends Model {
     annotations     = new AnnotationsCard();
     valueLabels     = new ValueLabelsCard();
     legend          = new LegendCard();
-    zoom            = new ZoomCard();
     accessibility   = new AccessibilityCard();
 
     // Common order of the collection (05-11-2026): Style template, the visual's own cards from most to least used,
@@ -372,7 +361,6 @@ export class ParetoFormattingSettings extends Model {
         this.annotations,
         this.comparison,
         this.rangeBar,
-        this.zoom,
         this.axes,
         this.legend,
         this.smallMultiples,

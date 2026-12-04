@@ -927,19 +927,6 @@
         }
       }
     },
-    "zoom": {
-      "displayName": "Zoom (Pro)",
-      "displayNameKey": "Obj_zoom",
-      "properties": {
-        "show": {
-          "displayName": "Zoom and pan",
-          "displayNameKey": "Prop_zoom_show",
-          "type": {
-            "bool": true
-          }
-        }
-      }
-    },
     "abcZones": {
       "displayName": "ABC zones (Pro)",
       "displayNameKey": "Obj_abcZones",

@@ -263,18 +263,5 @@
   "UI_TipNote": "メモ",
   "UI_NoteMore": "他 {0} 件",
   "Guide_NoteWhy": "テキスト メジャー: 選んだ棒に付けるメモ",
-  "Obj_zoom": "ズーム (Pro)",
-  "Prop_zoom_show": "ズームとパン",
-  "Prop_legend_title": "タイトル",
-  "UI_ZoomOut": "縮小",
-  "UI_ZoomIn": "拡大",
-  "UI_ZoomLeft": "左へ移動",
-  "UI_ZoomRight": "右へ移動",
-  "UI_ZoomReset": "すべて表示",
-  "UI_ZoomRange": "#{0}–#{1} / {2}",
-  "Feat_zoom": "ズームとパン",
-  "Guide_TryZoom": "ズームとパン",
-  "Guide_TryZoomWhy": "棒をダブルクリックして中身を表示し、ドラッグで順位に沿って移動",
-  "UI_TipOpen": "ダブルクリック",
-  "UI_TipOpenWhat": "中の {0} 件を表示"
+  "Prop_legend_title": "タイトル"
 }

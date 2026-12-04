@@ -89,8 +89,6 @@ const URL_VIDEO = "https://www.youtube.com/watch?v=1LLgEmXuA_8";
 const ENTITY_BARS_MAX = 30;
 /** 1.7: named bars at the head when there are more entities than that. Free: the top 15. Pro: up to the threshold. */
 const FREE_NAMED      = 15;
-/** 1.10: the closest the zoom gets. */
-const ZOOM_MIN        = 5;
 /** The rest, after the named head: a few bars by rank, so one huge "Rest" bar does not crush the scale. */
 const TAIL_BINS       = 4;
 // Base chrome at full size. computeLayout() scales it down for small tiles.
@@ -216,7 +214,6 @@ interface Settings {
     annColor:     string;
     annBg:        string;
     annLine:      string;
-    zoomShow:     boolean;
     // rangeBar group (1.7): the bar is free, shortcuts and summary Pro
     rangeShow:      boolean;
     rangeShortcuts: boolean;
@@ -431,7 +428,6 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         annBg:          col("annotations", "background", "#FFFFFF"),
         annLine:        col("annotations", "lineColor",  "#605E5C"),
 
-        zoomShow:       boo("zoom", "show",          false),
         rangeShow:      boo("rangeBar", "show",      true),
         rangeShortcuts: boo("rangeBar", "shortcuts", true),
         rangeColor:     col("rangeBar", "color",     ""),
@@ -548,10 +544,6 @@ interface PanelDatum {
     /** The ABC cuts counted whether the zones are drawn or not: the A, B and C range shortcuts. */
     cutA:       number;
     cutAB:      number;
-    /** 1.10, zoom: the ranks drawn (0-based, z1 exclusive) and the cumulative % before the first of them. */
-    z0:         number;
-    z1:         number;
-    cumBefore:  number;
 }
 
 /** What the range bar reads back from the filter in force. Ranks are 0-based, `hi` exclusive. */
@@ -676,19 +668,6 @@ export class Visual implements IVisual {
     /** Text of the Annotation field by row (1.10). */
     private noteOf = new Map<number, string>();
     private hasNoteField = false;
-    // ── Zoom (1.10) ───────────────────────────────────────────────────────────
-    /** The stretch of the ranking drawn, in fractions. [0, 1] = all. */
-    private zoom: [number, number] = [0, 1];
-    /** Room its buttons take at the top right, over the sentence of the first row. */
-    private zoomW = 0;
-    private zoomFrame: number | null = null;
-    private clicEspera: number | null = null;
-    private zoomEl: HTMLDivElement | null = null;
-    /** The field it was zoomed on: another one starts from the whole. */
-    private zoomField = "";
-    /** Where the bars of each panel are, in the drawing's own units. */
-    private plots: { p: PanelDatum; x: number; y: number; w: number; h: number }[] = [];
-    private ultimo: { options: VisualUpdateOptions; truncated: boolean; filterActive: boolean } | null = null;
     /** Ver vigilarPlantilla(). */
     private estados: string[] = [];
     private disparos: string[] = [];
@@ -773,7 +752,6 @@ export class Visual implements IVisual {
         this.watermarkEl = createProWatermark(this.container.node() as HTMLElement);
 
         this.injectStyles();
-        this.bindZoom();
 
         this.svg.on("click", () => {
             if (!this.canInteract) return;
@@ -914,8 +892,6 @@ export class Visual implements IVisual {
                 this.proPreview = false;
                 this.panelFormato?.el.remove();
                 this.panelFormato = null;
-                this.zoomEl?.remove();
-                this.zoomEl = null;
                 this.updateWatermark();
                 this.renderLandingPage();
                 this.events.renderingFinished(options);
@@ -979,7 +955,10 @@ export class Visual implements IVisual {
                 && (this.container.node() as HTMLElement).contains(activeEl);
 
             this.container.selectAll(".loading-indicator").remove();
-            this.limpiarLienzo();
+            this.painting = true;
+            this.svg.selectAll("*").remove();
+            this.container.selectAll(".pc-range").remove();
+            this.painting = false;
             this.container.selectAll(".landing-page").remove();
 
             // Applying a filter persists it into this visual's own general.filter
@@ -1021,7 +1000,33 @@ export class Visual implements IVisual {
                 // reached for a Pro setting.
                 this.notifyProFeatureBlocked();
 
-                this.dibujar(options, truncated, filterActive);
+                this.buildBins(dv);
+
+                // Derive the selection from the filter Power BI actually holds, so a
+                // bookmark switch lands on the right bars. If the filter is unreadable,
+                // keep what we have rather than guessing.
+                if (!this.restoreSelectionFromFilter(options, filterActive)) {
+                    if (!filterActive && !this.selectionManager.hasSelection()) {
+                        this.selectedBins.clear();
+                    }
+                }
+
+                // Drop labels that no longer exist (bin count can change).
+                const labels = new Set(this.bins.map(b => b.key));
+                Array.from(this.selectedBins).forEach(l => {
+                    if (!labels.has(l)) this.selectedBins.delete(l);
+                });
+
+                this.renderChart(options.viewport, truncated);
+                this.updateWatermark();
+                this.renderFormatPanel();
+                this.renderGuide();
+                this.markSubSelectables();
+                if (this.formatMode) this.subSelectionHelper.updateOutlinesFromSubSelections((options as any).subSelections ?? [], true);
+                // renderChart sets opacity from highlight state only; re-apply the
+                // selection dimming on top of the fresh nodes.
+                this.applyOpacity();
+                this.syncAria();
                 this.events.renderingFinished(options);
             }).catch((e: unknown) => {
                 // An error while drawing happens inside this promise, where the outer
@@ -1033,186 +1038,6 @@ export class Visual implements IVisual {
             this.events.renderingFailed(options, String(e));
             console.error("[ParetoChartPro]", e);
         }
-    }
-
-    /** Everything that is drawn, from the data already received. update() runs it once; the zoom repeats it, with no events. */
-    private dibujar(options: VisualUpdateOptions, truncated: boolean, filterActive: boolean): void {
-        this.ultimo = { options, truncated, filterActive };
-        this.buildBins(this.lastDataView as DataView);
-
-        // Derive the selection from the filter Power BI actually holds, so a
-        // bookmark switch lands on the right bars. If the filter is unreadable,
-        // keep what we have rather than guessing.
-        if (!this.restoreSelectionFromFilter(options, filterActive)) {
-            if (!filterActive && !this.selectionManager.hasSelection()) {
-                this.selectedBins.clear();
-            }
-        }
-
-        // Drop labels that no longer exist (bin count can change).
-        const labels = new Set(this.bins.map(b => b.key));
-        Array.from(this.selectedBins).forEach(l => {
-            if (!labels.has(l)) this.selectedBins.delete(l);
-        });
-
-        this.renderChart(options.viewport, truncated);
-        this.updateWatermark();
-        this.renderFormatPanel();
-        this.renderGuide();
-        this.markSubSelectables();
-        if (this.formatMode) this.subSelectionHelper.updateOutlinesFromSubSelections((options as any).subSelections ?? [], true);
-        // renderChart sets opacity from highlight state only; re-apply the
-        // selection dimming on top of the fresh nodes.
-        this.applyOpacity();
-        this.syncAria();
-    }
-
-    private limpiarLienzo(): void {
-        this.painting = true;
-        this.svg.selectAll("*").remove();
-        this.container.selectAll(".pc-range").remove();
-        this.painting = false;
-    }
-
-    // ── Zoom and pan (1.10, Pro) ──────────────────────────────────────────────
-    private get zoomOn(): boolean { return this.settings.zoomShow && this.previewOf("zoom") && this.canInteract; }
-
-    /** The ranks to draw of a ranking of `tn`: all of them unless zoomed. At least five. */
-    private zoomRanks(tn: number): [number, number] {
-        if (!this.zoomOn || (this.zoom[0] <= 0 && this.zoom[1] >= 1)) return [0, tn];
-        const w = Math.max(Math.min(ZOOM_MIN, tn), Math.round((this.zoom[1] - this.zoom[0]) * tn));
-        const z0 = Math.max(0, Math.min(tn - w, Math.round(this.zoom[0] * tn)));
-        return [z0, z0 + w];
-    }
-
-    /** New stretch, as fractions of the ranking: shared by every panel. It lives in the session, not in the report. */
-    private setZoom(a: number, b: number): void {
-        const n = Math.max(1, ...this.panels.map(p => p.nEntities));
-        const w = Math.max(0, Math.min(1, Math.max(Math.min(1, ZOOM_MIN / n), b - a)));
-        const x = Math.max(0, Math.min(1 - w, a));
-        const nuevo: [number, number] = w >= 0.999 ? [0, 1] : [x, x + w];
-        if (Math.abs(nuevo[0] - this.zoom[0]) < 1e-9 && Math.abs(nuevo[1] - this.zoom[1]) < 1e-9) return;
-        this.zoom = nuevo;
-        if (this.zoomFrame !== null) return;
-        this.zoomFrame = window.requestAnimationFrame(() => {
-            this.zoomFrame = null;
-            const u = this.ultimo;
-            if (!u || !this.lastDataView) return;
-            this.host.tooltipService?.hide({ immediately: true, isTouchEvent: false });
-            this.limpiarLienzo();
-            this.dibujar(u.options, u.truncated, u.filterActive);
-        });
-    }
-
-    /** Zoom by `k` (<1 closer) keeping the rank under `at` (0–1 of the drawn stretch) where it is. */
-    private zoomBy(k: number, at: number): void {
-        const [a, b] = this.zoom, w = (b - a) * k, c = a + (b - a) * at;
-        this.setZoom(c - w * at, c - w * at + w);
-    }
-
-    /** Wheel, drag and double click over the bars. Bound once: the drawing is rebuilt under the pointer. */
-    private bindZoom(): void {
-        const raiz = this.lienzo.node() as HTMLDivElement, svg = this.svg.node() as SVGSVGElement;
-        const donde = (e: MouseEvent): { at: number; w: number; b: BinDatum } | null => {
-            const r = raiz.getBoundingClientRect(), x = (e.clientX - r.left) / this.escala, y = (e.clientY - r.top) / this.escala;
-            const p = this.plots.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
-            const bins = p?.p.bins ?? [];
-            if (!p || !bins.length) return null;
-            // By rank, not by width: a named bar is as wide as one that holds a hundred. Over the first bar the start stays
-            // put (and over the last, the end), so getting closer to the number one never leaves it out.
-            const u = Math.max(0, Math.min(bins.length - 1e-6, (x - p.x) / p.w * bins.length)), i = Math.floor(u), b = bins[i];
-            const rk = i === 0 ? p.p.z0 : i === bins.length - 1 ? p.p.z1 : b.rank - 1 + (u - i) * b.nEntities;
-            return { at: (rk - p.p.z0) / Math.max(1, p.p.z1 - p.p.z0), w: p.w, b };
-        };
-        svg.addEventListener("wheel", (e: WheelEvent) => {
-            const d = this.zoomOn ? donde(e) : null;
-            // Nothing left to zoom out: the wheel goes back to the page.
-            if (!d || !e.deltaY || (e.deltaY > 0 && this.zoom[0] <= 0 && this.zoom[1] >= 1)) return;
-            e.preventDefault(); e.stopPropagation();
-            this.zoomBy(e.deltaY < 0 ? 0.8 : 1.25, d.at);
-        }, { passive: false });
-        let pan: { x: number; a: number; w: number; id: number; on: boolean } | null = null, movido = false;
-        svg.addEventListener("pointerdown", (e: PointerEvent) => {
-            movido = false;
-            if (e.button || !this.zoomOn || (this.zoom[0] <= 0 && this.zoom[1] >= 1)) return;
-            const d = donde(e);
-            if (d) pan = { x: e.clientX, a: this.zoom[0], w: d.w, id: e.pointerId, on: false };
-        });
-        svg.addEventListener("pointermove", (e: PointerEvent) => {
-            if (!pan) return;
-            const dx = (e.clientX - pan.x) / this.escala;
-            if (!pan.on) {
-                if (Math.abs(dx) < 5) return;
-                pan.on = movido = true;
-                svg.setPointerCapture?.(pan.id);
-                svg.style.cursor = "grabbing";
-            }
-            const w = this.zoom[1] - this.zoom[0], a = pan.a - dx / pan.w * w;
-            this.setZoom(a, a + w);
-        });
-        const fin = () => { pan = null; svg.style.cursor = ""; };
-        svg.addEventListener("pointerup", fin);
-        svg.addEventListener("pointercancel", fin);
-        // The click that ends a drag neither selects a bar nor clears the selection.
-        svg.addEventListener("click", (e: MouseEvent) => { if (movido) { movido = false; e.stopPropagation(); e.preventDefault(); } }, true);
-        svg.addEventListener("dblclick", (e: MouseEvent) => {
-            const d = this.zoomOn && !this.formatMode ? donde(e) : null;
-            if (d) this.openBin(d.b);
-        });
-    }
-
-    /** Double click or "+" on a bar that holds several: the chart becomes what is inside it. A named bar has nothing to open. */
-    private openBin(b: BinDatum): boolean {
-        const p = this.panels[b.panel];
-        if (!p || b.nEntities < 2) return false;
-        const w = Math.max(b.nEntities, Math.min(ZOOM_MIN, p.nEntities)), a = Math.min(b.rank - 1, p.nEntities - w);
-        this.setZoom(a / p.nEntities, (a + w) / p.nEntities);
-        return true;
-    }
-
-    /** Buttons, top right: the same without a mouse, and what stretch is being seen. Kept between renders, with its focus. */
-    private renderZoomBar(VW: number, top: number, ctx: RenderCtx): void {
-        if (!this.zoomOn || VW < 220) { this.zoomEl?.remove(); this.zoomEl = null; return; }
-        if (!this.zoomEl) {
-            const el = document.createElement("div");
-            el.className = "pc-zoom";
-            el.setAttribute("role", "group");
-            el.setAttribute("aria-label", this.t("Prop_zoom_show", "Zoom and pan"));
-            for (const ev of ["click", "dblclick", "keydown", "pointerdown"]) el.addEventListener(ev, e => e.stopPropagation());
-            const txt = document.createElement("span");
-            txt.setAttribute("role", "status");
-            el.appendChild(txt);
-            const w = () => this.zoom[1] - this.zoom[0];
-            const acciones: [string, string, () => void][] = [
-                ["−", this.t("UI_ZoomOut", "Zoom out"), () => this.zoomBy(1.6, this.zoom[0] <= 0 ? 0 : 0.5)],
-                // From the whole, towards the head: it is where a Pareto has something to look at.
-                ["+", this.t("UI_ZoomIn", "Zoom in"), () => this.zoomBy(0.625, this.zoom[0] <= 0 ? 0 : 0.5)],
-                ["‹", this.t("UI_ZoomLeft", "Move left"), () => this.setZoom(this.zoom[0] - w() / 2, this.zoom[0] + w() / 2)],
-                ["›", this.t("UI_ZoomRight", "Move right"), () => this.setZoom(this.zoom[0] + w() / 2, this.zoom[0] + w() * 1.5)],
-                ["⟲", this.t("UI_ZoomReset", "Show everything"), () => this.setZoom(0, 1)],
-            ];
-            for (const [s, nombre, accion] of acciones) {
-                const b = document.createElement("button");
-                b.type = "button"; b.textContent = s; b.title = nombre; b.setAttribute("aria-label", nombre);
-                b.addEventListener("click", accion);
-                el.appendChild(b);
-            }
-            (this.lienzo.node() as HTMLElement).appendChild(el);
-            this.zoomEl = el;
-        }
-        const el = this.zoomEl, p = this.panels[0], todo = this.zoom[0] <= 0 && this.zoom[1] >= 1;
-        const ink = ctx.axisColor, fs = this.fl(11);
-        el.style.top = top + "px"; el.style.color = ink; el.style.fontSize = fs + "px";
-        (el.firstChild as HTMLElement).textContent = todo ? "" : this.panels.length > 1
-            ? `${this.pct(100 * this.zoom[0], 0)}–${this.pct(100 * this.zoom[1], 0)}`
-            : this.tf("UI_ZoomRange", "#{0}–#{1} of {2}", this.int(p.z0 + 1), this.int(p.z1), this.int(p.nEntities));
-        el.querySelectorAll("button").forEach((b, i) => {
-            b.style.borderColor = ink;
-            const off = i === 1 ? p.z1 - p.z0 <= Math.min(ZOOM_MIN, p.nEntities) : i === 2 ? p.z0 <= 0 : i === 3 ? p.z1 >= p.nEntities : todo;
-            b.setAttribute("aria-disabled", String(off));   // not `disabled`: it would lose the keyboard focus
-            b.style.opacity = off ? "0.35" : "1";
-            b.style.display = todo && i > 1 ? "none" : "";
-        });
     }
 
     // ── License ───────────────────────────────────────────────────────────────
@@ -1296,9 +1121,6 @@ export class Visual implements IVisual {
             ["annotations",
              this.hasNoteField && objs.annotations?.show !== false,
              `notes=${this.hasNoteField && objs.annotations?.show !== false}`],
-            ["zoom",
-             objs.zoom?.show === true,
-             `zoom=${objs.zoom?.show === true}`],
             ["small multiples",
              this.hasPanelField,
              `panels=${this.hasPanelField}`],
@@ -1353,7 +1175,6 @@ export class Visual implements IVisual {
             case "value labels":           return this.t("Feat_labels",    "value labels");
             case "comparison":             return this.t("Feat_cmp",       "comparison");
             case "small multiples":        return this.t("Feat_panels",    "small multiples");
-            case "zoom":                   return this.t("Feat_zoom",      "zoom and pan");
             case "annotations":            return this.t("Feat_notes",     "annotations");
             case "ABC zones":              return this.t("Feat_abc",       "ABC zones");
             case "style templates":        return this.t("Feat_styles",    "collection styles");
@@ -1515,8 +1336,6 @@ export class Visual implements IVisual {
         const panCol = cats.find(c => c.source?.roles?.["panel"] && c !== catCol) ?? null;
         this.lastCatCol  = catCol;
         this.lastPanCol  = panCol;
-        const campo = String(catCol.source?.queryName ?? "");
-        if (campo !== this.zoomField) { this.zoomField = campo; this.zoom = [0, 1]; }
         this.panelSource = panCol?.source ?? null;
         const nRows = catCol.values.length;
 
@@ -1736,11 +1555,7 @@ export class Visual implements IVisual {
             ? Math.min(20, Math.max(1, s.binSizePct))
             : FREE_BIN_SIZE_PCT;
         const requestedNBins = Math.ceil(100 / binSizePct);
-        // Zoom (1.10): only a stretch of the ranking is drawn, with its own bars. Every share, the cumulative line, the
-        // sentence and the ABC cuts stay those of the whole.
-        const [z0, z1] = this.zoomRanks(tn);
-        const zn = z1 - z0, zoomed = zn < tn;
-        const named = zn <= ENTITY_BARS_MAX;
+        const named = tn <= ENTITY_BARS_MAX;
 
         // 1.7: a head of entities by name, the rest by rank. Top 15 is free; "vital few" (Pro) names every entity up to
         // the threshold, capped, and without the licence falls back to the top 15.
@@ -1748,29 +1563,28 @@ export class Visual implements IVisual {
         if (!named && s.namedBars !== "bins") {
             const vital = s.namedBars === "vitalFew" && this.previewOf("vital few");
             const cap = Math.min(50, Math.max(10, Math.round(s.namedMax || 40)));
-            head = vital && need > z0 ? Math.min(need - z0, cap) : FREE_NAMED;
-            head = Math.max(1, Math.min(head, zn - 1));
+            head = vital ? Math.min(need, cap) : FREE_NAMED;
+            head = Math.max(1, Math.min(head, tn - 1));
         }
         const hybrid = head > 0;
 
         const starts: number[] = [];
         if (named) {
-            for (let k = 0; k <= zn; k++) starts.push(k);
+            for (let k = 0; k <= tn; k++) starts.push(k);
         } else if (hybrid) {
             for (let k = 0; k < head; k++) starts.push(k);
-            const tail = zn - head, nt = Math.min(TAIL_BINS, tail);
+            const tail = tn - head, nt = Math.min(TAIL_BINS, tail);
             const base = Math.floor(tail / nt), rem = tail % nt;
             let c = head;
             for (let k = 0; k < nt; k++) { starts.push(c); c += base + (k < rem ? 1 : 0); }
-            starts.push(zn);
+            starts.push(tn);
         } else {
-            const nb = Math.min(requestedNBins, zn);
-            const baseEntities = Math.floor(zn / nb), remainder = zn % nb;
+            const nb = Math.min(requestedNBins, tn);
+            const baseEntities = Math.floor(tn / nb), remainder = tn % nb;
             let curr = 0;
             for (let k = 0; k < nb; k++) { starts.push(curr); curr += baseEntities + (k < remainder ? 1 : 0); }
-            starts.push(zn);
+            starts.push(tn);
         }
-        for (let k = 0; k < starts.length; k++) starts[k] += z0;
         const nBins = starts.length - 1;
         // Entity by entity in the comparison too: a named bar must hold the SAME entity in both periods.
         const entityAligned = named || hybrid;
@@ -1799,7 +1613,7 @@ export class Visual implements IVisual {
         // points — "the top 20% then" against "the top 20% now", whoever is in them.
         // With named bars it has to be the SAME entity: a bar labelled "Retail" with
         // last year's number one behind it (maybe HoReCa) would be a false reading.
-        let cmpBinValues: number[] | null = null, cmpBefore = 0;
+        let cmpBinValues: number[] | null = null;
         let cmpTotal = 0;
         if (inp.cmp) {
             const ranked = rows.map(r => r.cmp).sort((a, b) => b - a).slice(skipTop, n - skipBottom || n);
@@ -1814,7 +1628,6 @@ export class Visual implements IVisual {
                     for (let j = starts[k]; j < starts[k + 1]; j++) sum += source[j];
                     cmpBinValues.push(sum);
                 }
-                for (let j = 0; j < z0; j++) cmpBefore += source[j];
                 if (cmpTotal <= 0) cmpBinValues = null;
             }
         }
@@ -1838,10 +1651,7 @@ export class Visual implements IVisual {
             return typeof c === "string" && c.length > 0 ? c : null;
         };
 
-        let before = 0;
-        for (let k = 0; k < z0; k++) before += sortedVals[k];
-        const cumBefore = 100 * before / total;
-        let cumPct = cumBefore, cmpCum = cmpTotal > 0 ? 100 * cmpBefore / cmpTotal : 0;
+        let cumPct = 0, cmpCum = 0;
         const stepPct = 100 / nBins;
         const bins: BinDatum[] = [];
         for (let k = 0; k < nBins; k++) {
@@ -1891,7 +1701,7 @@ export class Visual implements IVisual {
             const isNamed = named || (hybrid && k < head);
             const label = isNamed
                 ? this.entityName(b[0].index)
-                : hybrid || zoomed
+                : hybrid
                     ? `#${this.int(starts[k] + 1)}–${this.int(starts[k + 1])}`
                     : `${Math.round(binStart)}–${Math.round(binEnd)}%`;
             bins.push({
@@ -1937,9 +1747,6 @@ export class Visual implements IVisual {
             total,
             cutA,
             cutAB,
-            z0,
-            z1,
-            cumBefore,
         };
     }
 
@@ -2207,8 +2014,6 @@ export class Visual implements IVisual {
         const headroom = 1.18 + (pillsOn ? 0.14 : 0) + (labelsOn && pillsOn ? 0.06 : 0);
         const yMax = Math.max(maxShare * headroom, 5);
 
-        this.plots = [];
-        this.zoomW = this.zoomOn && VW >= 220 ? 16 + this.fl(11) * (this.zoom[0] <= 0 && this.zoom[1] >= 1 ? 5 : 19) : 0;
         this.panels.forEach((p, pi) => {
             const cx = (pi % cols) * (cellW + gap);
             const cy = noticeH + Math.floor(pi / cols) * (cellH + gap);
@@ -2240,7 +2045,6 @@ export class Visual implements IVisual {
             this.drawPanel(body, p, cellW - 2 * pad, cellH - titleH - pad, yMax, ctx, cx + pad, cy + titleH);
         });
 
-        this.renderZoomBar(VW, noticeH, ctx);
         this.wireBars();
         // Keyboard on a handle: the re-render destroyed it, so the focus goes back to the new one.
         if (this.rangeFocus && this.restoreFocusAfterRender) {
@@ -2342,7 +2146,6 @@ export class Visual implements IVisual {
         const extra: powerbi.extensibility.VisualTooltipDataItem[] = b.notes.map(n => ({
             displayName: this.t("UI_TipNote", "Note"), value: b.named ? n.text : `${n.name}: ${n.text}` }));
         if (b.nNotes > b.notes.length) extra.push({ displayName: "", value: this.tf("UI_NoteMore", "+{0} more", this.int(b.nNotes - b.notes.length)) });
-        if (this.zoomOn && b.nEntities > 1) extra.push({ displayName: this.t("UI_TipOpen", "Double-click"), value: this.tf("UI_TipOpenWhat", "see the {0} inside", this.int(b.nEntities)) });
         return items.concat(b.customTooltips || [], extra);
     }
 
@@ -2431,7 +2234,7 @@ export class Visual implements IVisual {
                 .style("font-family", this.fuente(s.sumFont))
                 .style("fill", isHC ? hcFg : s.sumColor)
                 .text(this.summaryText(p));
-            this.fitText(st.node(), VW - (this.panels.length > 1 ? 0 : this.zoomW));
+            this.fitText(st.node(), VW);
             // Who left the vital few, on hover (the sentence only counts them).
             if (p.leftVital && p.leftVital.length) {
                 const lista = p.leftVital.slice(0, 20).join(", ") + (p.leftVital.length > 20 ? ", …" : "");
@@ -2444,7 +2247,6 @@ export class Visual implements IVisual {
 
         const gp = g.append("g")
             .attr("transform", `translate(${M.left},${M.top})`);
-        this.plots.push({ p, x: ox + M.left, y: oy + M.top, w: W, h: H });
 
         // Scales
         const xScale = d3.scaleBand()
@@ -2474,9 +2276,8 @@ export class Visual implements IVisual {
         // the cumulative crosses each cut. The entity axis runs evenly from 0 to W, so
         // a fraction of entities maps straight to a position.
         if (p.abcA !== null && p.abcAB !== null && p.nEntities > 0) {
-            const xZ = (r: number) => W * Math.max(0, Math.min(1, (r - p.z0) / (p.z1 - p.z0)));
-            const xA = xZ(p.abcA);
-            const xB = xZ(p.abcAB);
+            const xA = W * p.abcA / p.nEntities;
+            const xB = W * p.abcAB / p.nEntities;
             const zones = [
                 { cls: "A", x0: 0,  x1: xA, n: p.abcA,                color: s.abcAColor },
                 { cls: "B", x0: xA, x1: xB, n: p.abcAB - p.abcA,      color: s.abcBColor },
@@ -2579,7 +2380,7 @@ export class Visual implements IVisual {
                 .attr("text-anchor", "middle")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", fs + "px").style("fill", axisColor)
-                .text(bins[0]?.named || p.z1 - p.z0 < p.nEntities
+                .text(bins[0]?.named
                     ? (this.lastCatCol?.source?.displayName ?? "")
                     : this.t("UI_AxisX", "% of entities (best → worst)"));
         }
@@ -2592,7 +2393,7 @@ export class Visual implements IVisual {
         //   4. a single colour across every category — a constant the user picked
         //   5. fx rule color   — resolved per bin from its top-ranked entity
         //   6. the constant Bar color from metadata.objects
-        const crossingIdx = s.thShow && p.cumBefore < s.thValue
+        const crossingIdx = s.thShow
             ? bins.findIndex(b => b.cumPct >= Math.min(100, Math.max(0, s.thValue)))
             : -1;
 
@@ -2601,7 +2402,6 @@ export class Visual implements IVisual {
             if (s.ibcsMode) return barColor;
             if (s.thShow) {
                 if (s.thHighlightCrossing && i === crossingIdx) return s.thCrossingColor;
-                if (p.cumBefore >= s.thValue) return s.thBeyondColor;   // zoom past the crossing
                 if (crossingIdx === -1) return s.thWithinColor;
                 return i <= crossingIdx ? s.thWithinColor : s.thBeyondColor;
             }
@@ -2830,7 +2630,7 @@ export class Visual implements IVisual {
                 .style("stroke-width", "3px").style("stroke-linejoin", "round")
                 .text(ref.label || this.pct(ref.value, 0));
 
-            const crossBin = p.cumBefore < ref.value ? bins.find(b => b.cumPct >= ref.value) : undefined;   // fuera del tramo ampliado no se marca
+            const crossBin = bins.find(b => b.cumPct >= ref.value);
             if (crossBin) {
                 const xV = centre(crossBin);
                 this.drawDashedLine(gp, xV, xV, 0, H, refColor, ref.width, true);
@@ -2972,11 +2772,7 @@ export class Visual implements IVisual {
                 // subselección, que escucha más arriba. Cortarlo aquí dejaba las barras sin formato en el lienzo.
                 if (this.formatMode) return;
                 event.stopPropagation();
-                const multi = event.ctrlKey || event.metaKey;
-                if (!this.zoomOn || b.nEntities < 2 || multi) { this.toggleBinSelection(b, multi); return; }
-                // With zoom on, a double click opens the bar: wait for it, or the page would be filtered and unfiltered on the way.
-                if (this.clicEspera !== null) window.clearTimeout(this.clicEspera);
-                this.clicEspera = event.detail > 1 ? null : window.setTimeout(() => { this.clicEspera = null; this.toggleBinSelection(b, false); }, 280);
+                this.toggleBinSelection(b, event.ctrlKey || event.metaKey);
             })
             .on("mouseover", (event: MouseEvent, b: BinDatum) => this.showTip(event, b))
             .on("mousemove", (event: MouseEvent, b: BinDatum) => this.showTip(event, b, true))
@@ -3047,10 +2843,6 @@ export class Visual implements IVisual {
                     case "Enter": case " ": case "Spacebar":
                         this.toggleBinSelection(b, event.ctrlKey || event.metaKey);
                         break;
-                    case "+":
-                        this.restoreFocusAfterRender = handled = this.zoomOn && this.openBin(b);
-                        if (handled) this.focusedBin = 0;
-                        break;
                     case "Escape":
                         this.selectedBins.clear();
                         this.clearBinFilter();
@@ -3110,8 +2902,7 @@ export class Visual implements IVisual {
         const read = this.readRange(p);
         const stale = !!read?.stale;
         let active = !!read && !read.stale;
-        // With zoom and no range, the handles start at the ends of what is drawn.
-        let lo = read ? read.lo : p.z0, hi = read ? read.hi : p.z1;
+        let lo = read ? read.lo : 0, hi = read ? read.hi : tn;
         // Being dragged or keyed: the band shows what is asked, not what is in force.
         let touched = false;
 
@@ -3128,11 +2919,11 @@ export class Visual implements IVisual {
             return E[bins.length];
         };
         const rOf = (x: number): number => {
-            if (x <= E[0]) return p.z0;
+            if (x <= E[0]) return 0;
             for (let k = 0; k < bins.length; k++) {
                 if (x < E[k + 1]) return S0[k] + Math.round(N[k] * (x - E[k]) / Math.max(1e-6, E[k + 1] - E[k]));
             }
-            return p.z1;
+            return tn;
         };
 
         // The stretch of the bars inside the range, at full strength over the dimmed bars: a range can end inside a bar.
@@ -3261,7 +3052,7 @@ export class Visual implements IVisual {
 
         // What is in force again, after a refused range (over the cap) or a range that ended where it began.
         const revert = () => {
-            lo = read ? read.lo : p.z0; hi = read ? read.hi : p.z1; touched = false;
+            lo = read ? read.lo : 0; hi = read ? read.hi : tn; touched = false;
             active = !!read && !read.stale;
             this.applyOpacity();
             paint();
@@ -3275,7 +3066,6 @@ export class Visual implements IVisual {
                 return;
             }
             if (read && !stale && lo === read.lo && hi === read.hi) { revert(); return; }
-            if (!read && lo === p.z0 && hi === p.z1) { revert(); return; }
             if (!this.applyRange(p, lo, hi)) revert();
         };
 
@@ -4254,8 +4044,6 @@ export class Visual implements IVisual {
                     }],
                 [this.t("Guide_TryAbc", "ABC classes"), this.t("Guide_TryAbcWhy", "classes A, B and C shaded on the chart"),
                     objs?.abcZones?.show === true, () => this.persistir("abcZones", { show: objs?.abcZones?.show !== true })],
-                [this.t("Guide_TryZoom", "Zoom and pan"), this.t("Guide_TryZoomWhy", "double-click a bar to see who is inside, and drag along the ranking"),
-                    objs?.zoom?.show === true, () => this.persistir("zoom", { show: objs?.zoom?.show !== true })],
                 [this.t("Guide_TryLabels", "Value labels"), this.t("Guide_TryLabelsWhy", "the share of every bar, written on it"),
                     objs?.valueLabels?.show === true, () => this.persistir("valueLabels", { show: objs?.valueLabels?.show !== true })],
                 [this.t("Guide_TryRef3", "A third reference line"), this.t("Guide_TryRef3Why", "for example 50%, next to 80%"),
@@ -4339,7 +4127,6 @@ export class Visual implements IVisual {
         // sin visual al que pertenecer.
         this.cancelLicenseIcon();
         if (this.rangeTimer !== null) { window.clearTimeout(this.rangeTimer); this.rangeTimer = null; }
-        if (this.zoomFrame !== null) { window.cancelAnimationFrame(this.zoomFrame); this.zoomFrame = null; }
         this.container.remove();
     }
 }

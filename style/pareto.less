@@ -76,11 +76,3 @@
 
 /* Marca de agua "Pro preview" común de la cartera (1.8). */
 @import (less) "comun/watermark.less";
-
-// Zoom (1.10): botones sobre el gráfico, arriba a la derecha
-.pc-zoom {
-    position: absolute; right: 0; z-index: 4; display: flex; align-items: center; gap: 3px; border-radius: 4px; padding: 0 2px;
-    span { margin-right: 5px; white-space: nowrap; }
-    button { width: 1.7em; height: 1.7em; padding: 0; border: 1px solid; border-radius: 4px; background: transparent; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
-    button:focus-visible { outline: 2px solid var(--pc-focus, #000); outline-offset: 1px; }
-}

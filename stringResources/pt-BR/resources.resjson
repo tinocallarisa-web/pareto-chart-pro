@@ -263,18 +263,5 @@
   "UI_TipNote": "Nota",
   "UI_NoteMore": "+{0} mais",
   "Guide_NoteWhy": "uma medida de texto: uma nota nas barras que você escolher",
-  "Obj_zoom": "Zoom (Pro)",
-  "Prop_zoom_show": "Zoom e deslocamento",
-  "Prop_legend_title": "Título",
-  "UI_ZoomOut": "Reduzir",
-  "UI_ZoomIn": "Ampliar",
-  "UI_ZoomLeft": "Mover para a esquerda",
-  "UI_ZoomRight": "Mover para a direita",
-  "UI_ZoomReset": "Mostrar tudo",
-  "UI_ZoomRange": "#{0}–#{1} de {2}",
-  "Feat_zoom": "zoom e deslocamento",
-  "Guide_TryZoom": "Zoom e deslocamento",
-  "Guide_TryZoomWhy": "clique duas vezes em uma barra para ver quem está dentro e arraste ao longo da classificação",
-  "UI_TipOpen": "Clique duplo",
-  "UI_TipOpenWhat": "ver os {0} que estão dentro"
+  "Prop_legend_title": "Título"
 }
