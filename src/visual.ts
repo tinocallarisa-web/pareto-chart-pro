@@ -1190,7 +1190,6 @@ export class Visual implements IVisual {
         const el = this.zoomEl, p = this.panels[0], todo = this.zoom[0] <= 0 && this.zoom[1] >= 1;
         const ink = ctx.axisColor, fs = this.fl(11);
         el.style.top = top + "px"; el.style.color = ink; el.style.fontSize = fs + "px";
-        el.style.background = ctx.isHC ? ctx.hcBg : this.fondoEstilo;
         (el.firstChild as HTMLElement).textContent = todo ? "" : this.panels.length > 1
             ? `${this.pct(100 * this.zoom[0], 0)}–${this.pct(100 * this.zoom[1], 0)}`
             : this.tf("UI_ZoomRange", "#{0}–#{1} of {2}", this.int(p.z0 + 1), this.int(p.z1), this.int(p.nEntities));
