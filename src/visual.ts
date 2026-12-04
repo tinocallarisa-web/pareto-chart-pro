@@ -2679,6 +2679,7 @@ export class Visual implements IVisual {
         const ink = ctx.isHC ? ctx.hcFg : s.annColor, line = ctx.isHC ? ctx.hcFg : s.annLine, bg = ctx.isHC ? ctx.hcBg : s.annBg;
         const g = gp.append("g").classed("pc-notes", true).style("pointer-events", "none").attr("aria-hidden", "true");
 
+        // tipografia: px (readSettings ya pasó a px los pt del panel)
         const regla = g.append("text").style("font-size", fs + "px").style("font-family", this.fuente(s.annFont)).style("visibility", "hidden");
         const mide = (t: string): number => {
             const n = regla.text(t).node() as SVGTextElement;
