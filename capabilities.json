@@ -177,6 +177,13 @@
             ]
           }
         },
+        "copyFormat": {
+          "displayName": "Copy or paste format",
+          "displayNameKey": "Prop_style_copyFormat",
+          "type": {
+            "bool": true
+          }
+        },
         "guide": {
           "displayName": "Setup guide",
           "displayNameKey": "Prop_style_guide",

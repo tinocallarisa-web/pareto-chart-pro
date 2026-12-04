@@ -119,6 +119,7 @@
   "UI_TipHl": "Peso resaltado",
   "Obj_style": "Plantilla de estilo",
   "Prop_style_template": "Plantilla",
+  "Prop_style_copyFormat": "Copiar o pegar formato",
   "Prop_style_guide": "Asistente de configuración",
   "Enum_tpl_report": "Tema del informe",
   "Prop_abcZones_zoneOpacity": "Opacidad de la zona %",

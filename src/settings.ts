@@ -160,7 +160,7 @@ export class ReferenceLinesCard extends SimpleCard {
     ref3Label = new TextInput({ name: "ref3Label",   displayName: "Line 3 label (Pro)", displayNameKey: "Prop_referenceLines_ref3Label", value: "50%", placeholder: "50%" });
     // 1.9: fuente y tamaño de las etiquetas (antes los de los ejes; sin elegir, los siguen).
     labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_referenceLines_labelFontFamily", value: FONT_STACK });
-    labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis });
+    labelFontSize   = new NumUpDown({ name: "labelFontSize", displayName: "Label font size", displayNameKey: "Prop_referenceLines_labelFontSize", value: TEXT_DEFAULTS.axis, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
     labelBold       = new ToggleSwitch({ name: "labelBold", displayName: "Bold label", displayNameKey: "Prop_referenceLines_labelBold", value: true });
     ref3Width = new NumUpDown({ name: "ref3Width",   displayName: "Line 3 width (Pro)", displayNameKey: "Prop_referenceLines_ref3Width", value: 1.5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0.5 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 6 } } });
 
@@ -201,7 +201,7 @@ export class ComparisonCard extends SimpleCard {
     downColor = new ColorPicker({  name: "downColor", displayName: "Decrease color", displayNameKey: "Prop_comparison_downColor", value: { value: "#C62828" } });
     // 1.9: los valores de cambio (pp) se configuran como cualquier texto: fuente, tamaño (pt) y negrita.
     pillFontFamily = new FontPicker({ name: "pillFontFamily", displayName: "Change font", displayNameKey: "Prop_comparison_pillFontFamily", value: FONT_STACK });
-    pillFontSize   = new NumUpDown({  name: "pillFontSize",   displayName: "Change font size", displayNameKey: "Prop_comparison_pillFontSize", value: TEXT_DEFAULTS.dataLabel });
+    pillFontSize   = new NumUpDown({  name: "pillFontSize",   displayName: "Change font size", displayNameKey: "Prop_comparison_pillFontSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
     pillBold       = new ToggleSwitch({ name: "pillBold",     displayName: "Bold change", displayNameKey: "Prop_comparison_pillBold", value: true });
 
     slices = [this.showBars, this.barColor, this.showLine, this.lineColor, this.showPills, this.pillFontFamily, this.pillFontSize, this.pillBold, this.upColor, this.downColor];
@@ -246,7 +246,7 @@ export class AbcZonesCard extends SimpleCard {
     zoneOpacity = new NumUpDown({ name: "zoneOpacity", displayName: "Zone opacity %", displayNameKey: "Prop_abcZones_zoneOpacity", value: 12 });
     showLabels = new ToggleSwitch({ name: "showLabels", displayName: "Show zone labels", displayNameKey: "Prop_abcZones_showLabels", value: true });
     // 1.7, as in Bubble & Scatter: the labels sit over the bars and the line, so their size and background matter.
-    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: TEXT_DEFAULTS.dataLabel });   // pt (antes 10 px)
+    labelSize      = new NumUpDown({   name: "labelSize",      displayName: "Label font size", displayNameKey: "Prop_abcZones_labelSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });   // pt (antes 10 px)
     labelFontFamily = new FontPicker({ name: "labelFontFamily", displayName: "Label font", displayNameKey: "Prop_abcZones_labelFontFamily", value: FONT_STACK });
     labelColor     = new ColorPicker({ name: "labelColor",     displayName: "Label colour", displayNameKey: "Prop_abcZones_labelColor", value: { value: "" } });
     labelBg        = new ColorPicker({ name: "labelBg",        displayName: "Label background", displayNameKey: "Prop_abcZones_labelBg", value: { value: "#FFFFFF" } });
@@ -280,7 +280,9 @@ export class StyleCard extends SimpleCard {
     displayNameKey = "Obj_style";
     template = new AutoDropdown({ name: "template", displayName: "Template", displayNameKey: "Prop_style_template", value: "report" });
     guide    = new ToggleSwitch({ name: "guide", displayName: "Setup guide", displayNameKey: "Prop_style_guide", value: true });
-    slices = [this.template, this.guide];
+    // 1.10: abre el panel de copiar y pegar formato (src/comun/plantilla.ts). Se apaga solo al aplicar o cerrar.
+    copyFormat = new ToggleSwitch({ name: "copyFormat", displayName: "Copy or paste format", displayNameKey: "Prop_style_copyFormat", value: false });
+    slices = [this.template, this.copyFormat, this.guide];
 }
 
 // ─── Legend (1.6) ─────────────────────────────────────────────────────────────

@@ -119,6 +119,7 @@
   "UI_TipHl": "Highlighted share",
   "Obj_style": "Style template",
   "Prop_style_template": "Template",
+  "Prop_style_copyFormat": "Copy or paste format",
   "Prop_style_guide": "Setup guide",
   "Enum_tpl_report": "Report theme",
   "Prop_abcZones_zoneOpacity": "Zone opacity %",

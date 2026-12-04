@@ -119,6 +119,7 @@
   "UI_TipHl": "Participação destacada",
   "Obj_style": "Modelo de estilo",
   "Prop_style_template": "Modelo",
+  "Prop_style_copyFormat": "Copiar ou colar formato",
   "Prop_style_guide": "Assistente de configuração",
   "Enum_tpl_report": "Tema do relatório",
   "Prop_abcZones_zoneOpacity": "Opacidade da zona %",

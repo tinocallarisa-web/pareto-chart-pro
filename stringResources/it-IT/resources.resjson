@@ -119,6 +119,7 @@
   "UI_TipHl": "Quota evidenziata",
   "Obj_style": "Modello di stile",
   "Prop_style_template": "Modello",
+  "Prop_style_copyFormat": "Copia o incolla formato",
   "Prop_style_guide": "Procedura guidata",
   "Enum_tpl_report": "Tema del report",
   "Prop_abcZones_zoneOpacity": "Opacità zona %",

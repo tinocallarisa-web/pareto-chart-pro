@@ -119,6 +119,7 @@
   "UI_TipHl": "Gemarkeerd aandeel",
   "Obj_style": "Stijlsjabloon",
   "Prop_style_template": "Sjabloon",
+  "Prop_style_copyFormat": "Opmaak kopiëren of plakken",
   "Prop_style_guide": "Installatiehulp",
   "Enum_tpl_report": "Rapportthema",
   "Prop_abcZones_zoneOpacity": "Dekking zone %",

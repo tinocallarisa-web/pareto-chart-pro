@@ -119,6 +119,7 @@
   "UI_TipHl": "Part mise en évidence",
   "Obj_style": "Modèle de style",
   "Prop_style_template": "Modèle",
+  "Prop_style_copyFormat": "Copier ou coller la mise en forme",
   "Prop_style_guide": "Assistant de configuration",
   "Enum_tpl_report": "Thème du rapport",
   "Prop_abcZones_zoneOpacity": "Opacité de la zone %",

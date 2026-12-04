@@ -119,6 +119,7 @@
   "UI_TipHl": "Hervorgehobener Anteil",
   "Obj_style": "Stilvorlage",
   "Prop_style_template": "Vorlage",
+  "Prop_style_copyFormat": "Format kopieren oder einfügen",
   "Prop_style_guide": "Einrichtungsassistent",
   "Enum_tpl_report": "Berichtsdesign",
   "Prop_abcZones_zoneOpacity": "Deckkraft der Zone %",

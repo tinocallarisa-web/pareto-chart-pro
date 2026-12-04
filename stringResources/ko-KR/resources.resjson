@@ -119,6 +119,7 @@
   "UI_TipHl": "강조 비중",
   "Obj_style": "스타일 템플릿",
   "Prop_style_template": "템플릿",
+  "Prop_style_copyFormat": "서식 복사 또는 붙여넣기",
   "Prop_style_guide": "설정 가이드",
   "Enum_tpl_report": "보고서 테마",
   "Prop_abcZones_zoneOpacity": "영역 불투명도 %",

@@ -186,6 +186,7 @@ P = {
 "Comparison value": ["Valor de comparação", "Valeur de comparaison", "Vergleichswert", "Valore di confronto", "Vergelijkingswaarde", "Wartość porównania", "比較値", "比较值", "비교 값"],
 'Style template': ['Modelo de estilo', 'Modèle de style', 'Stilvorlage', 'Modello di stile', 'Stijlsjabloon', 'Szablon stylu', 'スタイル テンプレート', '样式模板', '스타일 템플릿', 'Plantilla de estilo'],
 'Template': ['Modelo', 'Modèle', 'Vorlage', 'Modello', 'Sjabloon', 'Szablon', 'テンプレート', '模板', '템플릿', 'Plantilla'],
+'Copy or paste format': ['Copiar ou colar formato', 'Copier ou coller la mise en forme', 'Format kopieren oder einfügen', 'Copia o incolla formato', 'Opmaak kopiëren of plakken', 'Kopiuj lub wklej format', '書式のコピーと貼り付け', '复制或粘贴格式', '서식 복사 또는 붙여넣기', 'Copiar o pegar formato'],
 'Setup guide': ['Assistente de configuração', 'Assistant de configuration', 'Einrichtungsassistent', 'Procedura guidata', 'Installatiehulp', 'Kreator konfiguracji', 'セットアップ ガイド', '设置向导', '설정 가이드', 'Asistente de configuración'],
 'Clean': ['Limpo', 'Épuré', 'Klar', 'Pulito', 'Strak', 'Czysty', 'クリーン', '简洁', '깔끔', 'Limpia'],
 'Minimal': ['Mínimo', 'Minimal', 'Minimal', 'Minimale', 'Minimaal', 'Minimalny', 'ミニマル', '极简', '미니멀', 'Mínima'],

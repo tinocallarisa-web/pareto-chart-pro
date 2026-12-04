@@ -119,6 +119,7 @@
   "UI_TipHl": "強調表示の割合",
   "Obj_style": "スタイル テンプレート",
   "Prop_style_template": "テンプレート",
+  "Prop_style_copyFormat": "書式のコピーと貼り付け",
   "Prop_style_guide": "セットアップ ガイド",
   "Enum_tpl_report": "レポートのテーマ",
   "Prop_abcZones_zoneOpacity": "ゾーンの不透明度 %",

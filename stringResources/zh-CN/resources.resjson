@@ -119,6 +119,7 @@
   "UI_TipHl": "突出显示占比",
   "Obj_style": "样式模板",
   "Prop_style_template": "模板",
+  "Prop_style_copyFormat": "复制或粘贴格式",
   "Prop_style_guide": "设置向导",
   "Enum_tpl_report": "报表主题",
   "Prop_abcZones_zoneOpacity": "区域不透明度 %",

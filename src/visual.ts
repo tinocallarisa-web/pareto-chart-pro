@@ -30,6 +30,7 @@ import {
 // reglas chocarían con lo que se ve hoy (p. ej. .bar:hover con !important pisaría el atenuado de la selección).
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
+import { EspecificacionFormato, PanelFormato, cambiosFormato, crearPanelFormato, especificarFormato } from "./comun/plantilla";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 import "./../style/pareto.less";
 
@@ -427,11 +428,13 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
     for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
         (r as any)[k] = Math.max(r.minText, (r as any)[k]);
     }
-    // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí, y el texto encoge con el
-    // visual (escala 0,6–1 por debajo de ~760×440), nunca bajo el mínimo de Accesibilidad. Todo el dibujo va en px.
-    r.minText = ptToPx(r.minText);
+    // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí. 1.10: el dibujo se hace a
+    // tamaño lógico y se reduce ENTERO (escala 0,6–1 por debajo de ~760×440), así que aquí el texto no se encoge: solo se
+    // sube el mínimo de Accesibilidad para que, ya reducido, se siga cumpliendo.
+    for (const k of ["refFontSize", "cmpPillSize", "abcLabelSize"] as const) r[k] = Math.min(Math.max(24, r.minText), r[k]);
+    r.minText = ptToPx(r.minText) / escala;
     for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
-        (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]) * escala);
+        (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]));
     }
     return r;
 }
@@ -554,6 +557,7 @@ export class Visual implements IVisual {
 
     private container: d3.Selection<HTMLDivElement, unknown, null, undefined>;
     private svg:       d3.Selection<SVGSVGElement,  unknown, null, undefined>;
+    private lienzo: d3.Selection<HTMLDivElement, unknown, null, undefined>;
 
     private settings:      Settings;
     /** Every bin of every panel, panel by panel: the order of the bars in the DOM. */
@@ -639,11 +643,16 @@ export class Visual implements IVisual {
 
     /** Asistente de configuración y plantillas (1.6). */
     private tplVisto: string | null = null;
+    /** Ver vigilarPlantilla(). */
+    private estados: string[] = [];
+    private disparos: string[] = [];
+    private pegado: { tpl: string; en: number } | null = null;
+    private panelFormato: PanelFormato | null = null;
     private measureName = "";
     private cmpName = "";
     private formatMode = false;
-    /** Factor del texto según el tamaño del visual (0,6–1), como Waterfall y Bullet. */
-    private escalaTexto = 1;
+    /** Factor de reducción del dibujo entero según el tamaño del visual (0,6–1). Todo lo de `lienzo` va a tamaño lógico. */
+    private escala = 1;
     /** Fuente del estilo en vigor (Ledger y Editorial: serif), para lo que el autor no ha elegido. */
     private fuenteEstilo = "";
     /** Fondo del estilo en vigor, para el halo de las etiquetas sobre el gráfico (blanco con Report theme). */
@@ -705,7 +714,12 @@ export class Visual implements IVisual {
             getSubSelectables: (filter) => this.subSelectionHelper.getAllSubSelectables(filter),
         };
 
-        this.svg = this.container.append("svg")
+        // 1.10: en un visual pequeño el gráfico se reduce entero (texto, márgenes, puntos y líneas) en vez de cambiar de
+        // disposición. Dentro va lo que se dibuja a tamaño lógico; la guía, los avisos y la marca de agua quedan fuera.
+        this.lienzo = this.container.append("div").classed("pc-lienzo", true)
+            .style("position", "absolute").style("left", "0").style("top", "0")
+            .style("width", "100%").style("height", "100%").style("transform-origin", "0 0");
+        this.svg = this.lienzo.append("svg")
             .style("width", "100%").style("height", "100%");
 
         // Marca de agua de la vista previa Pro: la pieza común de la cartera (src/comun/watermark.ts, 1.8), con el
@@ -816,8 +830,8 @@ export class Visual implements IVisual {
             TEMPLATES.report = reportTemplate(this.host);
             this.tplEfectiva = this.plantillaEfectiva(dv);
             const vp0 = options.viewport;
-            this.escalaTexto = vp0 && vp0.width > 0 && vp0.height > 0 ? Math.min(1, Math.max(0.6, Math.min(vp0.width / 760, vp0.height / 440))) : 1;
-            this.settings = readSettings(dv, this.tplEfectiva, this.escalaTexto);
+            this.escala = vp0 && vp0.width > 0 && vp0.height > 0 ? Math.min(1, Math.max(0.6, Math.min(vp0.width / 760, vp0.height / 440))) : 1;
+            this.settings = readSettings(dv, this.tplEfectiva, this.escala);
             const cols = dv?.metadata?.columns ?? [];
             this.hasCmpField   = cols.some(c => c.roles?.["comparison"]);
             this.hasPanelField = cols.some(c => c.roles?.["panel"]);
@@ -835,8 +849,7 @@ export class Visual implements IVisual {
             // settings of the real template.
             if (dv) {
                 const tplAhora = String(((dv.metadata?.objects as any)?.style?.template) ?? "report");
-                if (this.editing && this.tplVisto !== null && this.tplVisto !== tplAhora) { this.aplicarPlantilla(tplAhora); }
-                this.tplVisto = tplAhora;
+                this.vigilarPlantilla(tplAhora, (dv.metadata?.objects as any) ?? {});
             }
 
             if (!dv?.categorical?.categories?.[0]?.values?.length) {
@@ -851,6 +864,8 @@ export class Visual implements IVisual {
                 }
                 this.container.selectAll(".loading-indicator").remove();
                 this.proPreview = false;
+                this.panelFormato?.el.remove();
+                this.panelFormato = null;
                 this.updateWatermark();
                 this.renderLandingPage();
                 this.events.renderingFinished(options);
@@ -952,7 +967,7 @@ export class Visual implements IVisual {
                     && this.licenseEnvSupported && this.licenseInfoAvailable;
                 // A collection style needs the licence (or the preview): known only now, so the settings are read again.
                 const efectiva = this.plantillaEfectiva(dv);
-                if (efectiva !== this.tplEfectiva) { this.tplEfectiva = efectiva; this.settings = readSettings(dv, efectiva, this.escalaTexto); }
+                if (efectiva !== this.tplEfectiva) { this.tplEfectiva = efectiva; this.settings = readSettings(dv, efectiva, this.escala); }
                 this.aplicarAspecto();
 
                 // After the licence is known, and only if the user actually
@@ -978,6 +993,7 @@ export class Visual implements IVisual {
 
                 this.renderChart(options.viewport, truncated);
                 this.updateWatermark();
+                this.renderFormatPanel();
                 this.renderGuide();
                 this.markSubSelectables();
                 if (this.formatMode) this.subSelectionHelper.updateOutlinesFromSubSelections((options as any).subSelections ?? [], true);
@@ -1178,7 +1194,7 @@ export class Visual implements IVisual {
         } : null);
         // Foco de teclado (Accesibilidad): color y grosor; en alto contraste, el color de selección del tema.
         el?.style.setProperty("--pc-focus", p?.isHighContrast ? (p.foregroundSelected?.value ?? "#000000") : this.settings.focusColor);
-        el?.style.setProperty("--pc-focus-w", this.settings.focusWidth + "px");
+        el?.style.setProperty("--pc-focus-w", this.settings.focusWidth / this.escala + "px");
     }
 
     private cancelLicenseIcon(): void {
@@ -1845,9 +1861,10 @@ export class Visual implements IVisual {
         });
     }
 
-    /** Fuente fija del visual con el tamaño mínimo de Accesibilidad (1.8). */
     /** Texto propio de tamaño fijo (avisos, deslizador): también encoge con el visual, nunca bajo el mínimo. */
-    private fz(px: number): number { return Math.max(this.settings?.minText ?? 8, px * this.escalaTexto); }
+    private fz(px: number): number { return Math.max((this.settings?.minText ?? 8) * this.escala, px * this.escala); }
+    /** Lo mismo para lo que se dibuja dentro de `lienzo`, que ya se reduce entero. */
+    private fl(px: number): number { return Math.max(this.settings?.minText ?? 8, px); }
 
     /** Fuente de un texto: la suya, si no la del gráfico (Ejes), si no la del estilo, si no la de Power BI. */
     private fuente(propia: string): string { return fontStack(propia || this.settings?.chartFont || this.fuenteEstilo); }
@@ -1865,7 +1882,7 @@ export class Visual implements IVisual {
      */
     private renderChart(viewport: powerbi.IViewport, isTruncated = false): void {
         const s  = this.settings;
-        const VW = viewport.width, VH = viewport.height;
+        const VW = viewport.width / this.escala, VH = viewport.height / this.escala;   // tamaño lógico: lo reduce `lienzo`
         if (VW <= 0 || VH <= 0 || !this.panels.length || !this.bins.length) return;
 
         // ── High contrast support ──────────────────────────────────────────────
@@ -1894,6 +1911,7 @@ export class Visual implements IVisual {
         }
         const ctx: RenderCtx = { isHC, hcFg, hcBg, hcFgNeutral, barColor, lineColor, axisColor, gridColor, dotColor, cmpBar, cmpLine };
 
+        this.lienzo.style("width", `${VW}px`).style("height", `${VH}px`).style("transform", this.escala < 1 ? `scale(${this.escala})` : null);
         this.svg.attr("width", VW).attr("height", VH);
 
         const multi = this.panels.length > 1 || (this.panels[0].value !== null && this.panels[0].value !== undefined);
@@ -1981,7 +1999,7 @@ export class Visual implements IVisual {
                 .attr("x", 4).attr("y", 12)
                 .attr("text-anchor", "start")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
-                .style("font-size", this.fz(10) + "px").style("fill", isHC ? hcFgNeutral : "#E8A020")
+                .style("font-size", this.fl(10) + "px").style("fill", isHC ? hcFgNeutral : "#E8A020")
                 .text(this.isDesktop
                     ? this.tf("UI_TruncDesktop", "⚠ Partial data: {0} rows. Power BI Desktop cannot load more — publish to the Service for the full dataset.", shown)
                     : this.tf("UI_TruncService", "⚠ Partial data: {0} rows. Power BI's 100 MB data limit was reached — reduce bound tooltip measures or narrow the filter.", shown));
@@ -2106,7 +2124,10 @@ export class Visual implements IVisual {
         const summaryH      = showSummary ? sumFs + 10 : 0;
 
         const mTop = (tiny ? 10 : compact ? 16 : MARGIN.top) + summaryH;
-        const baseBottom0 = (tiny ? 26 : compact ? 40 : 52) + (showXLabel ? 16 : 0);
+        // Margins were drawn for 12 px axis text (9 pt). A larger one (chosen, or held by the minimum text size while the
+        // chart shrinks) gets the room it needs, instead of running off the edge.
+        const masFs = Math.max(0, fs - 12);
+        const baseBottom0 = (tiny ? 26 : compact ? 40 : 52) + (showXLabel ? 16 + masFs : 0) + Math.round(masFs * 2.2);
         // Range bar (1.7), under the axis title. Not in a small tile (~220×160), nor when it would leave the bars
         // less than 70 px. The rotated tick labels reach further down with long names: the bar goes below them.
         let rangeOn = this.rangeAllowedNow && VW >= 220 && VH >= 160;
@@ -2130,9 +2151,9 @@ export class Visual implements IVisual {
 
         const M = {
             top:    mTop,
-            right:  tiny ? 30 : compact ? 36 : MARGIN.right,
+            right:  Math.max(tiny ? 30 : compact ? 36 : MARGIN.right, Math.ceil(10 + fs * 2.6)),   // "100%" entero
             bottom: baseBottom + rangeBandH,
-            left:   (tiny ? 28 : compact ? 38 : 48) + (showYLabel ? 16 : 0),
+            left:   (tiny ? 28 + Math.max(0, fs - 9) : compact ? 38 : 48) + Math.round(masFs * 2.4) + (showYLabel ? 16 + masFs : 0),
         };
 
         const W  = VW - M.left - M.right;
@@ -2174,9 +2195,12 @@ export class Visual implements IVisual {
             .range([H, 0]).nice();
         const yR = d3.scaleLinear().domain([0, 100]).range([H, 0]);
 
+        // As many ticks as fit one above the other: in a low tile six of them overlapped.
+        const nTicks = Math.max(2, Math.min(6, Math.floor(H / (fs * 2.4))));
+
         // Grid lines
         gp.selectAll(".grid-line")
-            .data(yL.ticks(6))
+            .data(yL.ticks(nTicks))
             .enter().append("line")
             .classed("grid-line", true)
             .attr("x1", 0).attr("x2", W)
@@ -2259,7 +2283,7 @@ export class Visual implements IVisual {
         xAxis.selectAll("line, path").style("stroke", axisColor);
 
         const yAxisL = gp.append("g").classed("axis", true)
-            .call(d3.axisLeft(yL).ticks(6).tickFormat(d => this.pct(Number(d), 0)));
+            .call(d3.axisLeft(yL).ticks(nTicks).tickFormat(d => this.pct(Number(d), 0)));
         // tipografia: px (readSettings ya pasó a px los pt del panel)
         yAxisL.selectAll("text").style("fill", axisColor).style("font-size", fs + "px");
         yAxisL.selectAll("line, path").style("stroke", axisColor);
@@ -2267,17 +2291,20 @@ export class Visual implements IVisual {
         if (showRightAxis) {
             const yAxisR = gp.append("g").classed("axis", true)
                 .attr("transform", `translate(${W},0)`)
-                .call(d3.axisRight(yR).ticks(tiny ? 2 : compact ? 3 : 5).tickFormat(d => this.pct(Number(d), 0)));
+                .call(d3.axisRight(yR).ticks(Math.min(nTicks, tiny ? 2 : compact ? 3 : 5)).tickFormat(d => this.pct(Number(d), 0)));
             // tipografia: px (readSettings ya pasó a px los pt del panel)
             yAxisR.selectAll("text").style("fill", axisColor).style("font-size", fs + "px");
             yAxisR.selectAll("line, path").style("stroke", axisColor);
         }
 
+        // d3 writes font-family="sans-serif" on each axis: the tick labels ignored the chart's font (and Power BI's).
+        gp.selectAll(".axis").attr("font-family", null);
+
         // Axis labels
         if (showYLabel) {
             gp.append("text")
                 .attr("transform", `rotate(-90)`)
-                .attr("x", -H / 2).attr("y", -(M.left - 14))
+                .attr("x", -H / 2).attr("y", -(M.left - 14 - masFs))
                 .attr("text-anchor", "middle")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
                 .style("font-size", fs + "px").style("fill", axisColor)
@@ -2768,7 +2795,7 @@ export class Visual implements IVisual {
             overNode.appendChild(c);
         });
 
-        const band = this.container.append("div").classed("pc-range", true)
+        const band = this.lienzo.append("div").classed("pc-range", true)
             .style("position", "absolute").style("left", `${left}px`).style("top", `${top + y}px`)
             .style("width", `${W}px`).style("height", `${shortcutsOn ? 58 : 34}px`).style("z-index", "3")
             // tipografia: px (readSettings ya pasó a px los pt del panel)
@@ -2810,7 +2837,7 @@ export class Visual implements IVisual {
         const pill = (parent: d3.Selection<HTMLDivElement, unknown, null, undefined>, text: string, on: boolean) => {
             const b = parent.append("button").attr("type", "button").text(text)
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
-                .style("font", "inherit").style("font-size", this.fz(10) + "px").style("line-height", "1").style("height", "18px")
+                .style("font", "inherit").style("font-size", this.fl(10) + "px").style("line-height", "1").style("height", "18px")
                 .style("padding", "0 8px").style("border-radius", "9px").style("cursor", "pointer").style("white-space", "nowrap")
                 .style("border", `1px solid ${on ? accent : txt}`).style("background", on ? accent : "transparent")
                 .style("color", on ? Visual.onColor(accent, isHC, ctx.hcBg) : txt)
@@ -2880,7 +2907,7 @@ export class Visual implements IVisual {
 
         if (hit) {
             let mode: "lo" | "hi" | "move" | null = null, grab = 0;
-            const px = (e: PointerEvent) => e.clientX - (hit.node() as HTMLDivElement).getBoundingClientRect().left - 10;
+            const px = (e: PointerEvent) => (e.clientX - (hit.node() as HTMLDivElement).getBoundingClientRect().left) / this.escala - 10;
             hit.on("pointerdown", (e: PointerEvent) => {
                 if (e.button) return;
                 e.preventDefault(); e.stopPropagation();
@@ -3560,6 +3587,8 @@ export class Visual implements IVisual {
         marcar(".axis", "axes", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".bar-label", "valueLabels", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".abc-label", "abcZones", powerbi.visuals.SubSelectionStylesType.Text);
+        marcar(".ref-label", "referenceLines", powerbi.visuals.SubSelectionStylesType.Text);
+        marcar(".cmp-pill", "comparison", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".pc-legend", "legend", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".pc-range", "rangeBar", powerbi.visuals.SubSelectionStylesType.Shape);
     }
@@ -3573,15 +3602,22 @@ export class Visual implements IVisual {
             case "cumulativeLine":
                 return { type: powerbi.visuals.SubSelectionStylesType.Shape, stroke: ref("cumulativeLine", "lineColor", "Line color") } as any;
             case "summary":
-                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontSize: ref("summary", "fontSize", "Font size"), fontColor: ref("summary", "color", "Color") } as any;
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("summary", "fontFamily", "Font"), fontSize: ref("summary", "fontSize", "Font size"), fontColor: ref("summary", "color", "Color") } as any;
             case "axes":
-                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontSize: ref("axes", "fontSize", "Font size"), fontColor: ref("axes", "axisColor", "Axis text color") } as any;
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("axes", "fontFamily", "Font"), fontSize: ref("axes", "fontSize", "Font size"), fontColor: ref("axes", "axisColor", "Axis text color") } as any;
             case "valueLabels":
-                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontSize: ref("valueLabels", "fontSize", "Font size"), fontColor: ref("valueLabels", "color", "Color") } as any;
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("valueLabels", "fontFamily", "Font"), fontSize: ref("valueLabels", "fontSize", "Font size"), fontColor: ref("valueLabels", "color", "Color") } as any;
             case "abcZones":
-                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontColor: ref("abcZones", "aColor", "Class A color") } as any;
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("abcZones", "labelFontFamily", "Label font"),
+                    fontSize: ref("abcZones", "labelSize", "Label font size"), fontColor: ref("abcZones", "aColor", "Class A color") } as any;
+            case "referenceLines":
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("referenceLines", "labelFontFamily", "Label font"),
+                    fontSize: ref("referenceLines", "labelFontSize", "Label font size"), bold: ref("referenceLines", "labelBold", "Bold label") } as any;
+            case "comparison":
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("comparison", "pillFontFamily", "Change font"),
+                    fontSize: ref("comparison", "pillFontSize", "Change font size"), bold: ref("comparison", "pillBold", "Bold change") } as any;
             case "legend":
-                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontSize: ref("legend", "fontSize", "Font size"), fontColor: ref("legend", "color", "Text color") } as any;
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("legend", "fontFamily", "Font"), fontSize: ref("legend", "fontSize", "Font size"), fontColor: ref("legend", "color", "Text color") } as any;
             case "rangeBar":
                 return { type: powerbi.visuals.SubSelectionStylesType.Shape, fill: ref("rangeBar", "color", "Range color") } as any;
         }
@@ -3614,6 +3650,12 @@ export class Visual implements IVisual {
             case "legend":
                 return [{ type: powerbi.visuals.VisualShortcutType.Picker, ...id("legend", "position"), label: this.propLabel("legend", "position", "Position") },
                     toggle("legend", "show", "Show legend"), div, reset("legend", ["fontSize", "color"]), nav("legend")] as any;
+            case "referenceLines":
+                return [toggle("referenceLines", "labelBold", "Bold label"), div,
+                    reset("referenceLines", ["labelFontFamily", "labelFontSize", "labelBold"]), nav("referenceLines")] as any;
+            case "comparison":
+                return [toggle("comparison", "showPills", "Show change (pp) per bar"), div,
+                    reset("comparison", ["pillFontFamily", "pillFontSize", "pillBold", "upColor", "downColor"]), nav("comparison")] as any;
             case "rangeBar":
                 return [toggle("rangeBar", "shortcuts", "Shortcuts and summary (Pro)"), toggle("rangeBar", "show", "Show range bar"), div,
                     reset("rangeBar", ["color"]), nav("rangeBar")] as any;
@@ -3622,6 +3664,75 @@ export class Visual implements IVisual {
     }
 
     // ── Plantillas y asistente (1.6) ──────────────────────────────────────────
+
+    /**
+     * Elegir una plantilla borra los ajustes que ella define. Pero la plantilla también cambia al pegar un formato y al
+     * deshacer o rehacer, y ahí los ajustes guardados son los buenos: no se tocan. `pegado` avisa del pegado en curso, y
+     * `estados` recuerda lo ya visto en esta sesión, que es a lo que vuelve Ctrl+Z.
+     */
+    private vigilarPlantilla(ahora: string, objetos: any): void {
+        const firma = Visual.firmaFormato(objetos);
+        const cambia = this.tplVisto !== null && this.tplVisto !== ahora;
+        const pegando = !!this.pegado && this.pegado.tpl === ahora && Date.now() - this.pegado.en < 5000;
+        if (pegando) this.pegado = null;
+        if (this.editing && cambia && !pegando && this.estados.indexOf(firma) < 0) {
+            this.disparos.push(firma);
+            if (this.disparos.length > 50) this.disparos.shift();
+            this.aplicarPlantilla(ahora);
+        } else if (this.estados.indexOf(firma) < 0 && this.disparos.indexOf(firma) < 0) {
+            // El estado de paso (plantilla nueva con los ajustes viejos) no cuenta como visto: al volver a elegirla, se borra.
+            this.estados.push(firma);
+            if (this.estados.length > 50) this.estados.shift();
+        }
+        this.tplVisto = ahora;
+    }
+
+    private static firmaFormato(objetos: any): string {
+        return JSON.stringify(Object.keys(objetos).filter(o => o !== "general").sort()
+            .map(o => [o, Object.keys(objetos[o] ?? {}).filter(p => o !== "style" || p === "template").sort().map(p => [p, objetos[o][p]])])
+            .filter(x => (x[1] as any[]).length));
+    }
+
+    /**
+     * Copiar y pegar formato (1.10, pieza común). Viaja el aspecto; se queda lo que cambia la cifra o qué se cuenta: los
+     * nombres y los grupos, las exclusiones, los umbrales, los cortes ABC, los textos y la accesibilidad.
+     */
+    private static readonly FORMATO_FUERA = ["style.guide", "style.copyFormat", "pareto.namedBars", "pareto.namedMax", "pareto.binSizePct",
+        "pareto.trimLower", "pareto.trimUpper", "thresholdColors.thresholdValue", "referenceLines.ref1Value", "referenceLines.ref2Value",
+        "referenceLines.ref3Value", "abcZones.aCut", "abcZones.bCut", "accessibility"];
+
+    private renderFormatPanel(): void {
+        const objs: any = this.lastDataView?.metadata?.objects ?? {};
+        const pedido = this.editing && !this.formatMode && this.canInteract && objs?.style?.copyFormat === true;
+        if (!pedido) { this.panelFormato?.el.remove(); this.panelFormato = null; return; }   // al cerrarlo se olvida lo pegado
+        const spec = () => especificarFormato(new ParetoFormattingSettings().cards as any[], Visual.FORMATO_FUERA,
+            { "style.template": Object.keys(TEMPLATES), "legend.position": ["top", "bottom"], "smallMultiples.titleAlign": ["left", "center"] });
+        const objetos = () => this.lastDataView?.metadata?.objects as any;
+        if (!this.panelFormato) {
+            this.panelFormato = crearPanelFormato({
+                visual: "pareto", nombre: "Pareto Chart Pro", locale: String(this.host?.locale || "en-US"), spec, objetos,
+                aplicar: nuevo => this.pegarFormato(nuevo, spec()),
+                cerrar: () => this.persistir("style", { copyFormat: false })
+            });
+            (this.container.node() as HTMLElement).appendChild(this.panelFormato.el);
+        }
+        const pal: any = this.pal();
+        this.panelFormato.colores(pal?.isHighContrast ? { fondo: pal.background?.value || "#000000", texto: pal.foreground?.value || "#FFFFFF",
+            borde: pal.foregroundSelected?.value || "#FFFF00" } : null);
+    }
+
+    private pegarFormato(nuevo: any, spec: EspecificacionFormato): void {
+        const c: any = cambiosFormato(nuevo, this.lastDataView?.metadata?.objects as any, spec, { style: { copyFormat: false } });
+        const tpl = String(nuevo?.style?.template ?? "report");
+        this.pegado = { tpl, en: Date.now() };
+        // Informes de antes de la 1.6: el color fijo de barra se guardó entidad a entidad y ganaría al pegado. Una regla fx
+        // (varios colores) se respeta.
+        if (this.uniformBarColor) {
+            (c.remove = c.remove || []).push({ objectName: "pareto", properties: { barColor: null },
+                selector: dataViewWildcard.createDataViewWildcardSelector(dataViewWildcard.DataViewWildcardMatchingOption.InstancesAndTotals) });
+        }
+        this.host.persistProperties(c);
+    }
 
     /** Quita los ajustes guardados que la plantilla define, para que se vea. Lo demás se queda como estaba. */
     private aplicarPlantilla(nombre: string): void {
@@ -3664,7 +3775,7 @@ export class Visual implements IVisual {
         el.style.display = "none";
         const objs: any = this.lastDataView?.metadata?.objects ?? {};
         const on = objs?.style?.guide !== false;
-        if (!this.editing || this.formatMode || !on || !this.canInteract) return;
+        if (!this.editing || this.formatMode || !on || !this.canInteract || this.panelFormato) return;
         const pal: any = this.pal();
         const hc = !!pal?.isHighContrast;
         const azul = hc ? (pal.foregroundSelected?.value || "#FFFF00") : "#2B6CB0";
