@@ -1,6 +1,6 @@
 # Pareto Chart Pro — TCViz Web Product Page Content
 
-Content for the four tabs of the TCViz product page. Current visual version: **1.7.0.0**.
+Content for the four tabs of the TCViz product page. Current visual version: **1.10.0.0**.
 The live page is generated from `src/data.jsx` in `tcviz-web`; this file is the source text, and
 editing it does not change the site.
 
@@ -21,7 +21,7 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
   page is filtered to exactly those entities.
 - **Report theme by default.** The chart takes your report's colours, like a native visual.
 - **Pro: who, what changed, where.** The vital few by name, period comparison with each entity's change
-  of rank, ABC zones, small multiples, range shortcuts and six collection styles.
+  of rank, ABC zones, small multiples, range shortcuts, annotations and six collection styles.
 
 ---
 
@@ -39,6 +39,7 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
 - Threshold colours, conditional formatting (*fx*) on bar colour, bar border and gap
 - Cross-filtering, multi-select, partial highlighting, drilldown, bookmarks, context menu,
   standard and report page tooltips, up to 10 extra tooltip measures
+- **Copy and paste format:** the look of one Pareto, as text, into any other — same report or a different one
 - Setup guide, legend, format on the canvas, number and dynamic format strings from the model,
   12 languages, keyboard navigation with ARIA, high contrast
 
@@ -47,6 +48,7 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
 - **Period comparison:** comparison bars, dashed cumulative line, change in percentage points; on
   named bars, rank moves (▲3, ▼2, new) and who is no longer among the vital few
 - **ABC zones:** classes A, B and C at the exact entity, with zone opacity and label options
+- **Annotations:** a text measure writes a note on the bars you choose, tied to the bar with a line
 - **Small multiples:** one Pareto per region, plant or product line, with the collection's nine panel
   options (columns, spacing, titles, panel background and border)
 - **Range shortcuts:** Vital few, A, B, C and Tail in one click, with a summary of the range
@@ -61,10 +63,12 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
 | Top 15 by name + rank ranges | ✓ | ✓ |
 | Range bar (drag, keyboard, filter by rank) | ✓ | ✓ |
 | Report theme + six style templates | ✓ | ✓ |
-| Conditional formatting, threshold colours, IBCS mode | ✓ | ✓ |
+| Conditional formatting, threshold colours, IBCS-style monochrome | ✓ | ✓ |
 | Cross-filtering, drilldown, bookmarks, custom tooltips | ✓ | ✓ |
 | Keyboard navigation, high contrast, 12 languages | ✓ | ✓ |
+| Copy and paste format | ✓ | ✓ |
 | Vital few by name (up to 50) | — | **✓** |
+| Annotations on the bars | — | **✓** |
 | Period comparison with rank moves | — | **✓** |
 | ABC zones | — | **✓** |
 | Small multiples | — | **✓** |
@@ -81,16 +85,17 @@ own notification; reading view shows the free chart.
 
 ## TAB 3: TECHNICAL
 
-- **Version**: 1.7.0.0 · **API version**: `5.11.1`
+- **Version**: 1.10.0.0 · **API version**: `5.11.1`
 - **Field wells**: Entity (grouping or hierarchy, required) · Value (measure, required) · Comparison
-  value (measure, Pro) · Small multiples (grouping, Pro) · Tooltips (up to 10 measures)
+  value (measure, Pro) · Small multiples (grouping, Pro) · Annotation
+  (text measure, Pro) · Tooltips (up to 10 measures)
 - **Data reduction**: `window` of 30,000 with `fetchMoreData(true)`; verified at 500,000 entities in
   Power BI Service. Power BI Desktop stops at 30,000 rows and the visual says so.
 - **Cross-filtering**: a bar click or a range applies a `BasicFilter` over every entity behind it,
   capped at 10,000 values — the point past which a live connection degrades. Beyond it the visual
   declines and says so rather than filtering a subset. The range bar never reapplies a filter by itself.
 - **Licensing**: native `IVisualLicenseManager` through Microsoft AppSource. Plan
-  `pareto-chart-pro-tcviz`. Resolution is asynchronous and never blocks rendering; Active and
+  `pareto-pro-2026`. Resolution is asynchronous and never blocks rendering; Active and
   Warning licence states are honoured.
 - **Privacy and security**: all rendering is local and in memory. No external servers, no network
   requests, nothing stored outside the report.
@@ -101,6 +106,19 @@ own notification; reading view shows the free chart.
 ---
 
 ## TAB 4: CHANGELOG
+
+### Version 1.10.0.0 (December 2026)
+- **Added**: Annotations — a note on the bars you choose, from a text measure (Pro)
+- **Added**: Copy and paste format between charts, in the same report or a different one (free)
+- **Added**: Legend title
+- **Changed**: The whole chart shrinks with the visual on small tiles
+
+### Version 1.9.0.0 (December 2026)
+- **Added**: A font for every text; width and label font of the reference lines; font and size of the comparison changes (Pro)
+- **Changed**: Text sizes in points; text shrinks with the visual
+
+### Version 1.8.0.0 (November 2026)
+- **Added**: Accessibility card — high contrast, focus ring, minimum text size (free)
 
 ### Version 1.7.0.0 (November 2026)
 - **Added**: Bars with names — Top 15 by name + rest (free, default for new visuals) and Vital few by

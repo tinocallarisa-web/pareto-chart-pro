@@ -1,6 +1,29 @@
 # Changelog — Pareto Chart Pro
 
 
+## [1.10.0.0] — in progress
+
+### Added
+- **Annotations (Pro).** A new field, *Annotation*, takes a text measure: the note you want on an entity's bar, blank for
+  the rest. The notes are written in the free space of the chart and tied to their bar with a line, the best ranked first,
+  up to *Notes written on the chart* (5 by default, 0–12). A note that finds no room leaves a dot; its text is in the
+  tooltip and in the bar's screen-reader description. A bar that groups several entities shows the note of the best ranked
+  one, with its name, and how many more there are. New card *Annotations (Pro)*: font, size and colors.
+- **Copy and paste format (free).** *Style template → Copy or paste format* opens a panel inside the visual while you
+  edit: copy the look of one Pareto Chart Pro as text and paste it into another, in the same report or a different one.
+  Colors, fonts, sizes and what is shown travel. Data, texts, fx rules, thresholds, ABC cuts, bars with names, bin size,
+  outlier exclusion and the Accessibility card stay as they are in the chart you paste into. Theme colors are pasted as
+  fixed colors. Power BI's own *General* tab is not part of the visual and is not copied.
+- **Legend title** (*Legend → Title*, empty by default).
+
+### Changed
+- **The whole chart shrinks with the visual.** Below about 760 × 440 the margins, lines, dots, range bar and text shrink
+  together, to 60 % at most; in 1.9 only the text did. *Minimum text size* still wins.
+
+### Fixed
+- The numbers and names of the axes did not take the font chosen in *Axes → Font*.
+- With the range bar off, or with small multiples, long names ran over the title of the horizontal axis.
+
 ## [1.9.0.0] — 2026-12-01
 
 ### Added

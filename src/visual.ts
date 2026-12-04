@@ -2191,7 +2191,12 @@ export class Visual implements IVisual {
         // Margins were drawn for 12 px axis text (9 pt). A larger one (chosen, or held by the minimum text size while the
         // chart shrinks) gets the room it needs, instead of running off the edge.
         const masFs = Math.max(0, fs - 12);
-        const baseBottom0 = (tiny ? 26 : compact ? 40 : 52) + (showXLabel ? 16 + masFs : 0) + Math.round(masFs * 2.2);
+        let baseBottom0 = (tiny ? 26 : compact ? 40 : 52) + (showXLabel ? 16 + masFs : 0) + Math.round(masFs * 2.2);
+        // Rotated names reach further down when they are long: the axis title goes below them, not over them (1.10). All the
+        // panels take the longest one, so their bars share the same height. In a low tile the bars come first.
+        const longest = Math.min(16, d3.max(this.bins, b => b.label.length + (this.rankMark(b) ? 3 : 0)) ?? 0);
+        const porNombres = Math.ceil(longest * fs * 0.55 * 0.643 + fs + 10) + (showXLabel ? 18 : 2);
+        if (VH - mTop - porNombres >= 110) baseBottom0 = Math.max(baseBottom0, porNombres);
         // Range bar (1.7), under the axis title. Not in a small tile (~220×160), nor when it would leave the bars
         // less than 70 px. The rotated tick labels reach further down with long names: the bar goes below them.
         let rangeOn = this.rangeAllowedNow && VW >= 220 && VH >= 160;
@@ -2199,10 +2204,7 @@ export class Visual implements IVisual {
         // out of date, and that has to be said. In format mode the bar stays, to be picked on the canvas.
         if (rangeOn && !this.canInteract && !this.formatMode && !this.readRange(p)) rangeOn = false;
         let baseBottom = baseBottom0;
-        if (rangeOn) {
-            const longest = Math.min(16, d3.max(bins, b => b.label.length + (this.rankMark(b) ? 3 : 0)) ?? 0);
-            baseBottom = Math.max(baseBottom0, Math.ceil(longest * fs * 0.55 * 0.643 + fs + 10) + (showXLabel ? 18 : 2));
-        }
+        if (rangeOn) baseBottom = Math.max(baseBottom0, porNombres);
         // The shortcuts show to whoever can use them, and to an author without a licence as part of the Pro preview.
         // A reader without a licence gets the free bar alone.
         let shortcutsOn = rangeOn && s.rangeShortcuts && VW >= 380 && VH >= 260 && this.canInteract && (this.isPro || this.proPreview);

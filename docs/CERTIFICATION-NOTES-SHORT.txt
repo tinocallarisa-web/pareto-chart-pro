@@ -1,4 +1,4 @@
-Pareto Chart Pro 1.9.0.0 GUID ParetoChartPro1A2B3C4D5E6F7A8B9C0D
+Pareto Chart Pro 1.10.0.0 GUID ParetoChartPro1A2B3C4D5E6F7A8B9C0D
 Repo (branch certification): https://github.com/tinocallarisa-web/pareto-chart-pro
 Support: https://tinocallarisa-web.github.io/pareto-chart-pro/support.html
 Privacy: https://tinocallarisa-web.github.io/pareto-chart-pro/privacy.html
@@ -11,26 +11,26 @@ WORKING under the "Pro preview" watermark (centred, lists the Pro features in
 use, never over the data), with Power BI's banner and Upgrade bar.
 Intentional. Reading view/no licence info: FREE result, no watermark.
 
-WHAT CHANGED IN 1.9 (Free/Pro split and privileges unchanged)
-1. Sizes in pt (ptToPx); text scales with the viewport, floor minTextSize.
-2. A fontFamily (formatting) property for every text: axes, valueLabels,
-   summary, legend, abcZones, smallMultiples, referenceLines, comparison.
-3. referenceLines: line widths, label size/bold. comparison: pill size/bold.
-4. Context menu on a bar of several entities: visual menu (no identity).
+WHAT CHANGED IN 1.10 (privileges unchanged: [])
+1. New role "annotation" (text measure, Pro): notes drawn on the bars.
+2. Copy or paste format (free, edit mode only), in Style template: a panel
+   shows the format settings as text to copy; Apply validates each one (known
+   property, type, range) and saves them. No data; clipboard is never read.
+3. legend.title. The whole drawing scales below 760x440.
 Nothing renamed or removed.
 
 TESTING
-1. Format > Accessibility > High contrast = On: chart in black on white.
-2. Minimum text size = 14: axes, summary and legend are never smaller.
-   Axes > Font = Georgia: chart text changes; Legend > Font overrides it.
-3. Tab into the chart, arrows between bars: focus ring uses Focus color/width.
-   Enter/Space select (Ctrl adds), Esc clears, Shift+F10 context menu.
-4. Pareto > Bar color > fx: rule colours bars; Reset to default clears it.
-5. Edit mode, no licence, turn on ABC zones (Pro): watermark; reading view:
-   free chart, no watermark.
+1. Put a text measure in Annotation, e.g. IF([Sales]>1000,"Note"): in edit
+   mode, no licence: notes + watermark; reading view: free chart, none.
+2. Style template > Copy or paste format > Copy this format; on another Pareto
+   the same switch, Ctrl+V, Apply.
+3. Accessibility > High contrast = On: chart in black on white.
+4. Tab into the chart, arrows between bars, Enter/Space select (Ctrl adds), Esc
+   clears, Shift+F10 context menu.
+5. Pareto > Bar color > fx: rule colours bars; Reset to default clears it.
 
 PERSISTENCE / FILTER
-persistProperties: setup guide clicks, a template change, and once when a new
+persistProperties: setup guide clicks, Apply format, a template change, and once when a new
 visual is inserted with no fields. Never in the selection callback or while
 dragging. Range bar: applyJsonFilter as a bar click; never reapplied alone.
 

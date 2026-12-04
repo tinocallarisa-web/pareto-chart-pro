@@ -110,7 +110,7 @@
   <h2>2. Data processed by the visual</h2>
   <div class="card">
     <h3>Report data</h3>
-    <p>The visual receives the entity names and numeric values you assign to its field wells inside Power BI. This data is used solely to render the chart on screen. It is never read, stored, transmitted, or logged by TCViz.</p>
+    <p>The visual receives the entity names, the numeric values and the text of the notes you assign to its field wells inside Power BI. This data is used solely to render the chart on screen. It is never read, stored, transmitted, or logged by TCViz.</p>
 
     <h3>Format Pane settings</h3>
     <p>Your formatting preferences (colors, bin size, reference line thresholds, etc.) are stored by Power BI as part of your report file (.pbix) on your own storage — OneDrive, SharePoint, or Power BI Service. TCViz has no access to these settings.</p>
@@ -135,6 +135,9 @@
   your browser, only when you click them (Power BI Desktop asks first). The start-screen icon is bundled inside the visual.
   The setup guide only changes formatting settings of your own report (the style template, whether the guide is shown, and
   the settings its buttons turn on or off), saved in the report like any other format option.</p>
+  <p><em>Copy or paste format</em> works the same way: <em>Apply</em> changes formatting settings of your own report.
+  <em>Copy this format</em> puts the chart's formatting settings on your clipboard as text, only when you click it. The text
+  contains no data, field names or texts of your report. The visual does not read your clipboard: you paste.</p>
 
   <h2>5. Third-party services</h2>
   <p>The visual is distributed through <strong>Microsoft AppSource</strong> and runs inside <strong>Microsoft Power BI</strong>. Microsoft's own privacy policies govern those platforms. Refer to <a href="https://privacy.microsoft.com" target="_blank">privacy.microsoft.com</a> for Microsoft's data practices.</p>

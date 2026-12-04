@@ -28,16 +28,15 @@ average share per entity so the curve keeps falling — or, if you prefer, bins 
 of entities, which keep the chart readable whether the model has 40 SKUs or 400,000. A range bar
 under the chart filters the page to any stretch of ranks.
 
-**New in 1.7.0.0:** top 15 by name (free) and the vital few by name (Pro); a range bar that
-filters the page by rank, with Vital few / A / B / C / Tail shortcuts in Pro; rank moves and who
-left the vital few in the comparison (Pro); Report theme as the default style and six collection
-styles (Pro); ABC zone opacity and labels; small-multiples panel styling. See the
+**New in 1.10.0.0:** annotations, a note on the bars you choose from a text measure (Pro); copy and
+paste format between charts, in the same report or a different one (free); a legend title; and the
+whole chart now shrinks with the visual on small tiles. See the
 [changelog](https://tinocallarisa-web.github.io/pareto-chart-pro/changelog.html).
 
 **Power BI features supported:** conditional formatting (fx) · small multiples · cross-filtering,
 highlighting and multi-select · drilldown · standard and report page tooltips · bookmarks · context
 menu · keyboard navigation with ARIA · high contrast · report theme colours · model and dynamic
-format strings · format on the canvas · 12 languages.
+format strings · format on the canvas · copy and paste format · 12 languages.
 
 **Typical questions it answers**
 
@@ -54,7 +53,7 @@ format strings · format on the canvas · 12 languages.
 3. Drag a numeric measure (Revenue, Units, Defect count…) into **Value**.
 4. Optionally add up to 10 measures to **Tooltips**.
 5. *(Pro)* Drag last year's measure into **Comparison value**, or a field such as Region into
-   **Small multiples**.
+   **Small multiples**, or a text measure into **Annotation** to write notes on the bars.
 
 That's it — ranking, named bars and the cumulative line are automatic. No DAX required.
 Drag the range bar under the chart to filter the page to a stretch of ranks.
@@ -67,7 +66,8 @@ Drag the range bar under the chart to filter the page to a stretch of ranks.
 | Cross-filtering, multi-select, drilldown | ✅ | ✅ |
 | Tooltips field well (up to 10 measures) | ✅ | ✅ |
 | Conditional formatting (`fx`) and Threshold Colors | ✅ | ✅ |
-| IBCS Mode, high contrast, keyboard navigation | ✅ | ✅ |
+| Copy and paste format | ✅ | ✅ |
+| IBCS-style monochrome, high contrast, keyboard navigation | ✅ | ✅ |
 | Entities | Verified at 500,000 entities (Power BI Service); Power BI Desktop: up to 30,000 rows | same |
 | Top 15 by name + rank ranges (more than 30 entities) | ✅ | ✅ |
 | Vital few by name (up to 50 named bars) | — | ✅ |
@@ -85,6 +85,7 @@ Drag the range bar under the chart to filter the page to a stretch of ranks.
 | Period comparison, with rank moves on named bars | — | ✅ |
 | Small multiples, with panel styling | — | ✅ |
 | ABC zones, with opacity and label options | — | ✅ |
+| Annotations: a note on the bars you choose | — | ✅ |
 
 Licences are purchased through AppSource and validated automatically inside Power BI.
 There is nothing to configure and no key to enter.

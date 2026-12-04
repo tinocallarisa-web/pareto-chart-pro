@@ -200,7 +200,7 @@
   the entities?</em> This page covers how to frame that question for seven common business scenarios, how to scale
   to large models, and the mistakes that make a Pareto chart misleading.</p>
 
-  <h2 id="scenarios">Seven worked scenarios</h2>
+  <h2 id="scenarios">Eight worked scenarios</h2>
 
   <div class="card">
     <h3>1 &nbsp;· &nbsp;Customer concentration &amp; revenue risk</h3>
@@ -295,6 +295,17 @@
     <p><strong>Pair it with:</strong> Threshold Colors at the same 80%, so the bars inside class A are coloured too.</p>
   </div>
 
+  <div class="card">
+    <h3>8 &nbsp;· &nbsp;Who is inside the first bar? <span class="badge badge-free">Free</span></h3>
+    <p><strong>Question:</strong> the first bar makes half of sales. Who are they, and does one of them carry the rest?</p>
+    <p><strong>Setup:</strong> two Paretos, one below the other, with the same <code>Entity</code> and <code>Value</code>. In the
+    second, <em>Bars with names</em> = <strong>Top 15 by name + rest</strong>, and a title such as <em>Within the selection</em>.</p>
+    <p><strong>Read it like this:</strong> click the first bar of the chart above, or drag its range bar. The one below is
+    recalculated with only those customers: the 15 largest by name, and how concentrated the group is. Its percentages
+    are of the selection, not of all sales.</p>
+    <p><strong>Pair it with:</strong> annotations (Pro) on the first chart, to say why a customer is up or down.</p>
+  </div>
+
   <h2 id="bigdata">Scaling to large models</h2>
 
   <div class="note">
@@ -355,7 +366,7 @@
 
   <div class="card">
     <h3>Board pack / print</h3>
-    <p>Turn on <strong>IBCS Mode</strong>. Neutral charcoal bars stop the chart from overstating drama, and the
+    <p>Turn on <strong>IBCS-style monochrome</strong>. Neutral charcoal bars stop the chart from overstating drama, and the
     cumulative line and reference lines carry the message. Pair it with a plain-language title that states the
     conclusion — "38% of customers generate 80% of revenue" — rather than describing the chart.</p>
   </div>

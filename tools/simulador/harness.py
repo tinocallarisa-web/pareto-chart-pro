@@ -101,10 +101,11 @@ async def ficha(b):
     await shot("60_free", dv(free), 760, 500)
     await shot("60_pro", dv({"rangeBar": {"show": False}, "abcZones": {"show": True}, "pareto": {"namedBars": "vitalFew", "namedMax": 30}}, cmp=True), 760, 500)
     await shot("60_hero", dv({"abcZones": {"show": True}, "pareto": {"namedBars": "vitalFew", "namedMax": 30}}, cmp=True), 900, 600)
-    for k, (w, hh) in {"l": (900, 520), "m": (520, 330), "s": (340, 190)}.items():
+    for k, (w, hh) in {"l": (720, 470), "m": (440, 270), "s": (340, 190)}.items():
         await shot("61_size_" + k, dv(free), w, hh)
-    for k in ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"):
-        await shot("62_style_" + k, dv({"style": {"template": k}, "rangeBar": {"show": False}, "pareto": {"namedBars": "top15"}}), 760, 480)
+    from notas import con   # 1.10: la captura 3 son las anotaciones
+    await shot("63_notas", con({"rangeBar": {"show": False}, "annotations": {"fontSize": 10}}, notas={0: "Contract renewed in March", 1: "Price up 6% since May",
+        4: "Out of stock for three weeks in August", 9: "New in the range"}), 900, 600)
 
 
 async def main():

@@ -1,7 +1,16 @@
-# Certification Notes — Pareto Chart Pro v1.9.0.0
+# Certification Notes — Pareto Chart Pro v1.10.0.0
 
 > 1.8.0.0: the text pasted into Partner Center is `CERTIFICATION-NOTES-SHORT.txt`; the full list of changes is in
 > CHANGELOG.md. The 1.8 section below is the long form; the 1.7 and 1.5 sections and the reference sections still hold.
+
+## New in 1.10.0.0
+
+Privileges unchanged (`[]`). Nothing renamed or removed. Added: data role `annotation` (measure, text, Pro) with the object
+`annotations` (`show`, `maxNotes`, `fontFamily`, `fontSize`, `color`, `background`, `lineColor`); `style.copyFormat` (opens
+the copy/paste panel in edit mode, free); `legend.title`. The panel writes the format settings as text; *Apply* accepts
+only properties that exist in the format pane, with their type and range, and saves them in one `persistProperties` call
+after the click. It never reads the clipboard and the text holds no data. The drawing scales as a whole (CSS transform,
+0.6–1) below 760 × 440.
 
 ## New in 1.9.0.0
 

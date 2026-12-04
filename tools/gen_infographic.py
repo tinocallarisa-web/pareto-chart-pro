@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Infografías y capturas de la ficha de Pareto Chart Pro 1.8 (1366x768, assets/) con la plantilla común de la web.
+"""Infografías y capturas de la ficha de Pareto Chart Pro 1.10 (1366x768, assets/) con la plantilla común de la web.
 
 Plantilla: C:/tcviz/datos/demo_rtm/infografias.py (la misma de Box & Whisker, Radar, Treemap y Marimekko). La ficha web
 del Bullet (C:/tcviz/web/src/data.js) sigue en 1.5 y además dice cosas falsas (la previsión y la orientación vertical
 como gratis, el modo IBCS): aquí se sustituyen el subtítulo, los pozos, los pasos y el reparto Free/Pro por los de la 1.6,
 sacados de capabilities.json y de attemptedPro() en src/visual.ts.
-Las imágenes son del simulador (tools/simulador/capturas/60_* a 62_*), que carga el visual real con datos de Begudes Nord
+Las imágenes son del simulador (tools/simulador/capturas/60_*, 61_* y 63_*), que carga el visual real con datos de Begudes Nord
 (ficticios); ninguna lleva la marca "Pro preview" (la build de prueba fuerza Pro). Ningún pie dice "Power BI Desktop".
 Cinco imágenes: es lo que admite la ficha contando las infografías.
 
     node build-test.js && rm -rf .tmp/sim_pro && cp -r .tmp/drop .tmp/sim_pro && python tools/simulador/harness.py ficha && python tools/gen_infographic.py
 Salida: assets/infographic.png, infographic-pro.png, Screenshot_1..3.png; docs/infographic.html e infographic-pro.html.
 """
-import base64, html, mimetypes, os, re, shutil, subprocess, sys, tempfile, urllib.parse
+import base64, html, mimetypes, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 sys.path.insert(0, r"C:\tcviz\datos\demo_rtm")
 import infografias as I
 from PIL import Image
@@ -35,6 +35,9 @@ for f in P["features"]:
     if isinstance(f, dict) and f.get("name", "").startswith("IBCS"):
         f["name"] = "IBCS-style monochrome"
         f["desc"] = "A monochrome style inspired by IBCS notation."
+# 1.10: la ficha web aún no tiene el campo Annotation.
+if not any("Annotation" in r["role"] for r in P["dataRoles"]):
+    P["dataRoles"].append({"role": "Annotation (Pro)", "kind": "Measure", "required": False, "desc": "A text measure: the note to write on that entity's bar."})
 DATOS = "Sample data: Begudes Nord, a fictitious drinks company"
 
 
@@ -53,9 +56,18 @@ def autocontenido(h_html, destino):
 def render(h_html, nombre):
     png2x = os.path.join(OUT, nombre + "@2x.png")
     png1x = os.path.join(ASSETS, nombre + ".png")
+    if os.path.exists(png2x):
+        os.remove(png2x)   # Edge vuelve antes de escribir la imagen: sin esto se reutilizaba la anterior (04-12-2026)
     subprocess.run([I.EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
                     "--allow-file-access-from-files", f"--screenshot={png2x}", "--window-size=1366,768", I.uri(h_html).replace(" ", "%20")],
                    capture_output=True, timeout=90)
+    antes = -1
+    for _ in range(120):
+        ahora = os.path.getsize(png2x) if os.path.exists(png2x) else 0
+        if ahora and ahora == antes:
+            break
+        antes = ahora
+        time.sleep(0.5)
     Image.open(png2x).convert("RGB").resize((1366, 768), Image.LANCZOS).save(png1x, optimize=True)
     print("  ", os.path.relpath(png1x, ROOT))
 
@@ -110,7 +122,9 @@ DOS = """.dos{position:absolute;left:24px;right:24px;top:115px;bottom:40px;displ
 .dos .p li:before{content:'+';color:#2B6CB0;position:absolute;left:0;font-weight:700}
 .sub{font-size:12.5px;color:#666;margin:-4px 0 8px}"""
 free_items = ["Ranked bars and cumulative line", "The summary sentence: how many make 80 %", "Top 15 by name, the rest by rank", "Range bar to filter by rank",
-              "Two reference lines, threshold colours, fx", "Accessibility card, 12 languages"]
+              "Two reference lines, threshold colours, fx", "Copy and paste format, accessibility, 12 languages"]
+pro_items = ["Annotations: a note on the bars you choose" if x.startswith("A third reference line") else x for x in P["freemium"]["pro"][:8]]
+assert "Annotations: a note on the bars you choose" in pro_items
 li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
 h2 = pagina("infographic-pro", cabecera("Free finds the 80/20. Pro shows what changed.",
                                         f'{P["name"]} — the same 400 products, without and with a licence.') + f"""
@@ -118,7 +132,7 @@ h2 = pagina("infographic-pro", cabecera("Free finds the 80/20. Pro shows what ch
 <div class="card f"><h2>Free — the complete Pareto</h2><div class="sub">The top 15 products by name, the rest by rank, and the 80 % point.</div>
 <div class="im"><img src="{cap('60_free')}"></div><ul>{li(free_items)}</ul></div>
 <div class="card p"><h2>Pro — against last year, with ABC zones</h2><div class="sub">The vital few by name, last year in grey, rank moves and the A, B and C zones.</div>
-<div class="im"><img src="{cap('60_pro')}"></div><ul>{li(P["freemium"]["pro"][:8])}</ul></div>
+<div class="im"><img src="{cap('60_pro')}"></div><ul>{li(pro_items)}</ul></div>
 </div>
 <div class="fin"><span>tcviz.com · Power BI custom visual · {e(P["name"])}</span><span>Without a licence, Pro features are drawn working under a "Pro preview" watermark while you edit.</span></div>""", DOS)
 render(h2, "infographic-pro")
@@ -153,15 +167,16 @@ una(1, "Which products make 80 % of sales?", "400 products: the vital few by nam
      "Last year it took 41 products: the business is more concentrated now, and 9 products are no longer in the vital few.",
      "▲ and ▼ next to a name give its move in the ranking since last year.",
      "The summary, the top 15 by name and the range bar are free; the comparison, ABC zones and the vital few by name are Pro."])
-w = lambda px: f"{px * 0.82:.0f}px"   # las tres a la misma escala: 0,82 px de imagen por px del visual
-h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot: the text shrinks with the visual, names give way to ranks and the summary stays.") + f"""
-<div class="tres"><div class="card l"><b>Large · 900 × 520</b><img src="{cap('61_size_l')}" style="width:{w(900)}"></div>
-<div class="card"><b>Medium · 520 × 330</b><img src="{cap('61_size_m')}" style="width:{w(520)}"></div>
+w = lambda px: f"{px * 1.06:.0f}px"   # las tres a la misma escala: 1,06 px de imagen por px del visual
+h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot: the whole chart shrinks with the visual.") + f"""
+<div class="tres"><div class="card l"><b>Large · 720 × 470</b><img src="{cap('61_size_l')}" style="width:{w(720)}"></div>
+<div class="card"><b>Medium · 440 × 270</b><img src="{cap('61_size_m')}" style="width:{w(440)}"></div>
 <div class="card"><b>Small · 340 × 190</b><img src="{cap('61_size_s')}" style="width:{w(340)}"></div></div>""" + PIE, UNA)
 render(h3, "Screenshot_2")
-est = "".join(f'<div class="card"><img src="{cap("62_style_" + s)}"><b>{s.title()}</b></div>'
-              for s in ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"))
-h4 = pagina("Screenshot_3", cabecera("Six collection styles (Pro)", "The same looks as the rest of TCViz, so a page with other TCViz visuals reads as one report. Free: the Report theme and six style templates.") +
-            f'<div class="est">{est}</div>' + PIE.replace(", Report theme", ""), UNA)
-render(h4, "Screenshot_3")
+una(3, "Say why, on the chart", "A text measure writes a note on the bars you choose, tied to its bar with a line (Pro).",
+    "63_notas", "The reason, next to the number",
+    ["The next question is always the same: what happened to that one? The note answers it on the chart.",
+     "Notes go in the free space, never over a bar. One that finds no room leaves a dot, and its text is in the tooltip.",
+     "The notes are a measure, so they follow the filters of the page and can live in a table of your model.",
+     "Also in this version: copy the format of one Pareto and paste it into the others, free."])
 print("ok")

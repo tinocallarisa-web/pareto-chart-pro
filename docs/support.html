@@ -155,6 +155,7 @@
   <a href="#fields">Field Wells</a>
   <a href="#whats-new">What's new</a>
   <a href="#format">Format Pane</a>
+  <a href="#copy-format">Copy format</a>
   <a href="#accessibility">Accessibility</a>
   <a href="#performance">Performance</a>
   <a href="#free-pro">Free vs Pro</a>
@@ -179,7 +180,7 @@
 
 <div class="wrap">
 
-  <div class="verpill">Visual v1.9.0.0 &nbsp;·&nbsp; docs updated 1 Dec 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
+  <div class="verpill">Visual v1.10.0.0 &nbsp;·&nbsp; docs updated 4 Dec 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
 
   <p class="lead"><strong>Help for this visual:</strong>
   <a href="https://tcviz.com/guides/pareto-pro.html">step-by-step guide</a> ·
@@ -197,34 +198,27 @@
   <strong>report page tooltips</strong> · bookmarks · context menu · keyboard navigation with ARIA labels ·
   high contrast (automatic or forced on), focus colour and width, minimum text size · <strong>number formats from the model</strong> and <strong>dynamic format strings</strong> ·
   <strong>12 languages</strong> · <strong>format on the canvas</strong> (on-object) · <strong>style templates</strong>
-  (the report theme by default) and a <strong>setup guide</strong> inside the visual · a <strong>legend</strong> · an IBCS-style monochrome switch.
+  (the report theme by default), <strong>copy and paste format</strong> and a <strong>setup guide</strong> inside the visual · a <strong>legend</strong> · an IBCS-style monochrome switch.
   Analysis: an exact <strong>80/20 summary sentence</strong>, <strong>named bars</strong> for the top entities, a
-  <strong>range bar</strong> that filters the page by rank, <strong>ABC classification</strong> zones, threshold colours,
+  <strong>range bar</strong> that filters the page by rank, <strong>ABC classification</strong> zones, <strong>annotations</strong> on the bars, threshold colours,
   outlier exclusion. Worked examples — customer
   concentration, SKU rationalisation, defect prioritisation — are in
   <a href="tips.html#scenarios">Tips &amp; scenarios</a>.</p>
 
   <!-- What's new -->
-  <h2 id="whats-new">What's new in 1.9.0.0</h2>
+  <h2 id="whats-new">What's new in 1.10.0.0</h2>
   <div class="card">
     <ul>
-      <li><strong>A font for every text</strong> — axes, value labels, summary, ABC zone labels, reference-line labels, comparison changes, legend and panel titles each have their own <em>Font</em>.</li>
-      <li><strong>Text in points</strong>, like the native visuals (9 pt by default, panel titles 10 pt, minimum 7 pt), and <strong>text that shrinks with the visual</strong> below about 760 × 440, never below <em>Minimum text size</em>.</li>
-      <li><strong>Reference lines</strong> — a width per line, label font, size and bold.</li>
-      <li><strong>Comparison changes (pp)</strong> <span class="badge badge-pro">Pro</span> — font, size and bold; on narrow bars they shrink to fit.</li>
-      <li>Right-click on a bar that groups several entities opens the visual's menu (it used to act on the first entity only).</li>
+      <li><strong>Annotations</strong> <span class="badge badge-pro">Pro</span> — a text measure in the new <code>Annotation</code> field writes a note on the bars you choose. See <a href="#annotations">Annotations</a>.</li>
+      <li><strong>Copy and paste format</strong> <span class="badge badge-free">Free</span> — copy the look of one Pareto Chart Pro and paste it into another, in the same report or a different one, as a reusable format template. See <a href="#copy-format">Copy and paste format</a>.</li>
+      <li><strong>The whole chart shrinks with the visual</strong> below about 760 × 440: margins, lines, dots, range bar and text together. <em>Minimum text size</em> still wins.</li>
+      <li><strong>Legend title</strong>, and the axes now take the font chosen in <em>Axes → Font</em>.</li>
     </ul>
-    <p><strong>Updating from 1.8:</strong> font sizes are now points: a size you set by hand looks a third larger — lower it (e.g. 12 → 9).</p>
-    <p><strong>New in 1.8.0.0:</strong></p>
+    <p><strong>New in 1.9.0.0:</strong></p>
     <ul>
-      <li><strong>Accessibility card</strong> <span class="badge badge-free">Free</span> — the last card of the format pane.
-      <strong>High contrast</strong>: Automatic (follows the Windows contrast theme) or On (black on white, also without the
-      Windows theme). <strong>Focus color</strong> and <strong>Focus width</strong> of the keyboard focus around a bar.
-      <strong>Minimum text size</strong>: no text of the chart is drawn smaller. See <a href="#accessibility">Accessibility</a>.</li>
-      <li><strong>Pro preview watermark</strong> — the common TCViz watermark: "Pro preview" and the Pro features in use,
-      centred, never covering the data. Only while editing without a licence.</li>
-      <li><strong>"IBCS Mode (Standardized)" is now "IBCS-style monochrome"</strong> — the same switch in the Pareto card,
-      with the same behaviour; existing reports are unaffected.</li>
+      <li>A font for every text, sizes in points like the native visuals, a width per reference line with its own label font,
+      and font, size and bold for the comparison changes <span class="badge badge-pro">Pro</span>.</li>
+      <li><strong>Updating from 1.8:</strong> a size you set by hand looks a third larger — lower it (e.g. 12 → 9).</li>
     </ul>
   </div>
 
@@ -362,6 +356,27 @@
   </div>
 
   <div class="card">
+    <h3 id="annotations">Annotations <span class="badge badge-pro">Pro</span></h3>
+    <p>Write on the chart why a bar is where it is. Drag a <strong>text measure</strong> into <code>Annotation</code>: it
+    returns the note of each entity, and blank for those without one. For example:</p>
+    <pre style="background:var(--bg2);padding:12px 16px;border-radius:6px;font-size:12.5px;overflow:auto;margin-bottom:10px;">Note =
+SWITCH (
+    SELECTEDVALUE ( Sales[Customer ID] ),
+    "C00574", "Price up 6% since May",
+    "C02623", "Out of stock for three weeks in August"
+)</pre>
+    <p>Use the same column that is in <code>Entity</code>. With many notes, keep them in a table of your model, so they can be
+    edited without touching the measure.</p>
+    <ul>
+      <li>The best ranked bars write their note first, up to <em>Notes written on the chart</em> (5 by default). A note goes in
+      the free space, never over a bar or another note, and is cut at three lines.</li>
+      <li>A note that finds no room leaves only a <strong>dot</strong> over its bar. Its text is in the tooltip.</li>
+      <li>A bar that groups several entities shows the note of the best ranked one, with its name, and <em>(+2)</em> when there
+      are two more. The tooltip lists the first five.</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h3>Range bar <span class="badge badge-free">Free</span></h3>
     <p>Under the chart, a bar with two handles over the ranking, in entities by rank. Drag them — to the exact entity —
     or Tab to a handle and use the keyboard. When you let go, the page is filtered to those entities, exactly as if you
@@ -379,6 +394,16 @@
       <li>The range bar is not shown with small multiples, on a hierarchy level that can still drill down, when the
       report author has turned interactions off, or in very small tiles (about 220 × 160 px).</li>
     </ul>
+  </div>
+
+  <div class="card">
+    <h3 id="two-paretos">Two Paretos: the whole, and what is inside <span class="badge badge-free">Free</span></h3>
+    <p>Put a second Pareto Chart Pro below the first, with the same <code>Entity</code> and <code>Value</code>. Click a bar of
+    the first, or drag its range bar, and the second is recalculated with only those entities.</p>
+    <p>For example, the first says that 321 customers, 6.7% of them, make 51.5% of sales. The second ranks those 321: in
+    <strong>Format → Pareto → Bars with names</strong> choose <em>Top 15 by name + rest</em> and you read who they are.</p>
+    <p>The percentages of the second chart are of the filtered customers, not of the total. Say so in its title, for example
+    <em>Within the selection</em>.</p>
   </div>
 
   <div class="card">
@@ -431,6 +456,11 @@
       <td>One Pareto per value of this field — plant, region, product line — on a shared scale.</td>
     </tr>
     <tr>
+      <td><strong>Annotation</strong> <span class="badge badge-pro">Pro</span></td>
+      <td>Text measure</td>
+      <td>The note to write on that entity's bar, blank for the entities without one. See <a href="#annotations">Annotations</a>.</td>
+    </tr>
+    <tr>
       <td><strong>Tooltips</strong></td>
       <td>Numeric measures (up to 10)</td>
       <td>Additional metrics to display in hover tooltips — e.g. Profit, Margin %, Quantity, Order Count.</td>
@@ -440,7 +470,7 @@
   <!-- Format Pane -->
   <h2 id="format">Format Pane Reference</h2>
   <p>The cards appear in the order common to the TCViz visuals: Style template, Pareto, Summary, Cumulative Line,
-  Reference Lines, Threshold Colors, ABC zones, Value Labels, Comparison, Range bar, Axes, Legend, Small multiples and Accessibility.
+  Reference Lines, Threshold Colors, ABC zones, Value Labels, Annotations, Comparison, Range bar, Axes, Legend, Small multiples and Accessibility.
   The colour defaults below are the visual's own; with the <strong>Report theme</strong> template (the default) the
   colours come from the report's theme.</p>
 
@@ -448,6 +478,7 @@
   <table>
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Template</td><td>Report theme</td><td>Free: <strong>Report theme</strong> (the colours of your report's theme, like a native visual), Clean (the look before 1.7), Minimal, Contrast, Soft, Compact or IBCS style. <span class="badge badge-pro">Pro</span>: the six collection styles Boardroom, Ledger, Editorial, Signal, Aurora and Terrace — without a licence previewed while you edit, and drawn as Report theme in reading view. Choosing one replaces the colours, line widths, font sizes and gaps it defines; your other settings stay.</td></tr>
+    <tr><td>Copy or paste format</td><td>Off</td><td>Opens, while you edit, a panel inside the visual to copy its format as text or paste the one of another Pareto Chart Pro. See <a href="#copy-format">Copy and paste format</a>.</td></tr>
     <tr><td>Setup guide</td><td>On</td><td>The guide in the corner while you edit: your fields, the Pro features to try on your data, and the templates. Never shown in reading view.</td></tr>
   </table>
 
@@ -534,6 +565,16 @@
     <tr><td>Color</td><td>#333333</td><td>Color of the sentence.</td></tr>
   </table>
 
+  <h3>Annotations <span class="badge badge-pro">Pro</span></h3>
+  <table>
+    <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
+    <tr><td>Show annotations</td><td>On</td><td>Draws the notes of the <code>Annotation</code> field. Without that field there is nothing to draw.</td></tr>
+    <tr><td>Notes written on the chart (max)</td><td>5</td><td>0–12. The best ranked bars go first; the others leave a dot, with the text in the tooltip.</td></tr>
+    <tr><td>Font</td><td>the axes font</td><td>Font of the notes.</td></tr>
+    <tr><td>Font size</td><td>9 pt</td><td>6–24 pt.</td></tr>
+    <tr><td>Text color, Note background, Note line color</td><td>#252423, white, #605E5C</td><td>The line color also draws the border of the note and its dot.</td></tr>
+  </table>
+
   <h3>Comparison <span class="badge badge-pro">Pro</span></h3>
   <p>Applies when a field is bound to <code>Comparison value</code>.</p>
   <table>
@@ -595,6 +636,7 @@
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
     <tr><td>Show legend</td><td>Off</td><td>The bars (with your measure's name), the cumulative line and, when on, the comparison and the A, B and C classes.</td></tr>
     <tr><td>Position</td><td>Top</td><td>Top or bottom of the visual.</td></tr>
+    <tr><td>Title</td><td>empty</td><td>A text in bold before the items of the legend.</td></tr>
     <tr><td>Font</td><td>the axes font</td><td>Font of the legend.</td></tr>
     <tr><td>Font size</td><td>9 pt</td><td>Size of the legend text.</td></tr>
     <tr><td>Text color</td><td>#605E5C</td><td>Color of the legend text.</td></tr>
@@ -608,7 +650,32 @@
     <tr><td>Minimum text size</td><td>7 pt</td><td>6–24 pt. Axes, value labels, summary, legend, small-multiple titles, ABC zone labels, reference-line labels and the visual's own small notices are never drawn smaller, whatever the other cards or a style template say.</td></tr>
   </table>
 
-  <p>Format on the canvas: in format mode, click the bars, the cumulative line, the summary, an axis, the value labels, the ABC labels or the legend to format them where they are.</p>
+  <p>Format on the canvas: in format mode, click the bars, the cumulative line, the summary, an axis, the value labels, the ABC labels, the notes or the legend to format them where they are.</p>
+
+  <!-- Copy format -->
+  <h2 id="copy-format">Copy and paste format</h2>
+  <div class="card">
+    <p>Set up one Pareto the way you want it and reuse its look on the others. Free, while you edit the report, in Power BI
+    Desktop and in the Service.</p>
+    <ol style="font-size:14px;color:var(--t2);padding-left:20px;margin:10px 0 14px">
+      <li>Select the chart you like and turn on <em>Format → Style template → Copy or paste format</em>. A panel opens inside the visual.</li>
+      <li>Click <strong>Copy this format</strong>.</li>
+      <li>Select the other Pareto Chart Pro, turn on the same switch, click the text box and press <strong>Ctrl+V</strong>.</li>
+      <li>Click <strong>Apply</strong>.</li>
+    </ol>
+    <p>The format is plain text: keep it in a file, or send it to a colleague, and it works as a format template for any report.</p>
+    <table>
+      <tr><th>Is copied</th><th>Stays as it is in the chart you paste into</th></tr>
+      <tr><td>Style template, colors, fonts, text sizes, bold</td><td>Data and fields</td></tr>
+      <tr><td>Axes, grid, cumulative line, bar border and gap</td><td>Texts, such as the legend title</td></tr>
+      <tr><td>What is shown: summary, legend, range bar, reference lines</td><td>Conditional formatting (fx) rules</td></tr>
+      <tr><td>Small multiples styling, ABC zones, value labels, comparison and annotations (Pro)</td><td>The value of the reference lines, the color threshold and the ABC cuts</td></tr>
+      <tr><td></td><td>Bars with names, bin size, outlier exclusion and the Accessibility card</td></tr>
+    </table>
+    <p>Theme colors are pasted as fixed colors, so they do not change if the other report uses another theme. Settings never
+    changed in the first chart go back to their default in the second. Power BI's own <em>General</em> tab (title, spacing,
+    background, border) belongs to the container, not to the visual, and is not copied.</p>
+  </div>
 
   <!-- Accessibility -->
   <h2 id="accessibility">Accessibility</h2>
@@ -774,6 +841,7 @@
     <tr><td>Report theme and six style templates (Clean, Minimal, Contrast, Soft, Compact, IBCS style)</td><td>✅</td><td>✅</td></tr>
     <tr><td>Highlighting from other visuals (partial bars)</td><td>✅</td><td>✅</td></tr>
     <tr><td>Conditional formatting (fx) on bar color</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Copy and paste format</td><td>✅</td><td>✅</td></tr>
     <tr><td>Number formats from the model, 12 languages, legend, setup guide</td><td>✅</td><td>✅</td></tr>
     <tr><td>Entities</td><td colspan="2">Verified at 500,000 entities (Power BI Service); Power BI Desktop: up to 30,000 rows</td></tr>
     <tr><td>Vital few by name (up to 50 named bars)</td><td>❌ (Top 15)</td><td>✅</td></tr>
@@ -785,11 +853,12 @@
     <tr><td>Period comparison (bars, dashed line, change pills, rank moves, who left the vital few)</td><td>❌</td><td>✅</td></tr>
     <tr><td>Small multiples, with panel styling</td><td>❌</td><td>✅</td></tr>
     <tr><td>ABC zones, with opacity and label options</td><td>❌</td><td>✅</td></tr>
+    <tr><td>Annotations: a note on the bars you choose</td><td>❌</td><td>✅</td></tr>
     <tr><td>Range bar shortcuts (Vital few, A, B, C, Tail) and range summary</td><td>❌</td><td>✅</td></tr>
     <tr><td>Collection styles: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace</td><td>❌</td><td>✅</td></tr>
   </table>
   <p>Without a licence, the Free result never hides data: with a <code>Small multiples</code> field bound, the
-  panels are summed into one Pareto, and the comparison measure is ignored.</p>
+  panels are summed into one Pareto, and the comparison measure and the annotations are ignored.</p>
   <p>To activate Pro features, purchase a license from <a href="https://appsource.microsoft.com/product/power-bi-visuals/tino_callarisa.pareto-chart-pro-tcviz" style="color:var(--acc);font-weight:600;">AppSource</a>. License validation happens automatically inside Power BI — no configuration needed.</p>
 
   <!-- FAQ -->
@@ -1042,6 +1111,34 @@
   </details>
 
   <details>
+    <summary>How do I give several Paretos the same look?</summary>
+    <div class="faq-body">
+      <p>Format one, turn on <strong>Format → Style template → Copy or paste format</strong>, click <strong>Copy this format</strong> and paste it into the others. It works across reports. Every step is in <a href="#copy-format">Copy and paste format</a>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>How do I write a note on a bar?</summary>
+    <div class="faq-body">
+      <p>With a text measure in the <code>Annotation</code> field (Pro). The measure returns the note of each entity and blank for the rest; there is an example in <a href="#annotations">Annotations</a>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Every bar has the same note, or there is a dot instead of a note</summary>
+    <div class="faq-body">
+      <p><strong>The same note on every bar:</strong> the measure is not looking at the entity of the bar. Use <code>SELECTEDVALUE</code> with the same column you have in <code>Entity</code>. <strong>A dot:</strong> the note found no free space, or the chart already has the maximum of written notes. Hover the bar to read it, make the visual larger, shorten the text or raise <em>Notes written on the chart</em>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>How do I see who is inside a bar?</summary>
+    <div class="faq-body">
+      <p>Click it with a second Pareto Chart Pro on the page: the second one is recalculated with only those entities, by name. See <a href="#two-paretos">Two Paretos</a>.</p>
+    </div>
+  </details>
+
+  <details>
     <summary>After updating to 1.7 my chart has different colours</summary>
     <div class="faq-body">
       <p>A report that never chose a template used Clean, the default until 1.6; from 1.7 the default is <strong>Report theme</strong>, so the chart takes the colours of your report's theme. Choose <strong>Format → Style template → Clean</strong> for the previous look. Colours and settings you set by hand are kept, and nothing was renamed.</p>
@@ -1079,14 +1176,14 @@
   <details>
     <summary>How do I show a legend?</summary>
     <div class="faq-body">
-      <p><strong>Format → Legend → Show legend</strong>. It lists the bars (with the name of your measure), the cumulative line and, when they are on, the comparison and the A, B and C classes. Choose top or bottom, the font, the font size and the text colour. It is off by default and steps aside in very small visuals.</p>
+      <p><strong>Format → Legend → Show legend</strong>. It lists the bars (with the name of your measure), the cumulative line and, when they are on, the comparison and the A, B and C classes. Choose top or bottom, a title, the font, the font size and the text colour. It is off by default and steps aside in very small visuals.</p>
     </div>
   </details>
 
   <details>
     <summary>Can I format the chart by clicking on it?</summary>
     <div class="faq-body">
-      <p>Yes. In Power BI Desktop with on-object interaction turned on, choose Format and click the bars, the cumulative line, the summary sentence, an axis, the value labels, the ABC labels or the legend to format them where they are, with shortcuts to the matching card.</p>
+      <p>Yes. In Power BI Desktop with on-object interaction turned on, choose Format and click the bars, the cumulative line, the summary sentence, an axis, the value labels, the ABC labels, the notes or the legend to format them where they are, with shortcuts to the matching card.</p>
     </div>
   </details>
 

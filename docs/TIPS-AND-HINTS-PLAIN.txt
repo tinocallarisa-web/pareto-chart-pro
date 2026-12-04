@@ -1,4 +1,4 @@
-# Tips & Hints — Pareto Chart Pro (v1.9.0.0)
+# Tips & Hints — Pareto Chart Pro (v1.10.0.0)
 
 ## Getting started
 1. Entity — a categorical dimension (Customer, Product, SKU, Supplier). A hierarchy here enables drilldown.
@@ -6,8 +6,25 @@
 3. Tooltips — up to 10 extra measures (Profit, Margin %, Quantity) shown on hover and on keyboard focus.
 4. Comparison value (Pro) — last year's measure, to compare concentration between periods.
 5. Small multiples (Pro) — a field such as Region or Plant, for one Pareto per value.
+6. Annotation (Pro) — a text measure: the note to write on that entity's bar, blank for the rest.
 
-No DAX, no pre-sorting, no cumulative measure. Ranking, named bars and the cumulative line are automatic.
+No pre-sorting, no cumulative measure in DAX. Ranking, named bars and the cumulative line are automatic.
+
+## NEW IN 1.10.0.0
+
+- Two Paretos, one filters the other (free). Same Entity and Value in both. Click a bar of the first, or drag its
+  range bar, and the second is recalculated with only those customers. In the second choose Format → Pareto → Bars with
+  names → Top 15 by name + rest to read who they are, and title it Within the selection: its percentages are of the
+  selection, not of the total.
+- Annotations (Pro). A text measure in Annotation writes a note on the bars you choose, for example
+  Note = SWITCH ( SELECTEDVALUE ( Sales[Customer ID] ), "C00574", "Price up 6% since May" ). Use the column you have in
+  Entity. A dot instead of a note means there was no room: hover the bar.
+- Copy and paste format (free). Format → Style template → Copy or paste format, Copy this format; on the other
+  Pareto, the same switch, Ctrl+V and Apply. Same report or a different one. Data, texts, fx rules, thresholds and how
+  entities are grouped are not copied, nor Power BI's General tab (title, background, border).
+- Small tiles: below about 760 × 440 the whole chart shrinks, not only the text. If the text is still large, lower
+  Minimum text size.
+- Legend title (Format → Legend → Title).
 
 ## NEW IN 1.9.0.0
 
@@ -234,6 +251,8 @@ Page Up/Page Down a tenth of them, Home/End the ends, Escape clears the range.
    Period comparison . . . — . . . ✓
    Small multiples . . . — . . . ✓
    ABC zones . . . — . . . ✓
+   Annotations on the bars . . . — . . . ✓
+   Copy and paste format . . . ✓ . . . ✓
 
 ## Try Pro before you buy
 
