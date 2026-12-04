@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} de {2}",
   "Feat_zoom": "zoom e deslocamento",
   "Guide_TryZoom": "Zoom e deslocamento",
-  "Guide_TryZoomWhy": "veja dentro de uma barra com a roda e arraste ao longo da classificação"
+  "Guide_TryZoomWhy": "clique duas vezes em uma barra para ver quem está dentro e arraste ao longo da classificação",
+  "UI_TipOpen": "Clique duplo",
+  "UI_TipOpenWhat": "ver os {0} que estão dentro"
 }

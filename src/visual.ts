@@ -682,6 +682,7 @@ export class Visual implements IVisual {
     /** Room its buttons take at the top right, over the sentence of the first row. */
     private zoomW = 0;
     private zoomFrame: number | null = null;
+    private clicEspera: number | null = null;
     private zoomEl: HTMLDivElement | null = null;
     /** The field it was zoomed on: another one starts from the whole. */
     private zoomField = "";
@@ -1112,7 +1113,7 @@ export class Visual implements IVisual {
     /** Wheel, drag and double click over the bars. Bound once: the drawing is rebuilt under the pointer. */
     private bindZoom(): void {
         const raiz = this.lienzo.node() as HTMLDivElement, svg = this.svg.node() as SVGSVGElement;
-        const donde = (e: MouseEvent): { at: number; w: number } | null => {
+        const donde = (e: MouseEvent): { at: number; w: number; b: BinDatum } | null => {
             const r = raiz.getBoundingClientRect(), x = (e.clientX - r.left) / this.escala, y = (e.clientY - r.top) / this.escala;
             const p = this.plots.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
             const bins = p?.p.bins ?? [];
@@ -1121,7 +1122,7 @@ export class Visual implements IVisual {
             // put (and over the last, the end), so getting closer to the number one never leaves it out.
             const u = Math.max(0, Math.min(bins.length - 1e-6, (x - p.x) / p.w * bins.length)), i = Math.floor(u), b = bins[i];
             const rk = i === 0 ? p.p.z0 : i === bins.length - 1 ? p.p.z1 : b.rank - 1 + (u - i) * b.nEntities;
-            return { at: (rk - p.p.z0) / Math.max(1, p.p.z1 - p.p.z0), w: p.w };
+            return { at: (rk - p.p.z0) / Math.max(1, p.p.z1 - p.p.z0), w: p.w, b };
         };
         svg.addEventListener("wheel", (e: WheelEvent) => {
             const d = this.zoomOn ? donde(e) : null;
@@ -1154,7 +1155,19 @@ export class Visual implements IVisual {
         svg.addEventListener("pointercancel", fin);
         // The click that ends a drag neither selects a bar nor clears the selection.
         svg.addEventListener("click", (e: MouseEvent) => { if (movido) { movido = false; e.stopPropagation(); e.preventDefault(); } }, true);
-        svg.addEventListener("dblclick", (e: MouseEvent) => { if (this.zoomOn && donde(e)) this.setZoom(0, 1); });
+        svg.addEventListener("dblclick", (e: MouseEvent) => {
+            const d = this.zoomOn && !this.formatMode ? donde(e) : null;
+            if (d) this.openBin(d.b);
+        });
+    }
+
+    /** Double click or "+" on a bar that holds several: the chart becomes what is inside it. A named bar has nothing to open. */
+    private openBin(b: BinDatum): boolean {
+        const p = this.panels[b.panel];
+        if (!p || b.nEntities < 2) return false;
+        const w = Math.max(b.nEntities, Math.min(ZOOM_MIN, p.nEntities)), a = Math.min(b.rank - 1, p.nEntities - w);
+        this.setZoom(a / p.nEntities, (a + w) / p.nEntities);
+        return true;
     }
 
     /** Buttons, top right: the same without a mouse, and what stretch is being seen. Kept between renders, with its focus. */
@@ -2329,6 +2342,7 @@ export class Visual implements IVisual {
         const extra: powerbi.extensibility.VisualTooltipDataItem[] = b.notes.map(n => ({
             displayName: this.t("UI_TipNote", "Note"), value: b.named ? n.text : `${n.name}: ${n.text}` }));
         if (b.nNotes > b.notes.length) extra.push({ displayName: "", value: this.tf("UI_NoteMore", "+{0} more", this.int(b.nNotes - b.notes.length)) });
+        if (this.zoomOn && b.nEntities > 1) extra.push({ displayName: this.t("UI_TipOpen", "Double-click"), value: this.tf("UI_TipOpenWhat", "see the {0} inside", this.int(b.nEntities)) });
         return items.concat(b.customTooltips || [], extra);
     }
 
@@ -2958,7 +2972,11 @@ export class Visual implements IVisual {
                 // subselección, que escucha más arriba. Cortarlo aquí dejaba las barras sin formato en el lienzo.
                 if (this.formatMode) return;
                 event.stopPropagation();
-                this.toggleBinSelection(b, event.ctrlKey || event.metaKey);
+                const multi = event.ctrlKey || event.metaKey;
+                if (!this.zoomOn || b.nEntities < 2 || multi) { this.toggleBinSelection(b, multi); return; }
+                // With zoom on, a double click opens the bar: wait for it, or the page would be filtered and unfiltered on the way.
+                if (this.clicEspera !== null) window.clearTimeout(this.clicEspera);
+                this.clicEspera = event.detail > 1 ? null : window.setTimeout(() => { this.clicEspera = null; this.toggleBinSelection(b, false); }, 280);
             })
             .on("mouseover", (event: MouseEvent, b: BinDatum) => this.showTip(event, b))
             .on("mousemove", (event: MouseEvent, b: BinDatum) => this.showTip(event, b, true))
@@ -3028,6 +3046,10 @@ export class Visual implements IVisual {
                     case "End":                          focusBin(total - 1); break;
                     case "Enter": case " ": case "Spacebar":
                         this.toggleBinSelection(b, event.ctrlKey || event.metaKey);
+                        break;
+                    case "+":
+                        this.restoreFocusAfterRender = handled = this.zoomOn && this.openBin(b);
+                        if (handled) this.focusedBin = 0;
                         break;
                     case "Escape":
                         this.selectedBins.clear();
@@ -4232,7 +4254,7 @@ export class Visual implements IVisual {
                     }],
                 [this.t("Guide_TryAbc", "ABC classes"), this.t("Guide_TryAbcWhy", "classes A, B and C shaded on the chart"),
                     objs?.abcZones?.show === true, () => this.persistir("abcZones", { show: objs?.abcZones?.show !== true })],
-                [this.t("Guide_TryZoom", "Zoom and pan"), this.t("Guide_TryZoomWhy", "look inside a bar with the wheel, and drag along the ranking"),
+                [this.t("Guide_TryZoom", "Zoom and pan"), this.t("Guide_TryZoomWhy", "double-click a bar to see who is inside, and drag along the ranking"),
                     objs?.zoom?.show === true, () => this.persistir("zoom", { show: objs?.zoom?.show !== true })],
                 [this.t("Guide_TryLabels", "Value labels"), this.t("Guide_TryLabelsWhy", "the share of every bar, written on it"),
                     objs?.valueLabels?.show === true, () => this.persistir("valueLabels", { show: objs?.valueLabels?.show !== true })],

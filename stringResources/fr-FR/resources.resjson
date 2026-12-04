@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} sur {2}",
   "Feat_zoom": "zoom et déplacement",
   "Guide_TryZoom": "Zoom et déplacement",
-  "Guide_TryZoomWhy": "regardez dans une barre avec la molette et faites glisser le long du classement"
+  "Guide_TryZoomWhy": "double-cliquez sur une barre pour voir qui est dedans, et faites glisser le long du classement",
+  "UI_TipOpen": "Double-clic",
+  "UI_TipOpenWhat": "voir les {0} à l’intérieur"
 }

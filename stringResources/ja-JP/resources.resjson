@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} / {2}",
   "Feat_zoom": "ズームとパン",
   "Guide_TryZoom": "ズームとパン",
-  "Guide_TryZoomWhy": "ホイールで棒の中を見て、ドラッグで順位に沿って移動"
+  "Guide_TryZoomWhy": "棒をダブルクリックして中身を表示し、ドラッグで順位に沿って移動",
+  "UI_TipOpen": "ダブルクリック",
+  "UI_TipOpenWhat": "中の {0} 件を表示"
 }

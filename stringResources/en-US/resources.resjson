@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} of {2}",
   "Feat_zoom": "zoom and pan",
   "Guide_TryZoom": "Zoom and pan",
-  "Guide_TryZoomWhy": "look inside a bar with the wheel, and drag along the ranking"
+  "Guide_TryZoomWhy": "double-click a bar to see who is inside, and drag along the ranking",
+  "UI_TipOpen": "Double-click",
+  "UI_TipOpenWhat": "see the {0} inside"
 }

@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} di {2}",
   "Feat_zoom": "zoom e spostamento",
   "Guide_TryZoom": "Zoom e spostamento",
-  "Guide_TryZoomWhy": "guarda dentro una barra con la rotellina e trascina lungo la classifica"
+  "Guide_TryZoomWhy": "fai doppio clic su una barra per vedere chi c’è dentro e trascina lungo la classifica",
+  "UI_TipOpen": "Doppio clic",
+  "UI_TipOpenWhat": "vedi i {0} all’interno"
 }

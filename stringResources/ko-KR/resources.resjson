@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} / {2}",
   "Feat_zoom": "확대/축소 및 이동",
   "Guide_TryZoom": "확대/축소 및 이동",
-  "Guide_TryZoomWhy": "휠로 막대 안을 보고 순위를 따라 드래그"
+  "Guide_TryZoomWhy": "막대를 두 번 클릭해 안에 있는 항목을 보고 순위를 따라 드래그",
+  "UI_TipOpen": "두 번 클릭",
+  "UI_TipOpenWhat": "안의 {0}개 보기"
 }

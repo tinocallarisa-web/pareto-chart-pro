@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} van {2}",
   "Feat_zoom": "zoomen en schuiven",
   "Guide_TryZoom": "Zoomen en schuiven",
-  "Guide_TryZoomWhy": "kijk met het wiel in een balk en sleep langs de rangschikking"
+  "Guide_TryZoomWhy": "dubbelklik op een balk om te zien wie erin zit en sleep langs de rangschikking",
+  "UI_TipOpen": "Dubbelklik",
+  "UI_TipOpenWhat": "bekijk de {0} erin"
 }

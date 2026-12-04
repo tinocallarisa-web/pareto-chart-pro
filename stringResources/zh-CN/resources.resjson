@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1}（共 {2}）",
   "Feat_zoom": "缩放和平移",
   "Guide_TryZoom": "缩放和平移",
-  "Guide_TryZoomWhy": "用滚轮查看条形内部，并沿排名拖动"
+  "Guide_TryZoomWhy": "双击条形查看其中的项，并沿排名拖动",
+  "UI_TipOpen": "双击",
+  "UI_TipOpenWhat": "查看其中的 {0} 项"
 }

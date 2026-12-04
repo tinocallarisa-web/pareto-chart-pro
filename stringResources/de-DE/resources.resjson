@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} von {2}",
   "Feat_zoom": "Zoomen und Verschieben",
   "Guide_TryZoom": "Zoomen und verschieben",
-  "Guide_TryZoomWhy": "mit dem Mausrad in einen Balken schauen und entlang der Rangfolge ziehen"
+  "Guide_TryZoomWhy": "auf einen Balken doppelklicken, um zu sehen, wer darin ist, und entlang der Rangfolge ziehen",
+  "UI_TipOpen": "Doppelklick",
+  "UI_TipOpenWhat": "die {0} darin anzeigen"
 }

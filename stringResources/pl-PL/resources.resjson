@@ -274,5 +274,7 @@
   "UI_ZoomRange": "#{0}–#{1} z {2}",
   "Feat_zoom": "powiększanie i przesuwanie",
   "Guide_TryZoom": "Powiększanie i przesuwanie",
-  "Guide_TryZoomWhy": "zajrzyj do słupka kółkiem myszy i przeciągaj wzdłuż rankingu"
+  "Guide_TryZoomWhy": "kliknij dwukrotnie słupek, aby zobaczyć, kto jest w środku, i przeciągaj wzdłuż rankingu",
+  "UI_TipOpen": "Dwukrotne kliknięcie",
+  "UI_TipOpenWhat": "zobacz {0} w środku"
 }
