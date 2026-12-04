@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Grubość linii 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Czcionka etykiety",
   "Prop_referenceLines_labelFontSize": "Rozmiar czcionki etykiety",
-  "Prop_referenceLines_labelBold": "Pogrubiona etykieta"
+  "Prop_referenceLines_labelBold": "Pogrubiona etykieta",
+  "Role_annotation": "Adnotacja (Pro)",
+  "Obj_annotations": "Adnotacje (Pro)",
+  "Prop_annotations_show": "Pokaż adnotacje",
+  "Prop_annotations_maxNotes": "Notatki na wykresie (maks.)",
+  "Prop_annotations_fontFamily": "Czcionka",
+  "Prop_annotations_fontSize": "Rozmiar czcionki",
+  "Prop_annotations_color": "Kolor tekstu",
+  "Prop_annotations_background": "Tło notatki",
+  "Prop_annotations_lineColor": "Kolor linii notatki",
+  "Feat_notes": "adnotacje",
+  "UI_TipNote": "Notatka",
+  "UI_NoteMore": "+{0} więcej",
+  "Guide_NoteWhy": "miara tekstowa: notatka przy wybranych słupkach"
 }

@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "線 3 の太さ (Pro)",
   "Prop_referenceLines_labelFontFamily": "ラベルのフォント",
   "Prop_referenceLines_labelFontSize": "ラベルのフォント サイズ",
-  "Prop_referenceLines_labelBold": "ラベルを太字"
+  "Prop_referenceLines_labelBold": "ラベルを太字",
+  "Role_annotation": "注釈 (Pro)",
+  "Obj_annotations": "注釈 (Pro)",
+  "Prop_annotations_show": "注釈を表示",
+  "Prop_annotations_maxNotes": "グラフに表示するメモの数 (最大)",
+  "Prop_annotations_fontFamily": "フォント",
+  "Prop_annotations_fontSize": "フォント サイズ",
+  "Prop_annotations_color": "テキストの色",
+  "Prop_annotations_background": "メモの背景",
+  "Prop_annotations_lineColor": "メモの線の色",
+  "Feat_notes": "注釈",
+  "UI_TipNote": "メモ",
+  "UI_NoteMore": "他 {0} 件",
+  "Guide_NoteWhy": "テキスト メジャー: 選んだ棒に付けるメモ"
 }

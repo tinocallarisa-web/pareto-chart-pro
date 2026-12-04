@@ -205,6 +205,14 @@ interface Settings {
     abcLabelColor: string;
     abcLabelBg:   string;
     abcLabelBgOpacity: number;
+    // annotations group (1.10, Pro)
+    annShow:      boolean;
+    annMax:       number;
+    annFont:      string;
+    annSize:      number;
+    annColor:     string;
+    annBg:        string;
+    annLine:      string;
     // rangeBar group (1.7): the bar is free, shortcuts and summary Pro
     rangeShow:      boolean;
     rangeShortcuts: boolean;
@@ -277,6 +285,7 @@ function estilo(p: Paleta): Record<string, Record<string, any>> {
         smallMultiples: { titleColor: p.text },
         legend: { color: p.axis },
         abcZones: { aColor: p.a, bColor: p.b, cColor: p.c, labelBg: p.bg },
+        annotations: { color: p.text, background: p.bg, lineColor: p.axis },
     };
 }
 
@@ -409,6 +418,14 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         abcLabelBg:    col("abcZones", "labelBg",    "#FFFFFF"),
         abcLabelBgOpacity: num("abcZones", "labelBgOpacity", 85),
 
+        annShow:        boo("annotations", "show",       true),
+        annMax:         Math.min(12, Math.max(0, Math.round(num("annotations", "maxNotes", 5)))),
+        annFont:        txt("annotations", "fontFamily", ""),
+        annSize:        num("annotations", "fontSize",   TEXT_DEFAULTS.dataLabel),
+        annColor:       col("annotations", "color",      "#252423"),
+        annBg:          col("annotations", "background", "#FFFFFF"),
+        annLine:        col("annotations", "lineColor",  "#605E5C"),
+
         rangeShow:      boo("rangeBar", "show",      true),
         rangeShortcuts: boo("rangeBar", "shortcuts", true),
         rangeColor:     col("rangeBar", "color",     ""),
@@ -425,15 +442,15 @@ function readSettings(dv: DataView, efectiva?: string, escala = 1): Settings {
         abcFont:        txt("abcZones", "labelFontFamily", ""),
     };
     // Tamaño mínimo de texto (Accesibilidad, 1.8): ninguna fuente que elige el usuario baja de él.
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize", "annSize"] as const) {
         (r as any)[k] = Math.max(r.minText, (r as any)[k]);
     }
     // Tamaños del panel en pt, como los nativos (norma 27-11-2026): a px una sola vez aquí. 1.10: el dibujo se hace a
     // tamaño lógico y se reduce ENTERO (escala 0,6–1 por debajo de ~760×440), así que aquí el texto no se encoge: solo se
     // sube el mínimo de Accesibilidad para que, ya reducido, se siga cumpliendo.
-    for (const k of ["refFontSize", "cmpPillSize", "abcLabelSize"] as const) r[k] = Math.min(Math.max(24, r.minText), r[k]);
+    for (const k of ["refFontSize", "cmpPillSize", "abcLabelSize", "annSize"] as const) r[k] = Math.min(Math.max(24, r.minText), r[k]);
     r.minText = ptToPx(r.minText) / escala;
-    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize"] as const) {
+    for (const k of ["axisFontSize", "labelFontSize", "sumFontSize", "smTitleSize", "legFontSize", "abcLabelSize", "cmpPillSize", "refFontSize", "annSize"] as const) {
         (r as any)[k] = Math.max(r.minText, ptToPx((r as any)[k]));
     }
     return r;
@@ -479,6 +496,9 @@ interface BinDatum {
      */
     hlShare:        number | null;
     customTooltips: TooltipSummaryItem[];
+    /** 1.10: the notes of its entities, best ranked first (the first few), and how many there are. */
+    notes:          { name: string; text: string }[];
+    nNotes:         number;
     /** Color resolved by an fx conditional-formatting rule on the bin's
      *  top-ranked entity, or null when no rule is applied. */
     ruleColor:      string | null;
@@ -643,6 +663,9 @@ export class Visual implements IVisual {
 
     /** Asistente de configuración y plantillas (1.6). */
     private tplVisto: string | null = null;
+    /** Text of the Annotation field by row (1.10). */
+    private noteOf = new Map<number, string>();
+    private hasNoteField = false;
     /** Ver vigilarPlantilla(). */
     private estados: string[] = [];
     private disparos: string[] = [];
@@ -835,6 +858,7 @@ export class Visual implements IVisual {
             const cols = dv?.metadata?.columns ?? [];
             this.hasCmpField   = cols.some(c => c.roles?.["comparison"]);
             this.hasPanelField = cols.some(c => c.roles?.["panel"]);
+            this.hasNoteField  = cols.some(c => c.roles?.["annotation"]);
 
             // ViewMode.View = 0. Edit e InFocusEdit son ambos edicion. Esto NO distingue
             // Desktop de Service: los dos informan de los dos modos, y hacerlo por host
@@ -1092,6 +1116,9 @@ export class Visual implements IVisual {
             ["comparison",
              this.hasCmpField,
              `cmp=${this.hasCmpField}`],
+            ["annotations",
+             this.hasNoteField && objs.annotations?.show !== false,
+             `notes=${this.hasNoteField && objs.annotations?.show !== false}`],
             ["small multiples",
              this.hasPanelField,
              `panels=${this.hasPanelField}`],
@@ -1146,6 +1173,7 @@ export class Visual implements IVisual {
             case "value labels":           return this.t("Feat_labels",    "value labels");
             case "comparison":             return this.t("Feat_cmp",       "comparison");
             case "small multiples":        return this.t("Feat_panels",    "small multiples");
+            case "annotations":            return this.t("Feat_notes",     "annotations");
             case "ABC zones":              return this.t("Feat_abc",       "ABC zones");
             case "style templates":        return this.t("Feat_styles",    "collection styles");
             case "vital few":              return this.t("Feat_vital",     "vital few by name");
@@ -1324,6 +1352,7 @@ export class Visual implements IVisual {
             try { return valueFormatter.getFormatStringByColumn(col.source as any) || col.source?.format; } catch (_) { return col.source?.format; }
         };
         this.measureFormat = fmtCol(mCol);
+        const nCol = this.previewOf("annotations") && this.settings.annShow ? roleCol("annotation") : undefined;
         this.measureName   = mCol?.source?.displayName ?? "";
         this.cmpName       = cCol?.source?.displayName ?? "";
         this.cmpFormat     = fmtCol(cCol);
@@ -1337,6 +1366,25 @@ export class Visual implements IVisual {
         const hl   = mCol?.highlights ? mCol.highlights.map(toNum) : null;
         const cmp  = useCmp && cCol ? cCol.values.map(toNum) : null;
         const tips = tCols.map(tc => ({ name: tc.source.displayName, format: tc.source.format, values: tc.values.map(toNum) }));
+
+        // Notes (1.10), by row. A row folded into another (an entity under several panels, with no licence to split them)
+        // leaves its note there when that one has none.
+        this.noteOf = new Map<number, string>();
+        if (nCol) {
+            const primera = new Map<string, number>();
+            for (let i = 0; i < nRows; i++) {
+                let f = i;
+                if (panCol && !usePanels) {
+                    const key = String(catCol.values[i]);
+                    f = primera.get(key) ?? i;
+                    primera.set(key, f);
+                }
+                const x = nCol.values[i];
+                const texto = x === null || x === undefined ? ""
+                    : (typeof x === "string" ? x : this.fmtValue(x as any, nCol.source?.format) || String(x)).replace(/\s+/g, " ").trim();
+                if (texto && !this.noteOf.has(f)) this.noteOf.set(f, texto.length > 240 ? texto.slice(0, 239) + "…" : texto);
+            }
+        }
 
         // Rows of each Pareto. With panels: one list per panel value. Without: one
         // list, and an entity that appears under several panels is summed into its
@@ -1630,6 +1678,15 @@ export class Visual implements IVisual {
                 return { displayName: tip.name, value: this.fmtValue(sum, tip.format) };
             });
 
+            const notes: { name: string; text: string }[] = [];
+            let nNotes = 0;
+            if (this.noteOf.size) for (const r of b) {
+                const text = this.noteOf.get(r.index);
+                if (!text) continue;
+                if (notes.length < 5) notes.push({ name: this.entityName(r.index), text });
+                nNotes++;
+            }
+
             // Rows are sorted descending, so b[0] is the bin's top-ranked
             // entity. Its rule color represents the bin; fall back to the
             // first entity in the bin that resolves to one.
@@ -1662,6 +1719,8 @@ export class Visual implements IVisual {
                 highlighted,
                 hlShare,
                 customTooltips,
+                notes,
+                nNotes,
                 ruleColor,
                 cmpShare,
                 cmpCum:  cmpCumNow,
@@ -2082,7 +2141,10 @@ export class Visual implements IVisual {
                     : this.tf("UI_TipRankWas", "#{0} (was #{1})", this.int(b.rank), this.int(b.prevRank)) });
             }
         }
-        return items.concat(b.customTooltips || []);
+        const extra: powerbi.extensibility.VisualTooltipDataItem[] = b.notes.map(n => ({
+            displayName: this.t("UI_TipNote", "Note"), value: b.named ? n.text : `${n.name}: ${n.text}` }));
+        if (b.nNotes > b.notes.length) extra.push({ displayName: "", value: this.tf("UI_NoteMore", "+{0} more", this.int(b.nNotes - b.notes.length)) });
+        return items.concat(b.customTooltips || [], extra);
     }
 
     private showTip(event: MouseEvent, b: BinDatum, move = false): void {
@@ -2427,7 +2489,7 @@ export class Visual implements IVisual {
         }
 
         // Value labels (Pro)
-        let labelH = 0;
+        let labelH = 0, pillH = 0;
         // Solo si caben en su barra: en un mosaico estrecho se pisaban ("3.5%3.5%…"). El dato sigue en el tooltip.
         // Accesibilidad (1.8): el tamaño mínimo manda también sobre el ajuste al ancho de la barra.
         const lfsPrev = Math.max(s.minText, Math.min(s.labelFontSize, curW * 0.4));
@@ -2463,6 +2525,7 @@ export class Visual implements IVisual {
             const pfs = Math.max(s.minText, Math.min(s.cmpPillSize, cabePfs));
             const pillW = longest * pfs * 0.58 + 8;
             if (pillW <= xScale.step() + 2) {
+                pillH = pfs + 8;
                 const pill = gp.selectAll(".cmp-pill")
                     .data(bins.map((b, i) => ({ b, txt: texts[i] })).filter(d => d.txt))
                     .enter().append("g").classed("cmp-pill", true)
@@ -2584,6 +2647,9 @@ export class Visual implements IVisual {
         const gpNodo = gp.node() as SVGGElement;
         gp.selectAll<SVGElement, unknown>(".cmp-pill, .abc-label").each(function () { gpNodo.appendChild(this); });
 
+        this.drawNotes(gp, bins, W, H, ctx, b => ({ x: centre(b), y: barTop(b) - labelH - pillH, x0: xScale(b.key) ?? 0, x1: (xScale(b.key) ?? 0) + band }),
+            b => yR(b.cumPct), refLines.filter(r => r.show && r.value > 0 && r.value < 100).map(r => yR(r.value)), refFs);
+
         if (rangeOn) this.drawRange(gp, p, bins, xScale, W, H, H + baseBottom + 4, shortcutsOn, ctx, fs, ox + M.left, oy + M.top);
 
         // The Free tier upsell caption used to live here. Removed: Microsoft is
@@ -2592,6 +2658,101 @@ export class Visual implements IVisual {
         // settings now carry "(Pro)" in the format pane and reaching for one
         // raises the platform's own banner, which — unlike a grey caption in a
         // corner — the user can actually act on.
+    }
+
+    /**
+     * Notes (1.10, Pro): the text of the Annotation field, written in the free space over its bar and tied to it with a
+     * line. The best ranked bars go first, up to the maximum of the card. One that finds no free space (or is over the
+     * maximum) leaves only its dot; its text is in the tooltip and in the bar's description.
+     */
+    private drawNotes(
+        gp: d3.Selection<SVGGElement, unknown, null, undefined>, bins: BinDatum[], W: number, H: number, ctx: RenderCtx,
+        bar: (b: BinDatum) => { x: number; y: number; x0: number; x1: number }, lineY: (b: BinDatum) => number, refs: number[], refFs: number
+    ): void {
+        const con = bins.filter(b => b.nNotes > 0);
+        if (!con.length) return;
+        const s = this.settings, fs = s.annSize, lh = Math.round(fs * 1.25), padX = 6, padY = 4;
+        const ink = ctx.isHC ? ctx.hcFg : s.annColor, line = ctx.isHC ? ctx.hcFg : s.annLine, bg = ctx.isHC ? ctx.hcBg : s.annBg;
+        const g = gp.append("g").classed("pc-notes", true).style("pointer-events", "none").attr("aria-hidden", "true");
+
+        const regla = g.append("text").style("font-size", fs + "px").style("font-family", this.fuente(s.annFont)).style("visibility", "hidden");
+        const mide = (t: string): number => {
+            const n = regla.text(t).node() as SVGTextElement;
+            return (typeof n.getComputedTextLength === "function" && n.getComputedTextLength()) || t.length * fs * 0.55;
+        };
+        const ancho = Math.min(W * 0.4, Math.max(W * 0.22, fs * 11));
+        const partir = (t: string): string[] => {
+            const out: string[] = [];
+            let act = "";
+            for (const w of t.split(" ")) {
+                const p = act ? act + " " + w : w;
+                if (!act || mide(p) <= ancho) act = p; else { out.push(act); act = w; }
+            }
+            if (act) out.push(act);
+            const r = out.slice(0, 3);
+            if (out.length > 3) r[2] += "…";
+            // A single word wider than the note (or the ellipsis): shortened letter by letter.
+            return r.map(l => { let x = l; while (x.length > 2 && mide(x) > ancho) x = x.replace(/…$/, "").slice(0, -1) + "…"; return x; });
+        };
+
+        type Caja = { x: number; y: number; w: number; h: number };
+        const pisa = (a: Caja, b: Caja, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+        const hilo = (x: number, y: number, f: [number, number]): Caja => ({ x: Math.min(x, f[0]) - 1, y: Math.min(y, f[1]), w: Math.abs(x - f[0]) + 2, h: Math.abs(y - f[1]) });
+        const barras: Caja[] = bins.map(b => { const r = bar(b); return { x: r.x0, y: r.y, w: r.x1 - r.x0, h: H - r.y }; });
+        const curva: [number, number][] = [];
+        bins.forEach((b, i) => {
+            const x = bar(b).x, y = lineY(b);
+            if (i) { const [px, py] = [bar(bins[i - 1]).x, lineY(bins[i - 1])]; for (let k = 1; k < 8; k++) curva.push([px + (x - px) * k / 8, py + (y - py) * k / 8]); }
+            curva.push([x, y]);
+        });
+        const puestas: Caja[] = refs.map(y => ({ x: W - refFs * 4, y: y - 4 - refFs, w: refFs * 4, h: refFs + 4 }));   // las etiquetas de referencia
+        gp.selectAll<SVGGElement, unknown>(".abc-label").each(function () {
+            try { const bb = this.getBBox(); if (bb.width) puestas.push({ x: bb.x, y: bb.y, w: bb.width, h: bb.height }); } catch { /* sin medida */ }
+        });
+
+        let escritas = 0;
+        for (const b of con) {
+            const r = bar(b), ay = Math.max(4, r.y - 5);
+            let mejor: Caja | null = null, fin: [number, number] = [0, 0], coste = Infinity, lineas: string[] = [];
+            if (escritas < s.annMax) {
+                const n0 = b.notes[0];
+                lineas = partir((b.named ? n0.text : `${n0.name}: ${n0.text}`) + (b.nNotes > 1 ? ` (+${this.int(b.nNotes - 1)})` : ""));
+                const w = Math.max(...lineas.map(mide)) + 2 * padX, h = lineas.length * lh + 2 * padY;
+                for (const dx of [-w / 2, -14, -w * 0.25, -w * 0.75, 14 - w, 10, 34, -w - 10, r.x1 - r.x + 10]) {
+                    const x = Math.max(0, Math.min(W - w, r.x + dx));
+                    // Above its bar or, when there is no room there (the tallest one), to its right at the same height.
+                    for (let y = ay + 8; y >= -2; y -= 4) {
+                        const c: Caja = { x, y, w, h }, encima = y + h <= ay - 8;
+                        if (!encima && x < r.x1 + 5) continue;
+                        if (barras.some(o => pisa(c, o)) || puestas.some(o => pisa(c, o, 4))) continue;
+                        // Nor may its line run behind another note.
+                        const f: [number, number] = encima ? [Math.max(x + 4, Math.min(x + w - 4, r.x)), y + h] : [x, Math.max(y + 4, Math.min(y + h - 4, ay))];
+                        if (puestas.some(o => pisa(hilo(r.x, ay, f), o))) continue;
+                        // Nor may the note hide a stretch of the cumulative line: better only the dot.
+                        const tapa = curva.filter(([px, py]) => px > x - 4 && px < x + w + 4 && py > y - 5 && py < y + h + 5).length;
+                        if (tapa > 2) continue;
+                        let k = (encima ? 0 : 80) + tapa * 120 + Math.abs(ay - y - h) + Math.abs(x + w / 2 - r.x) * 0.5;
+                        k += refs.filter(q => q > y - 2 && q < y + h + 2).length * 40;
+                        if (k < coste) { coste = k; mejor = c; fin = f; }
+                    }
+                }
+            }
+            if (mejor) {
+                const c = mejor;
+                const ng = g.append("g").classed("pc-note", true);
+                ng.append("line").attr("x1", r.x).attr("y1", ay).attr("x2", fin[0]).attr("y2", fin[1]).attr("stroke", line).attr("stroke-width", 1);
+                ng.append("rect").attr("x", c.x).attr("y", c.y).attr("width", c.w).attr("height", c.h).attr("rx", 3)
+                    .attr("fill", bg).attr("stroke", line).attr("stroke-width", ctx.isHC ? 2 : 0.75);
+                lineas.forEach((l, i) => ng.append("text").attr("x", c.x + padX).attr("y", c.y + padY + lh * i + fs * 0.95)
+                    // tipografia: px (readSettings ya pasó a px los pt del panel)
+                    .style("font-size", fs + "px").style("font-family", this.fuente(s.annFont)).style("fill", ink).text(l));
+                puestas.push(c, hilo(r.x, ay, fin));
+                escritas++;
+            }
+            g.append("circle").classed("pc-note-dot", true).attr("cx", r.x).attr("cy", ay).attr("r", mejor ? 2.5 : 3.5)
+                .attr("fill", line).attr("stroke", bg).attr("stroke-width", 1);
+        }
+        regla.remove();
     }
 
     /**
@@ -2645,6 +2806,7 @@ export class Visual implements IVisual {
                     txt += " " + this.tf("UI_AriaCmp", "Comparison {0}, change {1}.",
                         this.pct(b.cmpShare, 1), this.pp(b.pctShare - b.cmpShare));
                 }
+                for (const n of b.notes) txt += ` ${this.t("UI_TipNote", "Note")}: ${b.named ? n.text : `${n.name}: ${n.text}`}.`;
                 return txt;
             });
 
@@ -3560,7 +3722,7 @@ export class Visual implements IVisual {
             pareto: ["Obj_pareto", "Pareto"], cumulativeLine: ["Obj_cumulativeLine", "Cumulative Line"], summary: ["Obj_summary", "Summary"],
             axes: ["Obj_axes", "Axes"], valueLabels: ["Obj_valueLabels", "Value Labels (Pro)"], abcZones: ["Obj_abcZones", "ABC zones (Pro)"],
             referenceLines: ["Obj_referenceLines", "Reference Lines"], comparison: ["Obj_comparison", "Comparison (Pro)"],
-            legend: ["Obj_legend", "Legend"], rangeBar: ["Obj_rangeBar", "Range bar"],
+            annotations: ["Obj_annotations", "Annotations (Pro)"], legend: ["Obj_legend", "Legend"], rangeBar: ["Obj_rangeBar", "Range bar"],
         };
         return this.t(m[obj]?.[0] ?? obj, m[obj]?.[1] ?? obj);
     }
@@ -3576,6 +3738,7 @@ export class Visual implements IVisual {
             raiz.querySelectorAll(sel).forEach(el => {
                 if (!this.formatMode) { el.classList.remove(HtmlSubSelectableClass); return; }
                 el.classList.add(HtmlSubSelectableClass);
+                (el as HTMLElement).style.pointerEvents = "all";   // pastillas, notas y etiquetas ABC no reciben el ratón al leer
                 el.setAttribute(SubSelectableObjectNameAttribute, objeto);
                 el.setAttribute(SubSelectableDisplayNameAttribute, this.cardLabel(objeto));
                 el.setAttribute(SubSelectableTypeAttribute, String(tipo));
@@ -3587,6 +3750,7 @@ export class Visual implements IVisual {
         marcar(".axis", "axes", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".bar-label", "valueLabels", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".abc-label", "abcZones", powerbi.visuals.SubSelectionStylesType.Text);
+        marcar(".pc-note", "annotations", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".ref-label", "referenceLines", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".cmp-pill", "comparison", powerbi.visuals.SubSelectionStylesType.Text);
         marcar(".pc-legend", "legend", powerbi.visuals.SubSelectionStylesType.Text);
@@ -3610,6 +3774,10 @@ export class Visual implements IVisual {
             case "abcZones":
                 return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("abcZones", "labelFontFamily", "Label font"),
                     fontSize: ref("abcZones", "labelSize", "Label font size"), fontColor: ref("abcZones", "aColor", "Class A color") } as any;
+            case "annotations":
+                return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("annotations", "fontFamily", "Font"),
+                    fontSize: ref("annotations", "fontSize", "Font size"), fontColor: ref("annotations", "color", "Text color"),
+                    background: ref("annotations", "background", "Note background") } as any;
             case "referenceLines":
                 return { type: powerbi.visuals.SubSelectionStylesType.Text, fontFamily: ref("referenceLines", "labelFontFamily", "Label font"),
                     fontSize: ref("referenceLines", "labelFontSize", "Label font size"), bold: ref("referenceLines", "labelBold", "Bold label") } as any;
@@ -3650,6 +3818,9 @@ export class Visual implements IVisual {
             case "legend":
                 return [{ type: powerbi.visuals.VisualShortcutType.Picker, ...id("legend", "position"), label: this.propLabel("legend", "position", "Position") },
                     toggle("legend", "show", "Show legend"), div, reset("legend", ["fontSize", "color"]), nav("legend")] as any;
+            case "annotations":
+                return [toggle("annotations", "show", "Show annotations"), div,
+                    reset("annotations", ["fontFamily", "fontSize", "color", "background", "lineColor"]), nav("annotations")] as any;
             case "referenceLines":
                 return [toggle("referenceLines", "labelBold", "Bold label"), div,
                     reset("referenceLines", ["labelFontFamily", "labelFontSize", "labelBold"]), nav("referenceLines")] as any;
@@ -3833,6 +4004,7 @@ export class Visual implements IVisual {
             fila(true, this.t("Role_category", "Entity"), this.t("Guide_EntityWhy", "customers, products, causes — one ranked list"));
             fila(true, this.t("Role_measure", "Value"), this.t("Guide_ValueWhy", "sales, cost, defects — what each one contributes"));
             fila(this.hasCmpField, this.t("Role_comparison", "Comparison value (Pro)"), this.t("Guide_CmpWhy", "last year or plan: the change in share on every bar"));
+            fila(this.hasNoteField, this.t("Role_annotation", "Annotation (Pro)"), this.t("Guide_NoteWhy", "a text measure: a note on the bars you choose"));
             fila(this.hasPanelField, this.t("Role_panel", "Small multiples (Pro)"), this.t("Guide_PanelWhy", "one Pareto per region, team or year"));
             const nota = mk("div", "pc-g-note", this.t("Guide_Wells", "Drag the fields into the field wells; this list updates by itself."));
             nota.style.color = muted;

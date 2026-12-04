@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Stärke Linie 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Beschriftungsschriftart",
   "Prop_referenceLines_labelFontSize": "Schriftgröße der Beschriftung",
-  "Prop_referenceLines_labelBold": "Beschriftung fett"
+  "Prop_referenceLines_labelBold": "Beschriftung fett",
+  "Role_annotation": "Anmerkung (Pro)",
+  "Obj_annotations": "Anmerkungen (Pro)",
+  "Prop_annotations_show": "Anmerkungen anzeigen",
+  "Prop_annotations_maxNotes": "Notizen im Diagramm (max.)",
+  "Prop_annotations_fontFamily": "Schriftart",
+  "Prop_annotations_fontSize": "Schriftgröße",
+  "Prop_annotations_color": "Textfarbe",
+  "Prop_annotations_background": "Notizhintergrund",
+  "Prop_annotations_lineColor": "Linienfarbe der Notiz",
+  "Feat_notes": "Anmerkungen",
+  "UI_TipNote": "Notiz",
+  "UI_NoteMore": "+{0} weitere",
+  "Guide_NoteWhy": "ein Textmeasure: eine Notiz an den Balken Ihrer Wahl"
 }

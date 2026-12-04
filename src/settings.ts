@@ -256,6 +256,24 @@ export class AbcZonesCard extends SimpleCard {
         this.labelFontFamily, this.labelSize, this.labelColor, this.labelBg, this.labelBgOpacity];
 }
 
+// ─── Annotations Card (Pro, 1.10) ─────────────────────────────────────────────
+// The text comes from the Annotation field; this card only says how it looks.
+export class AnnotationsCard extends SimpleCard {
+    name        = "annotations";
+    displayName = "Annotations (Pro)";
+    displayNameKey = "Obj_annotations";
+
+    show       = new ToggleSwitch({ name: "show",       displayName: "Show annotations", displayNameKey: "Prop_annotations_show", value: true });
+    maxNotes   = new NumUpDown({    name: "maxNotes",   displayName: "Notes written on the chart (max)", displayNameKey: "Prop_annotations_maxNotes", value: 5, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 12 } } });
+    fontFamily = new FontPicker({   name: "fontFamily", displayName: "Font", displayNameKey: "Prop_annotations_fontFamily", value: FONT_STACK });
+    fontSize   = new NumUpDown({    name: "fontSize",   displayName: "Font size", displayNameKey: "Prop_annotations_fontSize", value: TEXT_DEFAULTS.dataLabel, options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } } });
+    color      = new ColorPicker({  name: "color",      displayName: "Text color", displayNameKey: "Prop_annotations_color", value: { value: "#252423" } });
+    background = new ColorPicker({  name: "background", displayName: "Note background", displayNameKey: "Prop_annotations_background", value: { value: "#FFFFFF" } });
+    lineColor  = new ColorPicker({  name: "lineColor",  displayName: "Note line color", displayNameKey: "Prop_annotations_lineColor", value: { value: "#605E5C" } });
+
+    slices = [this.show, this.maxNotes, this.fontFamily, this.fontSize, this.color, this.background, this.lineColor];
+}
+
 // ─── Value Labels Card ────────────────────────────────────────────────────────
 export class ValueLabelsCard extends SimpleCard {
     name        = "valueLabels";
@@ -323,6 +341,7 @@ export class ParetoFormattingSettings extends Model {
     comparison      = new ComparisonCard();
     smallMultiples  = new SmallMultiplesCard();
     abcZones        = new AbcZonesCard();
+    annotations     = new AnnotationsCard();
     valueLabels     = new ValueLabelsCard();
     legend          = new LegendCard();
     accessibility   = new AccessibilityCard();
@@ -338,6 +357,7 @@ export class ParetoFormattingSettings extends Model {
         this.thresholdColors,
         this.abcZones,
         this.valueLabels,
+        this.annotations,
         this.comparison,
         this.rangeBar,
         this.axes,

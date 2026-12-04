@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Dikte lijn 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Lettertype van label",
   "Prop_referenceLines_labelFontSize": "Tekengrootte label",
-  "Prop_referenceLines_labelBold": "Label vet"
+  "Prop_referenceLines_labelBold": "Label vet",
+  "Role_annotation": "Aantekening (Pro)",
+  "Obj_annotations": "Aantekeningen (Pro)",
+  "Prop_annotations_show": "Aantekeningen weergeven",
+  "Prop_annotations_maxNotes": "Notities in de grafiek (max.)",
+  "Prop_annotations_fontFamily": "Lettertype",
+  "Prop_annotations_fontSize": "Tekengrootte",
+  "Prop_annotations_color": "Tekstkleur",
+  "Prop_annotations_background": "Achtergrond van notitie",
+  "Prop_annotations_lineColor": "Lijnkleur van notitie",
+  "Feat_notes": "aantekeningen",
+  "UI_TipNote": "Notitie",
+  "UI_NoteMore": "+{0} meer",
+  "Guide_NoteWhy": "een tekstmeting: een notitie bij de balken die u kiest"
 }

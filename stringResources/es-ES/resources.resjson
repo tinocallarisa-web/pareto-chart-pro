@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Grosor de la línea 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Fuente de la etiqueta",
   "Prop_referenceLines_labelFontSize": "Tamaño de fuente de la etiqueta",
-  "Prop_referenceLines_labelBold": "Etiqueta en negrita"
+  "Prop_referenceLines_labelBold": "Etiqueta en negrita",
+  "Role_annotation": "Anotación (Pro)",
+  "Obj_annotations": "Anotaciones (Pro)",
+  "Prop_annotations_show": "Mostrar anotaciones",
+  "Prop_annotations_maxNotes": "Notas escritas en el gráfico (máx.)",
+  "Prop_annotations_fontFamily": "Fuente",
+  "Prop_annotations_fontSize": "Tamaño de fuente",
+  "Prop_annotations_color": "Color del texto",
+  "Prop_annotations_background": "Fondo de la nota",
+  "Prop_annotations_lineColor": "Color de línea de la nota",
+  "Feat_notes": "anotaciones",
+  "UI_TipNote": "Nota",
+  "UI_NoteMore": "+{0} más",
+  "Guide_NoteWhy": "una medida de texto: una nota en las barras que elijas"
 }

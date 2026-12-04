@@ -29,6 +29,13 @@
       "description": "One Pareto per value of this field: plant, region, product line."
     },
     {
+      "displayName": "Annotation (Pro)",
+      "displayNameKey": "Role_annotation",
+      "name": "annotation",
+      "kind": "Measure",
+      "description": "A text measure: the note to write on that entity's bar. Blank for the entities without a note."
+    },
+    {
       "displayName": "Tooltips",
       "displayNameKey": "Role_tooltips",
       "name": "tooltips",
@@ -54,6 +61,9 @@
           },
           "tooltips": {
             "max": 10
+          },
+          "annotation": {
+            "max": 1
           }
         }
       ],
@@ -87,6 +97,11 @@
             {
               "bind": {
                 "to": "comparison"
+              }
+            },
+            {
+              "bind": {
+                "to": "annotation"
               }
             },
             {
@@ -1030,6 +1045,75 @@
           "displayNameKey": "Prop_abcZones_labelBgOpacity",
           "type": {
             "numeric": true
+          }
+        }
+      }
+    },
+    "annotations": {
+      "displayName": "Annotations (Pro)",
+      "displayNameKey": "Obj_annotations",
+      "properties": {
+        "show": {
+          "displayName": "Show annotations",
+          "displayNameKey": "Prop_annotations_show",
+          "type": {
+            "bool": true
+          }
+        },
+        "maxNotes": {
+          "displayName": "Notes written on the chart (max)",
+          "displayNameKey": "Prop_annotations_maxNotes",
+          "type": {
+            "numeric": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_annotations_fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "fontSize": {
+          "displayName": "Font size",
+          "displayNameKey": "Prop_annotations_fontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "color": {
+          "displayName": "Text color",
+          "displayNameKey": "Prop_annotations_color",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "background": {
+          "displayName": "Note background",
+          "displayNameKey": "Prop_annotations_background",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "lineColor": {
+          "displayName": "Note line color",
+          "displayNameKey": "Prop_annotations_lineColor",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
           }
         }
       }

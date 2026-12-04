@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "선 3 두께 (Pro)",
   "Prop_referenceLines_labelFontFamily": "레이블 글꼴",
   "Prop_referenceLines_labelFontSize": "레이블 글꼴 크기",
-  "Prop_referenceLines_labelBold": "굵은 레이블"
+  "Prop_referenceLines_labelBold": "굵은 레이블",
+  "Role_annotation": "주석(Pro)",
+  "Obj_annotations": "주석(Pro)",
+  "Prop_annotations_show": "주석 표시",
+  "Prop_annotations_maxNotes": "차트에 표시할 메모 수(최대)",
+  "Prop_annotations_fontFamily": "글꼴",
+  "Prop_annotations_fontSize": "글꼴 크기",
+  "Prop_annotations_color": "텍스트 색",
+  "Prop_annotations_background": "메모 배경",
+  "Prop_annotations_lineColor": "메모 선 색",
+  "Feat_notes": "주석",
+  "UI_TipNote": "메모",
+  "UI_NoteMore": "외 {0}개",
+  "Guide_NoteWhy": "텍스트 측정값: 선택한 막대에 메모 추가"
 }

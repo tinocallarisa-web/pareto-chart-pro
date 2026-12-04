@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Line 3 width (Pro)",
   "Prop_referenceLines_labelFontFamily": "Label font",
   "Prop_referenceLines_labelFontSize": "Label font size",
-  "Prop_referenceLines_labelBold": "Bold label"
+  "Prop_referenceLines_labelBold": "Bold label",
+  "Role_annotation": "Annotation (Pro)",
+  "Obj_annotations": "Annotations (Pro)",
+  "Prop_annotations_show": "Show annotations",
+  "Prop_annotations_maxNotes": "Notes written on the chart (max)",
+  "Prop_annotations_fontFamily": "Font",
+  "Prop_annotations_fontSize": "Font size",
+  "Prop_annotations_color": "Text color",
+  "Prop_annotations_background": "Note background",
+  "Prop_annotations_lineColor": "Note line color",
+  "Feat_notes": "annotations",
+  "UI_TipNote": "Note",
+  "UI_NoteMore": "+{0} more",
+  "Guide_NoteWhy": "a text measure: a note on the bars you choose"
 }

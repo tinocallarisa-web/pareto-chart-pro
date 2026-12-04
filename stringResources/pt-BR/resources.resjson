@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Espessura da linha 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Fonte do rótulo",
   "Prop_referenceLines_labelFontSize": "Tamanho da fonte do rótulo",
-  "Prop_referenceLines_labelBold": "Rótulo em negrito"
+  "Prop_referenceLines_labelBold": "Rótulo em negrito",
+  "Role_annotation": "Anotação (Pro)",
+  "Obj_annotations": "Anotações (Pro)",
+  "Prop_annotations_show": "Mostrar anotações",
+  "Prop_annotations_maxNotes": "Notas escritas no gráfico (máx.)",
+  "Prop_annotations_fontFamily": "Fonte",
+  "Prop_annotations_fontSize": "Tamanho da fonte",
+  "Prop_annotations_color": "Cor do texto",
+  "Prop_annotations_background": "Fundo da nota",
+  "Prop_annotations_lineColor": "Cor da linha da nota",
+  "Feat_notes": "anotações",
+  "UI_TipNote": "Nota",
+  "UI_NoteMore": "+{0} mais",
+  "Guide_NoteWhy": "uma medida de texto: uma nota nas barras que você escolher"
 }

@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "线 3 粗细 (Pro)",
   "Prop_referenceLines_labelFontFamily": "标签字体",
   "Prop_referenceLines_labelFontSize": "标签字号",
-  "Prop_referenceLines_labelBold": "标签加粗"
+  "Prop_referenceLines_labelBold": "标签加粗",
+  "Role_annotation": "批注 (Pro)",
+  "Obj_annotations": "批注 (Pro)",
+  "Prop_annotations_show": "显示批注",
+  "Prop_annotations_maxNotes": "图表上显示的备注数（最多）",
+  "Prop_annotations_fontFamily": "字体",
+  "Prop_annotations_fontSize": "字号",
+  "Prop_annotations_color": "文本颜色",
+  "Prop_annotations_background": "备注背景",
+  "Prop_annotations_lineColor": "备注线条颜色",
+  "Feat_notes": "批注",
+  "UI_TipNote": "备注",
+  "UI_NoteMore": "另有 {0} 条",
+  "Guide_NoteWhy": "文本度量值：为所选条形添加备注"
 }

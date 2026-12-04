@@ -249,5 +249,18 @@
   "Prop_referenceLines_ref3Width": "Épaisseur de la ligne 3 (Pro)",
   "Prop_referenceLines_labelFontFamily": "Police de l'étiquette",
   "Prop_referenceLines_labelFontSize": "Taille de police de l’étiquette",
-  "Prop_referenceLines_labelBold": "Étiquette en gras"
+  "Prop_referenceLines_labelBold": "Étiquette en gras",
+  "Role_annotation": "Annotation (Pro)",
+  "Obj_annotations": "Annotations (Pro)",
+  "Prop_annotations_show": "Afficher les annotations",
+  "Prop_annotations_maxNotes": "Notes écrites sur le graphique (max.)",
+  "Prop_annotations_fontFamily": "Police",
+  "Prop_annotations_fontSize": "Taille de police",
+  "Prop_annotations_color": "Couleur du texte",
+  "Prop_annotations_background": "Arrière-plan de la note",
+  "Prop_annotations_lineColor": "Couleur de ligne de la note",
+  "Feat_notes": "annotations",
+  "UI_TipNote": "Note",
+  "UI_NoteMore": "+{0} de plus",
+  "Guide_NoteWhy": "une mesure texte : une note sur les barres de votre choix"
 }
