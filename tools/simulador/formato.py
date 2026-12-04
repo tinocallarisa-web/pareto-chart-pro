@@ -104,6 +104,8 @@ async def formato(b):
     pg = await page(b, "sim_pro", d, 900, 520, view=1); await pg.evaluate(HOST, [d, 900, 520]); await pg.wait_for_timeout(200)
     rojas = "() => Array.from(document.querySelectorAll('.bar')).filter(x => x.getAttribute('fill') === '#C00000').length"
     r1 = await pg.evaluate(rojas)
+    sw = await pg.evaluate("() => JSON.stringify(__v.getFormattingModel().cards.find(c => c.uid.startsWith('pareto')).groups[0].slices.find(s => s.control.properties.descriptor.propertyName === 'barColor').control.properties.value)")
+    check("el panel no enseña la regla como color fijo", "#C00000" not in sw, sw)
     await pg.fill(".tcviz-formato textarea", txt); await pg.click(".tcviz-formato button:has-text('Apply')"); await pg.wait_for_timeout(300)
     r2 = await pg.evaluate(rojas)
     check("regla fx de un solo color: solo las 3 barras que la cumplen, también tras pegar", r1 == 3 and r2 == 3, f"{r1} / {r2}")

@@ -490,7 +490,7 @@ SWITCH (
     <tr><td>Bin size % <span class="badge badge-pro">Pro</span></td><td>5%</td><td>With <em>Bins of entities</em>, each bar represents this percentage of ranked entities. Range: 1–20%. Free tier is fixed at 20%.</td></tr>
     <tr><td>Exclude bottom % <span class="badge badge-pro">Pro</span></td><td>0</td><td>Remove the lowest-value N% of entities before binning (outlier filter).</td></tr>
     <tr><td>Exclude top % <span class="badge badge-pro">Pro</span></td><td>0</td><td>Remove the highest-value N% of entities before binning.</td></tr>
-    <tr><td>Bar color</td><td>#4472C4</td><td>Fill color for all bars. Supports rule-based conditional formatting via the <em>fx</em> button; each bar takes the color of its top-ranked entity.</td></tr>
+    <tr><td>Bar color</td><td>#4472C4</td><td>Fill color for all bars. Supports rule-based conditional formatting via the <em>fx</em> button; each bar takes the color of its top-ranked entity. Power BI checks the rule <strong>entity by entity</strong> (each customer, not the total of the bar), so write the threshold for one entity.</td></tr>
     <tr><td>Bar opacity %</td><td>85</td><td>Opacity of bars (0–100).</td></tr>
     <tr><td>Border color</td><td>#2E5BA8</td><td>Stroke color for bar borders.</td></tr>
     <tr><td>Border width</td><td>0</td><td>Stroke width in pixels (0 = no border).</td></tr>
@@ -929,6 +929,7 @@ SWITCH (
     <summary>Can I use conditional formatting (the <em>fx</em> button) on bar colors?</summary>
     <div class="faq-body">
       <p><strong>Yes</strong>, from version 1.3.0.0. In <strong>Format Pane → Pareto → Bar color</strong>, click the <em>fx</em> button for the rule-based dialog — gradient, rules or field value, the same as a native visual.</p>
+      <p>Power BI checks the rule for each entity, not for the total of a bar that groups several. If a bar adds up to 500,000 but its largest customer sells 20,000, a rule "above 100,000" does not color it: write the threshold for one customer, or use named bars (one entity per bar).</p>
       <p>One thing to understand about the result: Power BI resolves the rule <strong>per entity</strong>, but a bar is a bin holding many entities. Each bar takes the color of its <strong>top-ranked entity</strong>, falling back to the first entity in the bin that the rule resolves. So with a gradient, a bar shows where its largest member sits on the scale, not the average of the bin.</p>
       <p>If what you want is to color bars by their position in the Pareto rather than by a field, use <strong>Threshold Colors</strong> instead — see below. It is usually the more useful of the two.</p>
     </div>

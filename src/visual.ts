@@ -3636,21 +3636,11 @@ export class Visual implements IVisual {
         // the new colour while the swatch kept showing the default, which reads as
         // the setting not having been applied.
         //
-        // A single distinct colour across every category is a constant the user
+        // A single distinct colour on every category is a constant the user
         // chose. Several distinct colours mean an fx rule is driving them, and then
         // the rule dialog — not the swatch — is what represents the state.
-        const catObjs = this.lastDataView?.categorical?.categories?.[0]?.objects;
-        if (catObjs?.length) {
-            const seen = new Set<string>();
-            for (const o of catObjs) {
-                const c = (o?.["pareto"]?.["barColor"] as powerbi.Fill)?.solid?.color;
-                if (c) seen.add(c);
-                if (seen.size > 1) break;
-            }
-            if (seen.size === 1) {
-                model.pareto.barColor.value = { value: seen.values().next().value };
-            }
-        }
+        // Same test the bars use (buildBins): a rule with a single case is not a constant.
+        if (this.uniformBarColor) model.pareto.barColor.value = { value: this.uniformBarColor };
 
         // Plantilla: el panel enseña lo que se pinta. Lo escrito por el usuario ya lo ha puesto populate.
         const objs: any = this.lastDataView?.metadata?.objects ?? {};
