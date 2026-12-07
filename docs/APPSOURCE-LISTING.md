@@ -27,7 +27,7 @@ It ranks any entity — customers, SKUs, defect codes, suppliers — and states 
 
 FREE: THE EXACT ANSWER, A CORRECT CHART
 • Ranked bars and a cumulative line to 100%, up to two threshold lines and the summary sentence with the exact number of entities
-• Your top 15 by name: with more than 30 entities, the 15 largest get a named bar and the rest is grouped by rank ("#16–62"), drawn as the average per entity so the curve keeps falling, while the cumulative line and the tooltip keep the real totals. With 30 entities or fewer, every entity has its own bar
+• Your top 15 by name: with more than 30 entities, the 15 largest get a named bar and the rest is grouped by rank ("#16–62"), each as wide as the entities it holds and as tall as their average, so its area is its real total and the curve climbs smoothly across it. With 30 entities or fewer, every entity has its own bar
 • A range bar under the chart: drag two handles, or use the keyboard, to pick a stretch of ranks — the top 50, #51 to #200 — and filter the page to exactly those entities (up to 10,000 entities per filter; not with small multiples)
 • Report theme by default, so the chart takes your report's colours like a native visual, plus six style templates including an IBCS style
 • Copy and paste format: give the look of one Pareto to the others, in this report or another

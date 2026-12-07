@@ -17,6 +17,15 @@
 - **Legend title** (*Legend → Title*, empty by default).
 
 ### Changed
+- **Rank ranges as wide as their entities.** In *Top 15 by name + rest* and *Vital few by name + rest*, each rank bar
+  ("#16–112") used to be one band wide and drawn at the average per entity, while the cumulative line added the whole
+  range: the bar was a sliver and the line jumped (from about 72 % to 92 % across one band with 400 entities). Now each rank
+  bar is as wide as the entities it holds — area = average × entities = its total — and the rank bars share 35–45 % of the
+  plot; the named bars keep one band each. The cumulative line (and the comparison line) climbs across each rank bar
+  through its entities' real cumulative points, with a dot only at the end of the range. The 80 % reference line crosses
+  at the exact entity, labelled with its rank ("#32"), and the ABC zones are placed by rank, so they now line up with the
+  bars in this mode. The comparison bars, highlight, range bar, labels, pills and notes follow the new widths. *Bins of
+  entities* is unchanged.
 - **The whole chart shrinks with the visual.** Below about 760 × 440 the margins, lines, dots, range bar and text shrink
   together, to 60 % at most; in 1.9 only the text did. *Minimum text size* still wins.
 

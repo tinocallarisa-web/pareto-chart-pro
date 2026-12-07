@@ -50,7 +50,8 @@ groups several entities. See CHANGELOG.md.
   `smallMultiples.titleFontSize` changed ("Title size").
 - **Bars with names.** With more than 30 entities: `bins` (the 1.6 behaviour, and what a report saved before 1.7
   keeps, because `namedBars` has no saved value there), `top15` (Free: 15 named bars plus up to 4 rank ranges drawn
-  at the average share per entity; cumulative line and tooltip keep the real totals) or `vitalFew` (Pro: every
+  at the average share per entity and, from 1.10, as wide as their entities — 35–45 % of the plot together — so a range's
+  area is its total; the cumulative line runs through each entity's real point across the range; the tooltip keeps the real totals) or `vitalFew` (Pro: every
   entity up to the summary threshold by name, capped by `namedMax`, 10–50, default 40; without a licence, preview in
   edit mode and Top 15 in reading view). With 30 entities or fewer, every entity is named, as before.
 - **Persistence.** Besides the setup guide clicks and a template change, `persistProperties` runs **once** when a new

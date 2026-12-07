@@ -16,7 +16,8 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
 - **The exact answer, free.** The summary sentence, the cumulative line and up to two threshold
   lines, on the free tier.
 - **Your top 15 by name, free.** With more than 30 entities, the 15 largest get a named bar and the
-  rest is grouped by rank (*#16–62*), drawn at the average per entity so the curve keeps falling.
+  rest is grouped by rank (*#16–62*), each as wide as the entities it holds and as tall as their average, so its area
+  is its real total.
 - **A range bar that filters by rank.** Drag two handles under the chart, or use the keyboard, and the
   page is filtered to exactly those entities.
 - **Report theme by default.** The chart takes your report's colours, like a native visual.

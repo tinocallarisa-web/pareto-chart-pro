@@ -59,6 +59,46 @@ def dv(objects=None, panel=False, n=400, cmp=False):
             "categorical": {"categories": cats, "values": vals}}
 
 
+NOMBRES = {0: "Hotel Miramar", 300: "Bar La Plaça", 900: "Restaurant Sant Jordi", 2400: "Cafè Central"}
+
+
+def clientes(objects=None, cmp=False, notas=None, n=5000):
+    """Begudes Nord (ficticia): ventas del año por CLIENTE (bares, restaurantes y tiendas), la pregunta que más se busca:
+    qué % de clientes hace el 80 %. Lognormal (mu 8, sigma 1,594, semilla 11): 1.120 de 5.000 clientes (22,4 %) hacen
+    el 80 %, la frase de la ficha web. La comparación (año anterior) es algo menos concentrada (exponente 0,96).
+    `notas`: {puesto en el ranking (0 = el mayor): texto}."""
+    rnd = random.Random(11)
+    val = [round(rnd.lognormvariate(8.0, 1.594), 0) for _ in range(n)]
+    # Nombres de local (bar, hotel, tienda…) + nombre; los repetidos llevan el barrio o un número.
+    rn = random.Random(13)
+    tipos = ["Bar", "Cafè", "Restaurant", "Hotel", "Celler", "Bodega", "Forn", "Xiringuito", "Colmado", "Taverna", "Club", "Hostal"]
+    noms = ["Miramar", "La Plaça", "Sol", "Can Pere", "El Port", "Montseny", "La Riera", "Nou", "Central", "Els Pins", "La Font", "Rambla",
+            "Sant Jordi", "Mediterrani", "L'Estació", "El Racó", "La Masia", "Avinguda", "Costa", "El Mirador", "Can Jaume", "La Vinya"]
+    llocs = ["Gràcia", "Sants", "Badalona", "Girona", "Reus", "Vic", "Manresa", "Sitges", "Lleida", "Mataró", "Terrassa", "Figueres"]
+    orden = sorted(range(n), key=lambda i: -val[i])
+    fijos = {orden[r]: nom for r, nom in NOMBRES.items()}   # los de las notas, con un nombre limpio
+    cli, vistos = [], set(fijos.values())
+    for k in range(n):
+        if k in fijos:
+            cli.append(fijos[k]); continue
+        nom = f"{rn.choice(tipos)} {rn.choice(noms)}"
+        if nom in vistos: nom = f"{nom} ({rn.choice(llocs)})"
+        while nom in vistos: nom = f"{nom.split(' #')[0]} #{rn.randint(2, 99)}"
+        vistos.add(nom); cli.append(nom)
+    cats = [{"source": {"displayName": "Customer", "queryName": "S.Customer", "roles": {"category": True}}, "values": cli}]
+    vals = [{"source": {"displayName": "Sales", "queryName": "Sum(S.Sales)", "roles": {"measure": True}, "isMeasure": True, "format": "#,0"}, "values": val}]
+    if cmp:
+        r2 = random.Random(12)
+        vals.append({"source": {"displayName": "Sales last year", "queryName": "Sum(S.SalesLY)", "roles": {"comparison": True}, "isMeasure": True, "format": "#,0"},
+                     "values": [round(x ** 0.96 * r2.uniform(0.85, 1.15), 0) for x in val]})
+    if notas:
+        porfila = {orden[r]: txt for r, txt in notas.items()}
+        vals.append({"source": {"displayName": "Note", "queryName": "S.Note", "roles": {"annotation": True}, "isMeasure": True},
+                     "values": [porfila.get(i) for i in range(n)]})
+    return {"metadata": {"columns": [c["source"] for c in cats] + [x["source"] for x in vals], "objects": objects or {}},
+            "categorical": {"categories": cats, "values": vals}}
+
+
 def check(name, ok, detail=""):
     print(f"  {'OK   ' if ok else 'FALLO'} {name}{'  — ' + detail if detail else ''}")
     if not ok: FALLOS.append(name)
@@ -92,20 +132,24 @@ TICKS = "() => Array.from(document.querySelectorAll('svg text')).map(t => t.text
 
 
 async def ficha(b):
-    """Imágenes de la ficha (1.8): build de prueba con Pro forzado (sin marca de agua)."""
-    async def shot(name, data, W, H):
-        pg = await page(b, "sim_pro", data, W, H, name=name)
+    """Imágenes de la ficha (1.10, 07-12-2026): 5.000 clientes de Begudes Nord en tramos por % de clientes, sin barras por nombre
+    (Tino: el modo agrupado por puestos engaña y lo que se pregunta es «el X % de los clientes hace el Y %»). Lo Free con la build
+    Free sin tocar nada de Pro (tramos del 20 %); lo Pro con la build de prueba (Pro forzado, sin marca de agua)."""
+    async def shot(name, build, data, W, H):
+        pg = await page(b, build, data, W, H, name=name)
+        frase = await pg.evaluate("() => (document.querySelector('.pareto-summary') || {}).textContent || ''")
+        check(f"{name}: la frase es la de la ficha web", frase.startswith("1,120 of 5,000 entities (22.4%) make 80%"), frase)
         await pg.close()
-    free = {"rangeBar": {"show": False}, "pareto": {"namedBars": "top15"}, "valueLabels": {"show": False}}   # lo que ve el Free
-    await shot("60_central", dv(free), 852, 354)
-    await shot("60_free", dv(free), 760, 500)
-    await shot("60_pro", dv({"rangeBar": {"show": False}, "abcZones": {"show": True}, "pareto": {"namedBars": "vitalFew", "namedMax": 30}}, cmp=True), 760, 500)
-    await shot("60_hero", dv({"abcZones": {"show": True}, "pareto": {"namedBars": "vitalFew", "namedMax": 30}}, cmp=True), 900, 600)
+    bins = {"pareto": {"namedBars": "bins"}}
+    pro = lambda **o: {"pareto": {"namedBars": "bins", "binSizePct": 5}, **o}
+    await shot("60_central", "sim_free", clientes(bins), 852, 354)
+    await shot("60_free", "sim_free", clientes(bins), 760, 500)
+    await shot("60_pro", "sim_pro", clientes(pro(abcZones={"show": True}), cmp=True), 760, 500)
+    await shot("60_hero", "sim_pro", clientes(pro(abcZones={"show": True}), cmp=True), 900, 600)
     for k, (w, hh) in {"l": (720, 470), "m": (440, 270), "s": (340, 190)}.items():
-        await shot("61_size_" + k, dv(free), w, hh)
-    from notas import con   # 1.10: la captura 3 son las anotaciones
-    await shot("63_notas", con({"rangeBar": {"show": False}, "annotations": {"fontSize": 10}}, notas={0: "Contract renewed in March", 1: "Price up 6% since May",
-        4: "Out of stock for three weeks in August", 9: "New in the range"}), 900, 600)
+        await shot("61_size_" + k, "sim_free", clientes(bins), w, hh)
+    await shot("63_notas", "sim_pro", clientes(pro(rangeBar={"show": False}, annotations={"fontSize": 10}), notas={
+        0: "Contract renewed in March", 300: "Price up 6% since May", 900: "Closed for refurbishment in August", 2400: "New this year"}), 900, 600)
 
 
 async def main():

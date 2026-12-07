@@ -8,6 +8,9 @@ sacados de capabilities.json y de attemptedPro() en src/visual.ts.
 Las imágenes son del simulador (tools/simulador/capturas/60_*, 61_* y 63_*), que carga el visual real con datos de Begudes Nord
 (ficticios); ninguna lleva la marca "Pro preview" (la build de prueba fuerza Pro). Ningún pie dice "Power BI Desktop".
 Cinco imágenes: es lo que admite la ficha contando las infografías.
+1.10 (07-12-2026, decisión de Tino): el ejemplo son 5.000 CLIENTES en tramos por % de clientes («1,120 of 5,000 customers (22.4%)
+make 80% of sales», la frase de la web), nunca barras por nombre más puestos agrupados; lo Free, tal como lo ve un usuario Free
+(tramos del 20 %). Datos: clientes() en tools/simulador/harness.py.
 
     node build-test.js && rm -rf .tmp/sim_pro && cp -r .tmp/drop .tmp/sim_pro && python tools/simulador/harness.py ficha && python tools/gen_infographic.py
 Salida: assets/infographic.png, infographic-pro.png, Screenshot_1..3.png; docs/infographic.html e infographic-pro.html.
@@ -38,7 +41,7 @@ for f in P["features"]:
 # 1.10: la ficha web aún no tiene el campo Annotation.
 if not any("Annotation" in r["role"] for r in P["dataRoles"]):
     P["dataRoles"].append({"role": "Annotation (Pro)", "kind": "Measure", "required": False, "desc": "A text measure: the note to write on that entity's bar."})
-DATOS = "Sample data: Begudes Nord, a fictitious drinks company"
+DATOS = "Sample data: Begudes Nord, a fictitious drinks company (5,000 customers)"
 
 
 def autocontenido(h_html, destino):
@@ -92,15 +95,15 @@ tmp = tempfile.mkdtemp()
 try:
     shutil.copy(os.path.join(CAP, "60_central.png"), os.path.join(tmp, "central_99.png"))
     exp, I.EXP = I.EXP, tmp
-    ficha = I.ficha(P, 99, "Which products make 80 % of sales?")
+    ficha = I.ficha(P, 99, "Which customers make 80 % of sales?")
     I.EXP = exp
     viejo = "Sample report on Begudes Nord, a fictitious drinks company — Power BI Desktop, TCViz theme"
     assert viejo in ficha
-    ficha = ficha.replace(viejo, DATOS + " — drawn by the visual, Report theme, free tier")
+    ficha = ficha.replace(viejo, "Begudes Nord (fictitious), 5,000 customers — drawn by the visual, free tier")   # en una línea: con dos, Annotation se cortaba
     # Pasos de la ficha web anteriores a la 1.7 (barras por tramos, umbral en Threshold Colors): con más de 30 entidades
     # salen las 15 mayores por nombre y el 80 % lo marca la línea de referencia 1 (auditoría 01-12-2026).
     for v, n in (("The bars come out ranked and binned, with the cumulative % curve over them.",
-                  "The largest entities come out by name and the rest by rank, with the cumulative % curve over them."),
+                  "Under Bars with names pick Bins of entities: each bar is 20 % of your customers with what they sell."),
                  ("Set the cumulative threshold under Threshold Colors to see where the 80/20 point falls.",
                   "Reference line 1 marks 80%: change it under Reference Lines.")):
         ficha = ficha.replace(v, n)
@@ -121,17 +124,17 @@ DOS = """.dos{position:absolute;left:24px;right:24px;top:115px;bottom:40px;displ
 .dos .f li:before{content:'✓';color:#3E9C5B;position:absolute;left:0;font-weight:700}
 .dos .p li:before{content:'+';color:#2B6CB0;position:absolute;left:0;font-weight:700}
 .sub{font-size:12.5px;color:#666;margin:-4px 0 8px}"""
-free_items = ["Ranked bars and cumulative line", "The summary sentence: how many make 80 %", "Top 15 by name, the rest by rank", "Range bar to filter by rank",
+free_items = ["Bins of 20 % of your customers and the cumulative line", "The summary sentence: how many make 80 %", "Or the top 15 by name", "Range bar to filter by rank",
               "Two reference lines, threshold colours, fx", "Copy and paste format, accessibility, 12 languages"]
 pro_items = ["Annotations: a note on the bars you choose" if x.startswith("A third reference line") else x for x in P["freemium"]["pro"][:8]]
 assert "Annotations: a note on the bars you choose" in pro_items
 li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
 h2 = pagina("infographic-pro", cabecera("Free finds the 80/20. Pro shows what changed.",
-                                        f'{P["name"]} — the same 400 products, without and with a licence.') + f"""
+                                        f'{P["name"]} — the same 5,000 customers, without and with a licence.') + f"""
 <div class="dos">
-<div class="card f"><h2>Free — the complete Pareto</h2><div class="sub">The top 15 products by name, the rest by rank, and the 80 % point.</div>
+<div class="card f"><h2>Free — the complete Pareto</h2><div class="sub">Five bins of 20 % of the customers each, the cumulative line and the 80 % point.</div>
 <div class="im"><img src="{cap('60_free')}"></div><ul>{li(free_items)}</ul></div>
-<div class="card p"><h2>Pro — against last year, with ABC zones</h2><div class="sub">The vital few by name, last year in grey, rank moves and the A, B and C zones.</div>
+<div class="card p"><h2>Pro — against last year, with ABC zones</h2><div class="sub">Bins of 5 % of the customers, last year in grey and dashed, and the A, B and C zones.</div>
 <div class="im"><img src="{cap('60_pro')}"></div><ul>{li(pro_items)}</ul></div>
 </div>
 <div class="fin"><span>tcviz.com · Power BI custom visual · {e(P["name"])}</span><span>Without a licence, Pro features are drawn working under a "Pro preview" watermark while you edit.</span></div>""", DOS)
@@ -161,12 +164,12 @@ def una(n, titulo, sub, img, lado_h, lado_p):
     render(h, f"Screenshot_{n}")
 
 
-una(1, "Which products make 80 % of sales?", "400 products: the vital few by name, last year as grey bars and a dashed line, rank moves and ABC zones (Pro).",
-    "60_hero", "32 products carry the business",
-    ["32 of 400 products (8 %) make 80 % of sales; the summary sentence says it before you read a bar.",
-     "Last year it took 41 products: the business is more concentrated now, and 9 products are no longer in the vital few.",
-     "▲ and ▼ next to a name give its move in the ranking since last year.",
-     "The summary, the top 15 by name and the range bar are free; the comparison, ABC zones and the vital few by name are Pro."])
+una(1, "Which customers make 80 % of sales?", "5,000 customers in bins of 5 %, last year as grey bars and a dashed line, and ABC zones (Pro).",
+    "60_hero", "22 % of the customers carry the business",
+    ["1,120 of 5,000 customers (22.4 %) make 80 % of sales; the summary sentence says it before you read a bar.",
+     "Each bar is 5 % of the customers, best first, with what they sell; the line adds them up.",
+     "Last year it took 1,208 customers (24.2 %): the business is a little more concentrated now.",
+     "The summary, bins of 20 % and the range bar are free; bins from 1 %, the comparison and the ABC zones are Pro."])
 w = lambda px: f"{px * 1.06:.0f}px"   # las tres a la misma escala: 1,06 px de imagen por px del visual
 h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual and settings in a large, medium and small slot: the whole chart shrinks with the visual.") + f"""
 <div class="tres"><div class="card l"><b>Large · 720 × 470</b><img src="{cap('61_size_l')}" style="width:{w(720)}"></div>
@@ -175,7 +178,7 @@ h3 = pagina("Screenshot_2", cabecera("Readable at any size", "The same visual an
 render(h3, "Screenshot_2")
 una(3, "Say why, on the chart", "A text measure writes a note on the bars you choose, tied to its bar with a line (Pro).",
     "63_notas", "The reason, next to the number",
-    ["The next question is always the same: what happened to that one? The note answers it on the chart.",
+    ["The next question is always the same: what happened to that one? The note answers it on the chart, with the customer's name when the bar holds many.",
      "Notes go in the free space, never over a bar. One that finds no room leaves a dot, and its text is in the tooltip.",
      "The notes are a measure, so they follow the filters of the page and can live in a table of your model.",
      "Also in this version: copy the format of one Pareto and paste it into the others, free."])

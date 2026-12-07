@@ -50,7 +50,7 @@ async def main():
         await pg.close()
         for a in [("81_etiquetas_y_abc", con({"valueLabels": {"show": True}, "abcZones": {"show": True}, "legend": {"show": True}}, cmp=True), 900, 520, 3),
                   ("82_boardroom", con({"style": {"template": "boardroom", "guide": False}}), 900, 520, 3),
-                  ("83_pequeno", con(), 456, 264, 5), ("84_mosaico", con(), 300, 180, 0), ("85_small_multiples", con(panel=True), 900, 520, 2),
+                  ("83_pequeno", con(), 456, 264, 4),   # 1.10: 4 (antes 5): la cola por puestos ocupa ahora el 45 % del ancho y en 456 px las 15 barras con nombre ya no dejan sitio a la quinta nota, que queda en punto + tooltip (probado también con la cola al 40 %: igual) ("84_mosaico", con(), 300, 180, 0), ("85_small_multiples", con(panel=True), 900, 520, 2),
                   ("86_grupos", con({"pareto": {"namedBars": "bins", "binSizePct": 20}}), 900, 520, 1),
                   ("87_todas_con_nota", con(notas={i: f"Note number {i}" for i in range(400)}), 900, 520, 3)]:
             pg, r = await caso(b, *a); await pg.close()

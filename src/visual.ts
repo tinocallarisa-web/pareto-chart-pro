@@ -472,10 +472,17 @@ interface BinDatum {
     named:          boolean;
     /**
      * 1.7, the rank ranges after the named bars: drawn as the AVERAGE share per entity (share / entities), so the
-     * Pareto keeps falling. Summed, the first range would be one huge bar right after the small named ones and read as
-     * a jump. 1 for every other bar. The cumulative line and the tooltip keep the true totals.
+     * Pareto keeps falling. 1 for every other bar. The cumulative line and the tooltip keep the true totals.
+     * 1.10: a range is also as WIDE as its entities (see layoutX), so its area is its sum and the line climbs across it.
      */
     avgDiv:         number;
+    /**
+     * 1.10, rank ranges only: the cumulative % after each of its entities, so the line is drawn through the real
+     * points across the range's width instead of jumping from one range to the next. Null for every other bar.
+     */
+    cumPts:         number[] | null;
+    /** The same for the comparison line (the hybrid mode compares entity by entity). */
+    cmpCumPts:      number[] | null;
     /**
      * 1.7, named bars with a comparison: the rank in the comparison period ("was #7"), or 0 when the entity had no
      * value then (new). Null when there is nothing to compare.
@@ -569,6 +576,101 @@ interface RenderCtx {
     isHC: boolean; hcFg: string; hcBg: string; hcFgNeutral: string;
     barColor: string; lineColor: string; axisColor: string; gridColor: string; dotColor: string;
     cmpBar: string; cmpLine: string;
+}
+
+/**
+ * 1.10: where each bar goes along the x axis. Same use as the d3.scaleBand it replaces (a bar's left edge and width,
+ * one band's step), plus the slot each bar owns and rank ↔ x, which the ABC zones, the range bar and the line need.
+ */
+interface XLayout {
+    /** The slot a bar owns, gaps included: slots tile the axis with no holes. */
+    x0:     (b: BinDatum) => number;
+    x1:     (b: BinDatum) => number;
+    /** The bar itself, inside its slot. */
+    bx:     (b: BinDatum) => number;
+    bw:     (b: BinDatum) => number;
+    /** One band (a named bar, or any bar when they are all the same width): the room one label or pill has. */
+    step:   number;
+    /** The narrowest bar: labels and dots that must fit every bar. */
+    minBw:  number;
+    /** Centre of the j-th entity (0-based) of a bar, where the cumulative line passes after it. */
+    entityX: (b: BinDatum, j: number) => number;
+    /** A rank boundary r (between rank r and r + 1, 0-based) → x, and back. */
+    xOfRank: (r: number) => number;
+    rankOf:  (x: number) => number;
+    /** For d3.axisBottom: each key at the centre of its bar. */
+    axis:   d3.AxisScale<string>;
+}
+
+/**
+ * Share of the plot width the rank ranges may take after the named bars, at least and at most.
+ *
+ * 1.7 drew every bar one band wide and each range as the AVERAGE per entity, while the line added the whole range:
+ * the bar of "#16–112" was a sliver and the line jumped from ~72 % to ~92 % across one band. From 1.10 a range is as
+ * wide as its entities: inside the tail, width ∝ entities with no cap, so area = average × entities = the range's sum.
+ * A named bar stays one band, and a tail entity is never wider than one (a scale break the other way would be a lie
+ * too). How wide the whole tail is, against the names, is the one free choice: the narrower it is, the steeper the
+ * line climbs right after the last name. The tail gets what the line needs to keep falling in slope across the first
+ * range (its average per entity against the last named bar), but never less than 35 % of the width — with fewer
+ * pixels the climb reads as a jump again — nor more than 45 %, so the names the hybrid mode is for keep more than
+ * half the plot (in 1.9 they had about 80 %). With a heavy head (400 products, the top 15 holding 72 %) no width
+ * short of giving the tail almost the whole axis keeps the line concave where the names end: one tail entity is a
+ * fraction of a band, so there the line climbs faster per pixel than over the last names. Inside the tail it is
+ * concave and continuous, and the 45 % cap keeps that climb from reading as a jump.
+ */
+const TAIL_WIDTH_MIN = 0.35;
+const TAIL_WIDTH_MAX = 0.45;
+
+function layoutX(bins: BinDatum[], W: number, padding: number): XLayout {
+    const n = bins.length;
+    const named = bins.filter(b => b.named);
+    const hybrid = named.length > 0 && named.length < n;
+    let u = 1;   // width of one tail entity, in bands
+    if (hybrid) {
+        const tail = bins.filter(b => !b.named);
+        const tailN = tail.reduce((a, b) => a + b.nEntities, 0);
+        const last = named[named.length - 1], first = tail[0];
+        const uLine = last.pctShare > 0 ? (first.pctShare / Math.max(1, first.nEntities)) / last.pctShare : Infinity;
+        const fLine = isFinite(uLine) ? tailN * uLine / (named.length + tailN * uLine) : 1;
+        const f = Math.max(TAIL_WIDTH_MIN, Math.min(TAIL_WIDTH_MAX, fLine));
+        u = Math.min(1, f * named.length / ((1 - f) * Math.max(1, tailN)));
+    }
+    const units = bins.map(b => hybrid && !b.named ? b.nEntities * u : 1);
+    const U = units.reduce((a, v) => a + v, 0);
+    // As d3.scaleBand().padding(p): half a gap at each end, and a bar is (1 − p) of its slot. With no ranges this is
+    // exactly the band scale of 1.9 (step = W / (n + p), bar at step·(p + i), width step·(1 − p)).
+    const step = W / Math.max(1e-6, U + padding);
+    const E: number[] = [step * padding / 2];
+    for (const v of units) E.push(E[E.length - 1] + v * step);
+    const idx = new Map(bins.map((b, i) => [b.key, i] as [string, number]));
+    const at = (b: BinDatum) => idx.get(b.key) ?? 0;
+    const x0 = (b: BinDatum) => E[at(b)];
+    const x1 = (b: BinDatum) => E[at(b) + 1];
+    const bx = (b: BinDatum) => { const i = at(b); return E[i] + (E[i + 1] - E[i]) * padding / 2; };
+    const bw = (b: BinDatum) => { const i = at(b); return (E[i + 1] - E[i]) * (1 - padding); };
+    const S0 = bins.map(b => b.rank - 1), N = bins.map(b => b.nEntities);
+    const tn = n ? S0[n - 1] + N[n - 1] : 0;
+    const xOfRank = (r: number): number => {
+        for (let k = 0; k < n; k++) {
+            if (r <= S0[k] + N[k]) return E[k] + (E[k + 1] - E[k]) * Math.max(0, r - S0[k]) / Math.max(1, N[k]);
+        }
+        return E[n];
+    };
+    const rankOf = (x: number): number => {
+        if (!n || x <= E[0]) return 0;
+        for (let k = 0; k < n; k++) {
+            if (x < E[k + 1]) return S0[k] + Math.round(N[k] * (x - E[k]) / Math.max(1e-6, E[k + 1] - E[k]));
+        }
+        return tn;
+    };
+    const entityX = (b: BinDatum, j: number) => { const i = at(b); return E[i] + (E[i + 1] - E[i]) * (j + 0.5) / Math.max(1, N[i]); };
+    const centre = (k: string) => { const i = idx.get(k); return i === undefined ? undefined : E[i] + (E[i + 1] - E[i]) / 2; };
+    const axis = Object.assign((k: string) => centre(k), {
+        domain: () => bins.map(b => b.key),
+        range: () => [0, W] as [number, number],
+        copy: () => axis,
+    }) as unknown as d3.AxisScale<string>;
+    return { x0, x1, bx, bw, step, minBw: n ? Math.min(...bins.map(bw)) : 0, entityX, xOfRank, rankOf, axis };
 }
 
 // ─── Visual ───────────────────────────────────────────────────────────────────
@@ -1667,12 +1769,28 @@ export class Visual implements IVisual {
             const pctShare = (binValue / total) * 100;
             cumPct += pctShare;
 
+            const isNamed = named || (hybrid && k < head);
+            // 1.10: the rank ranges carry the line entity by entity (see cumPts).
+            let cumPts: number[] | null = null, cmpCumPts: number[] | null = null;
+            if (hybrid && !isNamed) {
+                cumPts = [];
+                let c = cumPct - pctShare;
+                for (const r of b) { c += (r.value / total) * 100; cumPts.push(c); }
+                cumPts[cumPts.length - 1] = cumPct;
+            }
+
             let cmpShare: number | null = null, cmpCumNow: number | null = null, cmpValue: number | null = null;
             if (cmpBinValues) {
                 cmpValue = cmpBinValues[k];
                 cmpShare = (cmpValue / cmpTotal) * 100;
                 cmpCum  += cmpShare;
                 cmpCumNow = cmpCum;
+                if (cumPts && entityAligned) {
+                    cmpCumPts = [];
+                    let c = cmpCum - cmpShare;
+                    for (const r of b) { c += (r.cmp / cmpTotal) * 100; cmpCumPts.push(c); }
+                    cmpCumPts[cmpCumPts.length - 1] = cmpCum;
+                }
             }
 
             const hlSum = hasHL ? b.reduce((acc, r) => acc + Math.max(0, r.hlValue ?? 0), 0) : 0;
@@ -1702,7 +1820,6 @@ export class Visual implements IVisual {
                 if (ruleColor || !this.colorParcial()) break;
             }
 
-            const isNamed = named || (hybrid && k < head);
             const label = isNamed
                 ? this.entityName(b[0].index)
                 : hybrid
@@ -1715,6 +1832,8 @@ export class Visual implements IVisual {
                 panel:   panelIdx,
                 named:   isNamed,
                 avgDiv:  hybrid && !isNamed ? b.length : 1,
+                cumPts,
+                cmpCumPts,
                 prevRank: isNamed && prevRankOf ? (prevRankOf.get(b[0].index) ?? 0) : null,
                 rank:    starts[k] + 1,
                 pctShare,
@@ -2254,11 +2373,8 @@ export class Visual implements IVisual {
         const gp = g.append("g")
             .attr("transform", `translate(${M.left},${M.top})`);
 
-        // Scales
-        const xScale = d3.scaleBand()
-            .domain(bins.map(b => b.key))
-            .range([0, W])
-            .padding(padding);
+        // Scales. 1.10: layoutX instead of d3.scaleBand — the rank ranges are as wide as their entities.
+        const xl = layoutX(bins, W, padding);
 
         const yL = d3.scaleLinear()
             .domain([0, yMax])
@@ -2279,11 +2395,11 @@ export class Visual implements IVisual {
             .attr("stroke-width", isHC ? 1 : 0.5);
 
         // ABC zones (Pro): shaded behind everything, split at the exact entity where
-        // the cumulative crosses each cut. The entity axis runs evenly from 0 to W, so
-        // a fraction of entities maps straight to a position.
+        // the cumulative crosses each cut, placed by rank like the range bar (a named bar
+        // holds one entity and a rank range many).
         if (p.abcA !== null && p.abcAB !== null && p.nEntities > 0) {
-            const xA = W * p.abcA / p.nEntities;
-            const xB = W * p.abcAB / p.nEntities;
+            const xA = xl.xOfRank(p.abcA);
+            const xB = xl.xOfRank(p.abcAB);
             const zones = [
                 { cls: "A", x0: 0,  x1: xA, n: p.abcA,                color: s.abcAColor },
                 { cls: "B", x0: xA, x1: xB, n: p.abcAB - p.abcA,      color: s.abcBColor },
@@ -2333,23 +2449,30 @@ export class Visual implements IVisual {
         // Axes
         const xAxis = gp.append("g").classed("axis", true)
             .attr("transform", `translate(0,${H})`)
-            .call(d3.axisBottom(xScale).tickFormat(k => {
+            .call(d3.axisBottom(xl.axis).tickFormat(k => {
                 const b = bins.find(x => x.key === k);
                 const lab = b?.label ?? "";
                 const mark = b ? this.rankMark(b) : "";
                 const max = mark ? 13 : 16;
                 return (lab.length > max ? lab.slice(0, max - 1) + "…" : lab) + (mark ? " " + mark : "");
             }));
-        // Thin the tick labels when the bands get too narrow to read them.
-        const bandPx   = xScale.step();   // band + gap: the space one label owns
-        const everyNth = Math.max(1, Math.ceil((fs * 2.6) / Math.max(1, bandPx)));
+        // Thin the tick labels when the bars get too narrow to read them: one label every fs·2.6 px at least, by
+        // position (1.10: the rank ranges are wider than the named bars, so every n-th no longer works).
+        const labelGap = fs * 2.6;
+        let lastShown = -Infinity;
+        const shown = bins.map(b => {
+            const c = (xl.x0(b) + xl.x1(b)) / 2;
+            if (c - lastShown < labelGap - 0.01) return false;
+            lastShown = c;
+            return true;
+        });
         xAxis.selectAll("text")
             .attr("transform", "rotate(-40)")
             .style("text-anchor", "end")
             // tipografia: px (readSettings ya pasó a px los pt del panel)
             .style("font-size", fs + "px")
             .style("fill", axisColor)
-            .style("display", (_d, i) => (i % everyNth === 0 ? null : "none"));
+            .style("display", (_d, i) => (shown[i] ? null : "none"));
         xAxis.selectAll("line, path").style("stroke", axisColor);
 
         const yAxisL = gp.append("g").classed("axis", true)
@@ -2420,10 +2543,11 @@ export class Visual implements IVisual {
 
         // Comparison bars sit behind and to the left of the current ones, the IBCS
         // way of drawing a previous period: the eye reads the pair, not two charts.
+        // 1.10: per bar, the rank ranges being wider; the comparison bar keeps the same proportions in each.
         const cmpBars = p.hasCmp && s.cmpShowBars;
-        const band    = xScale.bandwidth();
-        const curW    = cmpBars ? band * 0.78 : band;
-        const curX    = (b: BinDatum) => xScale(b.key) + (cmpBars ? band - curW : 0);
+        const curW    = (b: BinDatum) => cmpBars ? xl.bw(b) * 0.78 : xl.bw(b);
+        const curX    = (b: BinDatum) => xl.bx(b) + (cmpBars ? xl.bw(b) - curW(b) : 0);
+        const curMin  = cmpBars ? xl.minBw * 0.78 : xl.minBw;
         // Drawn heights (see avgDiv): the true shares stay in the data, the line and the tooltip.
         const hS = (b: BinDatum) => b.pctShare / b.avgDiv;
         const hC = (b: BinDatum) => (b.cmpShare as number) / b.avgDiv;
@@ -2434,7 +2558,7 @@ export class Visual implements IVisual {
                 .data(bins.filter(b => b.cmpShare != null))
                 .enter().append("rect")
                 .classed("cmp-bar", true)
-                .attr("x",      b => xScale(b.key))
+                .attr("x",      b => xl.bx(b))
                 .attr("y",      b => yL(hC(b)))
                 .attr("width",  curW)
                 .attr("height", b => Math.max(0, H - yL(hC(b))))
@@ -2500,8 +2624,8 @@ export class Visual implements IVisual {
         let labelH = 0, pillH = 0;
         // Solo si caben en su barra: en un mosaico estrecho se pisaban ("3.5%3.5%…"). El dato sigue en el tooltip.
         // Accesibilidad (1.8): el tamaño mínimo manda también sobre el ajuste al ancho de la barra.
-        const lfsPrev = Math.max(s.minText, Math.min(s.labelFontSize, curW * 0.4));
-        const caben   = bins.every(b => (s.showPercent ? this.pct(b.pctShare, 1) : this.formatter("0.0").format(b.pctShare)).length * lfsPrev * 0.58 <= curW + 2);
+        const lfsPrev = Math.max(s.minText, Math.min(s.labelFontSize, curMin * 0.4));
+        const caben   = bins.every(b => (s.showPercent ? this.pct(b.pctShare, 1) : this.formatter("0.0").format(b.pctShare)).length * lfsPrev * 0.58 <= curW(b) + 2);
         if (s.showLabels && this.previewOf("value labels") && caben) {
             const labelColor = this.resolveColor(s.labelColor, hcFg, isHC);
             const lfs = lfsPrev;
@@ -2510,7 +2634,7 @@ export class Visual implements IVisual {
                 .data(bins)
                 .enter().append("text")
                 .classed("bar-label", true)
-                .attr("x", b => curX(b) + curW / 2)
+                .attr("x", b => curX(b) + curW(b) / 2)
                 .attr("y", b => barTop(b) - 4)
                 .attr("text-anchor", "middle")
                 // tipografia: px (readSettings ya pasó a px los pt del panel)
@@ -2529,16 +2653,16 @@ export class Visual implements IVisual {
             // 1.9: su propio tamaño (antes el de los ejes − 1) como MÁXIMO: si no cabe en la barra, encoge hasta caber, y
             // solo se omite si ni con el mínimo de Accesibilidad entra (al estrenar el tamaño propio, 9 pt no cabía en
             // barras estrechas y las píldoras desaparecían; Tino, 01-12-2026).
-            const cabePfs = longest > 0 ? (xScale.step() + 2 - 8) / (longest * 0.58) : s.cmpPillSize;
+            const cabePfs = longest > 0 ? (xl.step + 2 - 8) / (longest * 0.58) : s.cmpPillSize;
             const pfs = Math.max(s.minText, Math.min(s.cmpPillSize, cabePfs));
             const pillW = longest * pfs * 0.58 + 8;
-            if (pillW <= xScale.step() + 2) {
+            if (pillW <= xl.step + 2) {
                 pillH = pfs + 8;
                 const pill = gp.selectAll(".cmp-pill")
                     .data(bins.map((b, i) => ({ b, txt: texts[i] })).filter(d => d.txt))
                     .enter().append("g").classed("cmp-pill", true)
                     .attr("transform", d =>
-                        `translate(${xScale(d.b.key) + band / 2},${barTop(d.b) - 4 - labelH - (pfs + 4) / 2})`)
+                        `translate(${xl.bx(d.b) + xl.bw(d.b) / 2},${barTop(d.b) - 4 - labelH - (pfs + 4) / 2})`)
                     .style("pointer-events", "none");
                 const deltaOf = (b: BinDatum) => b.pctShare - (b.cmpShare as number);
                 pill.append("rect")
@@ -2556,33 +2680,61 @@ export class Visual implements IVisual {
             }
         }
 
-        // Cumulative line
-        const centre = (b: BinDatum) => xScale(b.key) + band / 2;
-        const lineGen = d3.line<BinDatum>()
-            .x(b => centre(b))
-            .y(b => yR(b.cumPct))
+        // Cumulative line. A bar's point is the cumulative after its last entity, at the centre of that entity: the
+        // centre of a named bar or of a bin of the same width (as before 1.10). 1.10: across a rank range the line runs
+        // through its entities' real cumulative points, so it climbs over the range's whole width instead of jumping;
+        // at most one point every 1.5 px (a range of thousands of entities would otherwise be thousands of points).
+        const centre = (b: BinDatum) => xl.bx(b) + xl.bw(b) / 2;
+        const dotX = (b: BinDatum) => b.cumPts ? xl.entityX(b, b.nEntities - 1) : centre(b);
+        const puntos = (pick: (b: BinDatum) => number | null, pts: (b: BinDatum) => number[] | null): ([number, number] | null)[] => {
+            const out: ([number, number] | null)[] = [];
+            for (const b of bins) {
+                const v = pick(b);
+                if (v == null) { out.push(null); continue; }
+                const arr = pts(b);
+                if (!arr) { out.push([centre(b), v]); continue; }
+                const every = Math.max(1, Math.ceil(arr.length / Math.max(1, (xl.x1(b) - xl.x0(b)) / 1.5)));
+                for (let j = 0; j < arr.length; j++) {
+                    if (j === arr.length - 1 || (j + 1) % every === 0) out.push([xl.entityX(b, j), arr[j]]);
+                }
+            }
+            return out;
+        };
+        const curPts = puntos(b => b.cumPct, b => b.cumPts);
+        const lineGen = d3.line<[number, number] | null>()
+            .defined(d => d != null)
+            .x(d => (d as [number, number])[0])
+            .y(d => yR((d as [number, number])[1]))
             .curve(d3.curveMonotoneX);
+        // The line's height at any x, for the notes (which must not cover it).
+        const curveYAt = (x: number): number => {
+            const pts = curPts.filter((d): d is [number, number] => d != null);
+            if (!pts.length) return H;
+            if (x <= pts[0][0]) return yR(pts[0][1]);
+            for (let i = 1; i < pts.length; i++) {
+                if (x <= pts[i][0]) {
+                    const [ax, ay] = pts[i - 1], [bx2, by] = pts[i];
+                    return yR(ay + (by - ay) * (x - ax) / Math.max(1e-6, bx2 - ax));
+                }
+            }
+            return yR(pts[pts.length - 1][1]);
+        };
 
         // Comparison cumulative line, dashed, under the current one.
         if (p.hasCmp && s.cmpShowLine) {
-            const cmpGen = d3.line<BinDatum>()
-                .defined(b => b.cmpCum != null)
-                .x(b => centre(b))
-                .y(b => yR(b.cmpCum as number))
-                .curve(d3.curveMonotoneX);
             gp.append("path")
-                .datum(bins)
+                .datum(puntos(b => b.cmpCum, b => b.cmpCumPts))
                 .classed("cmp-line", true)
                 .attr("fill", "none")
                 .attr("stroke", cmpLine)
                 .attr("stroke-width", isHC ? Math.max(s.lineWidth, 2) : Math.max(1, s.lineWidth - 0.5))
                 .attr("stroke-dasharray", "5,4")
-                .attr("d", cmpGen)
+                .attr("d", lineGen)
                 .style("pointer-events", "none");
         }
 
         gp.append("path").classed("cum-line", true)
-            .datum(bins)
+            .datum(curPts)
             .attr("fill", "none")
             .attr("stroke", lineColor)
             .attr("stroke-width", isHC ? Math.max(s.lineWidth, 2) : s.lineWidth)
@@ -2592,10 +2744,10 @@ export class Visual implements IVisual {
             gp.selectAll(".cum-dot")
                 .data(bins)
                 .enter().append("circle")
-                .attr("cx", b => centre(b))
+                .attr("cx", b => dotX(b))
                 .attr("cy", b => yR(b.cumPct))
                 // El punto no puede ser más ancho que su barra: en un mosaico pequeño tapaba la curva.
-                .attr("r", Math.max(1.5, Math.min(isHC ? Math.max(s.dotRadius, 5) : s.dotRadius, curW * 0.3)))
+                .attr("r", Math.max(1.5, Math.min(isHC ? Math.max(s.dotRadius, 5) : s.dotRadius, curMin * 0.3)))
                 .attr("fill", dotColor)
                 .attr("stroke", isHC ? hcBg : "#fff")
                 .attr("stroke-width", 1.5)
@@ -2638,7 +2790,13 @@ export class Visual implements IVisual {
 
             const crossBin = bins.find(b => b.cumPct >= ref.value);
             if (crossBin) {
-                const xV = centre(crossBin);
+                // 1.10: inside a rank range, at the entity where the line crosses, named by its rank.
+                let xV = centre(crossBin), crossLabel = crossBin.label;
+                if (crossBin.cumPts) {
+                    const j = Math.max(0, crossBin.cumPts.findIndex(c => c >= ref.value));
+                    xV = xl.entityX(crossBin, j);
+                    crossLabel = `#${this.int(crossBin.rank + j)}`;
+                }
                 this.drawDashedLine(gp, xV, xV, 0, H, refColor, ref.width, true);
 
                 gp.append("text")
@@ -2646,7 +2804,7 @@ export class Visual implements IVisual {
                     .attr("text-anchor", "middle")
                     // tipografia: px (readSettings ya pasó a px los pt del panel)
                     .style("font-size", refFs + "px").style("font-family", this.fuente(s.refFont)).style("font-weight", s.refBold ? "600" : "400").style("fill", refColor)
-                    .text(crossBin.label);
+                    .text(crossLabel);
             }
         });
 
@@ -2655,10 +2813,10 @@ export class Visual implements IVisual {
         const gpNodo = gp.node() as SVGGElement;
         gp.selectAll<SVGElement, unknown>(".cmp-pill, .abc-label").each(function () { gpNodo.appendChild(this); });
 
-        this.drawNotes(gp, bins, W, H, ctx, b => ({ x: centre(b), y: barTop(b) - labelH - pillH, x0: xScale(b.key) ?? 0, x1: (xScale(b.key) ?? 0) + band }),
-            b => yR(b.cumPct), refLines.filter(r => r.show && r.value > 0 && r.value < 100).map(r => yR(r.value)), refFs);
+        this.drawNotes(gp, bins, W, H, ctx, b => ({ x: centre(b), y: barTop(b) - labelH - pillH, x0: xl.bx(b), x1: xl.bx(b) + xl.bw(b) }),
+            b => curveYAt(centre(b)), refLines.filter(r => r.show && r.value > 0 && r.value < 100).map(r => yR(r.value)), refFs);
 
-        if (rangeOn) this.drawRange(gp, p, bins, xScale, W, H, H + baseBottom + 4, shortcutsOn, ctx, fs, ox + M.left, oy + M.top);
+        if (rangeOn) this.drawRange(gp, p, bins, xl, W, H, H + baseBottom + 4, shortcutsOn, ctx, fs, ox + M.left, oy + M.top);
 
         // The Free tier upsell caption used to live here. Removed: Microsoft is
         // explicit that a visual "shouldn't display its own licensing UX, instead
@@ -2895,7 +3053,7 @@ export class Visual implements IVisual {
      */
     private drawRange(
         gp: d3.Selection<SVGGElement, unknown, null, undefined>, p: PanelDatum, bins: BinDatum[],
-        xScale: d3.ScaleBand<string>, W: number, H: number, y: number, shortcutsOn: boolean,
+        xl: XLayout, W: number, H: number, y: number, shortcutsOn: boolean,
         ctx: RenderCtx, fs: number, left: number, top: number
     ): void {
         const tn = p.order.length;
@@ -2914,24 +3072,8 @@ export class Visual implements IVisual {
         let touched = false;
 
         // Rank → x, bar by bar: a named bar holds one entity and a rank range thousands, so a handle sits under the
-        // bar whose entities it bounds. A boundary r sits between rank r and rank r + 1 (0-based).
-        const half = (xScale.step() - xScale.bandwidth()) / 2;
-        const E = bins.map(b => (xScale(b.key) ?? 0) - half);
-        E.push((xScale(bins[bins.length - 1].key) ?? 0) + xScale.bandwidth() + half);
-        const S0 = bins.map(b => b.rank - 1), N = bins.map(b => b.nEntities);
-        const xOf = (r: number): number => {
-            for (let k = 0; k < bins.length; k++) {
-                if (r <= S0[k] + N[k]) return E[k] + (E[k + 1] - E[k]) * Math.max(0, r - S0[k]) / Math.max(1, N[k]);
-            }
-            return E[bins.length];
-        };
-        const rOf = (x: number): number => {
-            if (x <= E[0]) return 0;
-            for (let k = 0; k < bins.length; k++) {
-                if (x < E[k + 1]) return S0[k] + Math.round(N[k] * (x - E[k]) / Math.max(1e-6, E[k + 1] - E[k]));
-            }
-            return tn;
-        };
+        // bar whose entities it bounds. A boundary r sits between rank r and rank r + 1 (0-based). (layoutX, 1.10.)
+        const xOf = xl.xOfRank, rOf = xl.rankOf;
 
         // The stretch of the bars inside the range, at full strength over the dimmed bars: a range can end inside a bar.
         const barsSel = gp.selectAll<SVGRectElement, BinDatum>(".bar");

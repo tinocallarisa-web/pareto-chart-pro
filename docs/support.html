@@ -288,9 +288,11 @@
     <ul>
       <li><strong>Top 15 by name + rest</strong> <span class="badge badge-free">Free</span> — the default for a visual
       inserted in 1.7. The 15 largest entities by name, then the rest in up to four bars by rank, such as
-      <code>#16–62</code>. Those rank bars are drawn lighter and at the <strong>average share per entity</strong>, so the
-      Pareto keeps falling instead of ending in one giant "rest" bar; the cumulative line and the tooltip keep the real
-      totals, and the tooltip adds <em>Average per entity (bar height)</em>.</li>
+      <code>#16–62</code>. Those rank bars are drawn lighter, their height is the <strong>average share per entity</strong>
+      and their <strong>width is proportional to how many entities they hold</strong> (from 1.10), so each one's area is
+      its real total and the Pareto keeps falling instead of ending in one giant "rest" bar. Together they take about 35–45 %
+      of the width; the names keep one band each. The cumulative line climbs across each rank bar through its entities'
+      real points, and the tooltip gives the count, the total and <em>Average per entity (bar height)</em>.</li>
       <li><strong>Vital few by name + rest</strong> <span class="badge badge-pro">Pro</span> — every entity up to the
       summary threshold (80% by default) by name, then the rest by rank. <strong>Max named bars (Pro)</strong> caps
       the names at 10–50 (40 by default). Without a licence it is previewed under the watermark while you edit, and
