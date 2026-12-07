@@ -26,7 +26,7 @@ Everyone has heard that 20% of customers make 80% of sales. The useful questions
 It ranks any entity — customers, SKUs, defect codes, suppliers — and states the answer: "1,120 of 5,000 customers (22.4%) make 80% of sales". Exact, counted customer by customer, recalculated against whatever your slicers select.
 
 FREE: THE EXACT ANSWER, A CORRECT CHART
-• Ranked bars and a cumulative line to 100%, up to two threshold lines and the summary sentence with the exact number of entities
+• Ranked bars in shares of your entities (20% each), a cumulative line to 100% that passes through every entity's real cumulative, up to two threshold lines and the summary sentence with the exact number of entities
 • Your top 15 by name: with more than 30 entities, the 15 largest get a named bar and the rest is grouped by rank ("#16–62"), each as wide as the entities it holds and as tall as their average, so its area is its real total and the curve climbs smoothly across it. With 30 entities or fewer, every entity has its own bar
 • A range bar under the chart: drag two handles, or use the keyboard, to pick a stretch of ranks — the top 50, #51 to #200 — and filter the page to exactly those entities (up to 10,000 entities per filter; not with small multiples)
 • Report theme by default, so the chart takes your report's colours like a native visual, plus six style templates including an IBCS style

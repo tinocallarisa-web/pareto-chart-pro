@@ -287,7 +287,7 @@
     <p>With <strong>more than 30 entities</strong>, <strong>Format → Pareto → Bars with names</strong> decides what you see:</p>
     <ul>
       <li><strong>Top 15 by name + rest</strong> <span class="badge badge-free">Free</span> — the default for a visual
-      inserted in 1.7. The 15 largest entities by name, then the rest in up to four bars by rank, such as
+      inserted in 1.7–1.9. The 15 largest entities by name, then the rest in up to four bars by rank, such as
       <code>#16–62</code>. Those rank bars are drawn lighter, their height is the <strong>average share per entity</strong>
       and their <strong>width is proportional to how many entities they hold</strong> (from 1.10), so each one's area is
       its real total and the Pareto keeps falling instead of ending in one giant "rest" bar. Together they take about 35–45 %
@@ -298,8 +298,10 @@
       the names at 10–50 (40 by default). Without a licence it is previewed under the watermark while you edit, and
       reading view shows the Top 15.</li>
       <li><strong>Bins of entities</strong> <span class="badge badge-free">Free</span> — bins of a fixed share of the
-      population — <code>0–20%</code>, <code>20–40%</code>… — so 10,000 SKUs read as a handful of bars. This is the
-      chart of earlier versions, and a report made before 1.7 keeps it.</li>
+      population — <code>0–20%</code>, <code>20–40%</code>… — so 10,000 SKUs read as a handful of bars. <strong>The default for a new visual from 1.10</strong>, and the chart
+      of reports made before 1.7. It answers the usual question — what % of the customers makes 80% of sales. From 1.10
+      the cumulative line passes through each entity's real cumulative, the dot sits at the end of its bar, and the 80% line
+      crosses at the exact share, the same figure as the summary sentence.</li>
     </ul>
   </div>
 
@@ -992,8 +994,9 @@ SWITCH (
     <div class="faq-body">
       <p>With 30 entities or fewer the visual draws one named bar per entity — the classic Pareto of defect types
       or segments. Grouping three segments into "0–33%" bins would hide which segment is which. Above 30 entities,
-      a visual inserted in 1.7 shows the top 15 by name and the rest by rank; choose <strong>Format → Pareto → Bars
-      with names → Bins of entities</strong> for percentage bins. Reports made before 1.7 keep their bins.</p>
+      a new visual shows percentage bins; a visual inserted in 1.7–1.9 shows the top 15 by name and the rest by rank.
+      Switch with <strong>Format → Pareto → Bars with names</strong>: <em>Bins of entities</em>, <em>Top 15 by name +
+      rest</em> or, with Pro, <em>Vital few by name + rest</em>.</p>
     </div>
   </details>
 
@@ -1088,7 +1091,7 @@ SWITCH (
   <details>
     <summary>Why does the free version show five bars?</summary>
     <div class="faq-body">
-      <p>That is <em>Bins of entities</em>, the chart of reports made before 1.7: without Pro the bin size is fixed at 20%, so the chart shows five bars — the top fifth of your entities, the next fifth, and so on. It is a complete, correct Pareto — the summary sentence and the cumulative line are exact. Pro lets you set the bin size from 1% to 20% (Pareto → Bin size %) for finer bars. On the free tier you can also switch <strong>Pareto → Bars with names</strong> to <em>Top 15 by name + rest</em>, the default for new visuals; with 30 entities or fewer the chart shows one named bar per entity in both versions.</p>
+      <p>That is <em>Bins of entities</em>, the default chart: without Pro the bin size is fixed at 20%, so the chart shows five bars — the top fifth of your entities, the next fifth, and so on. It is a complete, correct Pareto — the summary sentence and the cumulative line are exact. Pro lets you set the bin size from 1% to 20% (Pareto → Bin size %) for finer bars. On the free tier you can also switch <strong>Pareto → Bars with names</strong> to <em>Top 15 by name + rest</em> to see the largest by name; with 30 entities or fewer the chart shows one named bar per entity in both versions.</p>
     </div>
   </details>
 

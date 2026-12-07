@@ -12,6 +12,9 @@ No pre-sorting, no cumulative measure in DAX. Ranking, named bars and the cumula
 
 ## NEW IN 1.10.0.0
 
+- A new visual starts in bins of entities (free): each bar is 20 % of your customers, best first. The line passes
+  through the real cumulative of each customer and the 80 % line crosses at the exact share, the figure in the summary
+  sentence. For names, Format → Pareto → Bars with names → Top 15 by name + rest.
 - Two Paretos, one filters the other (free). Same Entity and Value in both. Click a bar of the first, or drag its
   range bar, and the second is recalculated with only those customers. In the second choose Format → Pareto → Bars with
   names → Top 15 by name + rest to read who they are, and title it Within the selection: its percentages are of the

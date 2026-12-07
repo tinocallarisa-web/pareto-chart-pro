@@ -10,7 +10,9 @@ Privileges unchanged (`[]`). Nothing renamed or removed. Added: data role `annot
 the copy/paste panel in edit mode, free); `legend.title`. The panel writes the format settings as text; *Apply* accepts
 only properties that exist in the format pane, with their type and range, and saves them in one `persistProperties` call
 after the click. It never reads the clipboard and the text holds no data. The drawing scales as a whole (CSS transform,
-0.6–1) below 760 × 440.
+0.6–1) below 760 × 440. The one-time save on inserting a new visual now writes `namedBars = bins` (1.7–1.9 wrote
+`top15`); existing reports keep what they saved. In *Bins of entities* the cumulative line now passes through each
+entity's real cumulative point (no new property).
 
 ## New in 1.9.0.0
 
@@ -55,7 +57,7 @@ groups several entities. See CHANGELOG.md.
   entity up to the summary threshold by name, capped by `namedMax`, 10–50, default 40; without a licence, preview in
   edit mode and Top 15 in reading view). With 30 entities or fewer, every entity is named, as before.
 - **Persistence.** Besides the setup guide clicks and a template change, `persistProperties` runs **once** when a new
-  visual is inserted with no fields bound and no `namedBars` saved: it saves `namedBars = top15`. A pre-1.7 report
+  visual is inserted with no fields bound and no `namedBars` saved: it saves `namedBars = bins` (from 1.10; `top15` in 1.7–1.9). A pre-1.7 report
   always opens with its fields, so it never reaches that path and keeps bins. Never in the selection callback, never
   while dragging the range bar.
 - **Range bar (Free; shortcuts and summary Pro).** HTML band under the axis with two slider handles by rank
@@ -115,7 +117,7 @@ rank range — which is what keeps the chart readable from tens to hundreds of t
   `host.applyJsonFilter` into `general.filter`, the standard Power BI filter mechanism. Format
   properties are persisted only from setup guide clicks, a template change, *Apply* or closing the copy/paste format panel,
   and once on inserting a
-  new visual (`pareto.namedBars = top15`), as described in the 1.7 section.
+  new visual (`pareto.namedBars = bins` from 1.10), as described in the 1.7 section.
 - No local file access, no `localStorage`, no cookies.
 
 ## Licensing
@@ -153,7 +155,7 @@ rank range — which is what keeps the chart readable from tens to hundreds of t
 ## Free vs Pro
 Free tier:
 - Full Pareto chart: ranked bars, cumulative percentage line
-- Top 15 by name + rank ranges (default for new visuals), or fixed 20% bins (5 bars)
+- Fixed 20% bins, 5 bars (default for new visuals), or Top 15 by name + rank ranges
 - Range bar: drag and keyboard, filters the page to the selected ranks
 - Report theme (default) and the six 1.6 templates (Clean, Minimal, Contrast, Soft, Compact, IBCS style)
 - Up to 2 reference lines, default at 80%
@@ -233,9 +235,9 @@ for segment continuation.
 ### Free tier
 1. Import the `.pbiviz` into Power BI Desktop.
 2. Bind a dimension (e.g. `Customer`) to `Entity` and a numeric measure (e.g. `Sales`) to `Value`.
-3. With more than 30 entities, a new visual renders 15 named bars and up to 4 rank-range bars, with a
-   cumulative percentage line and a reference line at 80% (Pareto → Bars with names → Bins of entities
-   gives 5 bars of 20%).
+3. With more than 30 entities, a new visual renders 5 bars of 20% of the entities, with a cumulative
+   percentage line and a reference line at 80% crossing at the share the summary sentence gives
+   (Pareto → Bars with names → Top 15 by name + rest gives 15 named bars and up to 4 rank-range bars).
 4. Click a bar: other visuals filter to that bin's entities. Click it again to clear.
 5. Tab into the chart, move with the arrow keys, press `Enter` to select. Cross-filtering behaves as
    it does with the mouse, and a tooltip appears on focus.

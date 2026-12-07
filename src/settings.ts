@@ -31,7 +31,7 @@ export class ParetoCard extends SimpleCard {
     displayName = "Pareto";
     displayNameKey = "Obj_pareto";
 
-    // 1.7. No value saved = a report made before 1.7: bins, as it was. A visual inserted in 1.7 saves "top15".
+    // No value saved = a report made before 1.7: bins, as it was. A visual inserted in 1.7–1.9 saved "top15"; from 1.10, "bins".
     namedBars   = new AutoDropdown({ name: "namedBars", displayName: "Bars with names", displayNameKey: "Prop_pareto_namedBars", value: "bins" });
     namedMax    = new NumUpDown({ name: "namedMax", displayName: "Max named bars (Pro)", displayNameKey: "Prop_pareto_namedMax", value: 40 });
     binSizePct  = new NumUpDown({ name: "binSizePct",  displayName: "Bin size % of entities (Pro)", displayNameKey: "Prop_pareto_binSizePct", value: 5 });

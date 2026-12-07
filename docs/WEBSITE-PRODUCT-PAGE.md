@@ -31,9 +31,8 @@ customers (22.4%) make 80% of sales"*, counted entity by entity and recalculated
 ### Free: the exact answer and a correct chart
 - Ranked bars, cumulative percentage line, summary sentence with the exact number of entities
 - Up to two reference lines (80% by default)
-- **Bars with names:** with 30 entities or fewer, one named bar each; above that, *Top 15 by name +
-  rest* (the default for new visuals) or *Bins of entities* (fixed 20% bins, the chart of earlier
-  versions)
+- **Bars with names:** with 30 entities or fewer, one named bar each; above that, *Bins of entities*
+  (fixed 20% bins, the default) or *Top 15 by name + rest*
 - **Range bar:** two handles by rank, drag or keyboard, filters the page to those entities; says
   *Range out of date* with Reapply / Clear when other filters change the data
 - **Style templates:** Report theme (default), Clean, Minimal, Contrast, Soft, Compact, IBCS style

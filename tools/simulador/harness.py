@@ -225,6 +225,11 @@ async def main():
         await pg.close()
         pg = await page(b, "sim_pro", None, 640, 400, name="10_landing")
         await pg.close()
+        # 1.10 (Tino, 07-12): al insertarlo (editando, sin campos) guarda «Bins of entities», no Top 15 con la cola agrupada.
+        pg = await page(b, "sim_pro", {"metadata": {"columns": [], "objects": {}}}, 640, 400, view=1, name="10b_insertar")
+        per = await pg.evaluate("() => JSON.stringify(window.__persist)")
+        check("al insertar se guarda namedBars = bins", '"namedBars":"bins"' in per and "top15" not in per, per[:200])
+        await pg.close()
         await b.close()
     print(f"\n{len(FALLOS)} fallos" + (": " + ", ".join(FALLOS) if FALLOS else ""))
     sys.exit(1 if FALLOS else 0)

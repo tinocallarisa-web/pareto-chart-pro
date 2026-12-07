@@ -103,7 +103,7 @@ try:
     # Pasos de la ficha web anteriores a la 1.7 (barras por tramos, umbral en Threshold Colors): con más de 30 entidades
     # salen las 15 mayores por nombre y el 80 % lo marca la línea de referencia 1 (auditoría 01-12-2026).
     for v, n in (("The bars come out ranked and binned, with the cumulative % curve over them.",
-                  "Under Bars with names pick Bins of entities: each bar is 20 % of your customers with what they sell."),
+                  "Each bar is 20 % of your customers, best first, with what they sell; the line adds them up."),
                  ("Set the cumulative threshold under Threshold Colors to see where the 80/20 point falls.",
                   "Reference line 1 marks 80%: change it under Reference Lines.")):
         ficha = ficha.replace(v, n)

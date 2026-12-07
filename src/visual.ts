@@ -477,10 +477,14 @@ interface BinDatum {
      */
     avgDiv:         number;
     /**
-     * 1.10, rank ranges only: the cumulative % after each of its entities, so the line is drawn through the real
-     * points across the range's width instead of jumping from one range to the next. Null for every other bar.
+     * 1.10, rank ranges and bins of entities: the cumulative % after each of its entities, so the line is drawn
+     * through the real points across the bar's width instead of jumping from one bar to the next. In bins the point
+     * used to sit at the centre of the bar holding the value at its END, so the line crossed 80 % about half a bin
+     * early (19.5 % on screen against 22.4 % in the summary). Null for named bars (one entity each).
      */
     cumPts:         number[] | null;
+    /** A bin of entities (a share of the ranking, "20–25%"), as opposed to a named bar or a rank range ("#16–112"). */
+    pctBin:         boolean;
     /** The same for the comparison line (the hybrid mode compares entity by entity). */
     cmpCumPts:      number[] | null;
     /**
@@ -988,7 +992,9 @@ export class Visual implements IVisual {
                 if (this.editing && sinCampos && !this.namedDefaultDone
                     && ((dv?.metadata?.objects as any)?.pareto?.namedBars) === undefined) {
                     this.namedDefaultDone = true;
-                    this.persistir("pareto", { namedBars: "top15" });
+                    // 1.10: bins of entities. With many entities Top 15 drew a grouped tail first, and the first chart a
+                    // user sees should not be a reading we would not put in an example (Tino, 07-12-2026).
+                    this.persistir("pareto", { namedBars: "bins" });
                 }
                 this.container.selectAll(".loading-indicator").remove();
                 this.proPreview = false;
@@ -1720,6 +1726,7 @@ export class Visual implements IVisual {
         // With named bars it has to be the SAME entity: a bar labelled "Retail" with
         // last year's number one behind it (maybe HoReCa) would be a false reading.
         let cmpBinValues: number[] | null = null;
+        let cmpSource: number[] = [];
         let cmpTotal = 0;
         if (inp.cmp) {
             const ranked = rows.map(r => r.cmp).sort((a, b) => b - a).slice(skipTop, n - skipBottom || n);
@@ -1728,6 +1735,7 @@ export class Visual implements IVisual {
                 cmpNeed = needFor(ranked, cmpTotal);
                 cmpBinValues = [];
                 const source = entityAligned ? trimmedRows.map(r => r.cmp) : ranked;
+                cmpSource = source;
                 if (entityAligned) cmpTotal = source.reduce((a, v) => a + v, 0);
                 for (let k = 0; k < nBins; k++) {
                     let sum = 0;
@@ -1772,7 +1780,7 @@ export class Visual implements IVisual {
             const isNamed = named || (hybrid && k < head);
             // 1.10: the rank ranges carry the line entity by entity (see cumPts).
             let cumPts: number[] | null = null, cmpCumPts: number[] | null = null;
-            if (hybrid && !isNamed) {
+            if (!isNamed) {
                 cumPts = [];
                 let c = cumPct - pctShare;
                 for (const r of b) { c += (r.value / total) * 100; cumPts.push(c); }
@@ -1785,10 +1793,11 @@ export class Visual implements IVisual {
                 cmpShare = (cmpValue / cmpTotal) * 100;
                 cmpCum  += cmpShare;
                 cmpCumNow = cmpCum;
-                if (cumPts && entityAligned) {
+                if (cumPts) {
+                    // Hybrid: the same entities; bins: the comparison's own ranking, the same slice of it.
                     cmpCumPts = [];
                     let c = cmpCum - cmpShare;
-                    for (const r of b) { c += (r.cmp / cmpTotal) * 100; cmpCumPts.push(c); }
+                    for (let j = starts[k]; j < starts[k + 1]; j++) { c += ((cmpSource[j] ?? 0) / cmpTotal) * 100; cmpCumPts.push(c); }
                     cmpCumPts[cmpCumPts.length - 1] = cmpCum;
                 }
             }
@@ -1833,6 +1842,7 @@ export class Visual implements IVisual {
                 named:   isNamed,
                 avgDiv:  hybrid && !isNamed ? b.length : 1,
                 cumPts,
+                pctBin:  !isNamed && !hybrid,
                 cmpCumPts,
                 prevRank: isNamed && prevRankOf ? (prevRankOf.get(b[0].index) ?? 0) : null,
                 rank:    starts[k] + 1,
@@ -2375,6 +2385,7 @@ export class Visual implements IVisual {
 
         // Scales. 1.10: layoutX instead of d3.scaleBand — the rank ranges are as wide as their entities.
         const xl = layoutX(bins, W, padding);
+        const tnAll = bins.length ? bins[bins.length - 1].rank - 1 + bins[bins.length - 1].nEntities : 0;
 
         const yL = d3.scaleLinear()
             .domain([0, yMax])
@@ -2795,7 +2806,8 @@ export class Visual implements IVisual {
                 if (crossBin.cumPts) {
                     const j = Math.max(0, crossBin.cumPts.findIndex(c => c >= ref.value));
                     xV = xl.entityX(crossBin, j);
-                    crossLabel = `#${this.int(crossBin.rank + j)}`;
+                    // A bin is read as a share of the entities: «22.4%», like the summary; a range by rank: «#32».
+                    crossLabel = crossBin.pctBin ? this.pct((crossBin.rank + j) * 100 / Math.max(1, tnAll), 1) : `#${this.int(crossBin.rank + j)}`;
                 }
                 this.drawDashedLine(gp, xV, xV, 0, H, refColor, ref.width, true);
 
@@ -4169,17 +4181,16 @@ export class Visual implements IVisual {
             const pruebas: [string, string, boolean, () => void][] = [
                 [this.t("Guide_TryVital", "Vital few by name"), this.t("Guide_TryVitalWhy", "every customer up to 80%, by name"),
                     objs?.pareto?.namedBars === "vitalFew",
-                    () => this.persistir("pareto", { namedBars: objs?.pareto?.namedBars === "vitalFew" ? "top15" : "vitalFew" })],
+                    () => this.persistir("pareto", { namedBars: objs?.pareto?.namedBars === "vitalFew" ? "bins" : "vitalFew" })],
                 [this.t("Guide_TryBins", "Finer bars: 20 bins of 5%"), this.t("Guide_TryBinsWhy", "see exactly where the 80% is reached"),
                     objs?.pareto?.binSizePct !== undefined && Number(objs.pareto.binSizePct) !== 20 && (objs?.pareto?.namedBars ?? "bins") === "bins",
-                    // 1.7: finer bins only show in "Bins of entities". A visual inserted in 1.7 starts in Top 15, so the
-                    // Try switches it to bins and back; a report made before 1.7 (no namedBars saved) only changes the size.
+                    // Finer bins only show in "Bins of entities". From 1.10 a visual starts there (1.7–1.9 started in
+                    // Top 15); the Try sets the size and, if the report uses names, switches it to bins.
                     () => {
                         const nuevo = objs?.pareto?.namedBars !== undefined;
                         const activo = objs?.pareto?.binSizePct !== undefined && (objs?.pareto?.namedBars ?? "bins") === "bins";
                         if (activo) {
                             this.host.persistProperties({ remove: [{ objectName: "pareto", selector: null as any, properties: { binSizePct: null } }] });
-                            if (nuevo) this.persistir("pareto", { namedBars: "top15" });
                         } else {
                             this.persistir("pareto", nuevo ? { binSizePct: 5, namedBars: "bins" } : { binSizePct: 5 });
                         }

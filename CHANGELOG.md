@@ -24,8 +24,15 @@
   plot; the named bars keep one band each. The cumulative line (and the comparison line) climbs across each rank bar
   through its entities' real cumulative points, with a dot only at the end of the range. The 80 % reference line crosses
   at the exact entity, labelled with its rank ("#32"), and the ABC zones are placed by rank, so they now line up with the
-  bars in this mode. The comparison bars, highlight, range bar, labels, pills and notes follow the new widths. *Bins of
-  entities* is unchanged.
+  bars in this mode. The comparison bars, highlight, range bar, labels, pills and notes follow the new widths.
+- **A new visual starts in *Bins of entities*.** From 1.7 to 1.9 a visual inserted with many entities started in *Top 15
+  by name + rest*, so the first chart showed a tail grouped by rank. Now it starts with each bar a share of the entities
+  (20 % without Pro), which answers the usual question — what % of the customers makes 80 % of sales. *Top 15* and *Vital
+  few* are one click away in *Bars with names*. Existing reports keep the mode they saved.
+- **Bins of entities: the line passes through the real cumulative points.** The point of a bin used to sit at the centre of
+  the bar while holding the cumulative at its end, so the line crossed 80 % about half a bin early (19.5 % on screen with
+  5,000 customers whose summary said 22.4 %). Now the line climbs entity by entity across each bin, the dot sits at the end
+  of the bar, and the 80 % reference line crosses at the exact share, labelled with it ("22.4%"). The comparison line too.
 - **The whole chart shrinks with the visual.** Below about 760 × 440 the margins, lines, dots, range bar and text shrink
   together, to 60 % at most; in 1.9 only the text did. *Minimum text size* still wins.
 
