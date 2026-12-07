@@ -17,6 +17,7 @@ WHAT CHANGED IN 1.10 (privileges unchanged: [])
    shows the format settings as text to copy; Apply validates each one (known
    property, type, range) and saves them. No data; clipboard is never read.
 3. legend.title. The whole drawing scales below 760x440.
+4. A new visual starts in Bins of entities; in bins the curve is exact per entity.
 Nothing renamed or removed.
 
 TESTING

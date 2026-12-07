@@ -27,7 +27,7 @@ It ranks any entity — customers, SKUs, defect codes, suppliers — and states 
 
 FREE: THE EXACT ANSWER, A CORRECT CHART
 • Ranked bars in shares of your entities (20% each), a cumulative line to 100% that passes through every entity's real cumulative, up to two threshold lines and the summary sentence with the exact number of entities
-• Your top 15 by name: with more than 30 entities, the 15 largest get a named bar and the rest is grouped by rank ("#16–62"), each as wide as the entities it holds and as tall as their average, so its area is its real total and the curve climbs smoothly across it. With 30 entities or fewer, every entity has its own bar
+• Or your top 15 by name, one click away: with more than 30 entities, the 15 largest get a named bar and the rest is grouped by rank ("#16–62"), each as wide as the entities it holds and as tall as their average, so its area is its real total and the curve climbs smoothly across it. With 30 entities or fewer, every entity has its own bar
 • A range bar under the chart: drag two handles, or use the keyboard, to pick a stretch of ranks — the top 50, #51 to #200 — and filter the page to exactly those entities (up to 10,000 entities per filter; not with small multiples)
 • Report theme by default, so the chart takes your report's colours like a native visual, plus six style templates including an IBCS style
 • Copy and paste format: give the look of one Pareto to the others, in this report or another
@@ -64,7 +64,7 @@ Documentation, scenarios and sample data: https://tinocallarisa-web.github.io/pa
 Support: support@tcviz.com
 
 WHAT'S NEW IN 1.10.0.0
-Annotations on the bars (Pro), copy and paste format (free), a legend title, and a chart that shrinks as a whole on small tiles.
+Annotations on the bars (Pro), copy and paste format (free), a legend title, and a chart that shrinks as a whole on small tiles. A new chart starts in bins of entities, and the 80% line is labelled with the exact share.
 ```
 
 Paste the **HTML**, not this text: `python C:\tcviz\utillaje\ficha_html.py "C:\tcviz\dev\Pareto\pareto-chart-pro"`
@@ -89,7 +89,7 @@ Text for the new Pro plan (1.99 per user per month · 19 per year). Prices go in
 fields, never in the offer description.
 
 ```
-Pro shows exactly who the vital few are, what changed and where: every entity up to the threshold by name (up to 50 named bars); period comparison with comparison bars, a dashed cumulative line, the change on every bar in percentage points, rank moves (▲/▼/new) and who is no longer among the vital few; ABC zones with adjustable opacity and labels; small multiples (one Pareto per region or plant) with panel styling; range-bar shortcuts (Vital few, A, B, C, Tail) with a range summary; six collection styles; bin sizes from 1% to 20%; outlier exclusion; annotations on the bars; value labels and a third reference line. The free tier remains a complete, correct Pareto chart with the top 15 by name and the range bar.
+Pro shows exactly who the vital few are, what changed and where: every entity up to the threshold by name (up to 50 named bars); period comparison with comparison bars, a dashed cumulative line, the change on every bar in percentage points, rank moves (▲/▼/new) and who is no longer among the vital few; ABC zones with adjustable opacity and labels; small multiples (one Pareto per region or plant) with panel styling; range-bar shortcuts (Vital few, A, B, C, Tail) with a range summary; six collection styles; bin sizes from 1% to 20%; outlier exclusion; annotations on the bars; value labels and a third reference line. The free tier remains a complete, correct Pareto chart with bins of 20%, the top 15 by name and the range bar.
 ```
 
 The price of an existing plan cannot be changed: that is why 1.7 goes with a new plan.

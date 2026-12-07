@@ -23,14 +23,16 @@ thresholds you care about — 80% by default. A summary sentence states the answ
 *"1,120 of 5,000 entities (22.4%) make 80% of the total"*.
 
 With 30 entities or fewer every entity has its own named bar, the classic Pareto. Above that,
-the 15 largest are drawn by name and the rest in up to four bars by rank (*#16–62*), at the
-average share per entity so the curve keeps falling — or, if you prefer, bins of a fixed share
-of entities, which keep the chart readable whether the model has 40 SKUs or 400,000. A range bar
+a new chart draws bins of a fixed share of entities (20% each in Free), which keep the chart
+readable whether the model has 40 SKUs or 400,000 — or, one click away, the 15 largest by name
+and the rest in up to four bars by rank (*#16–62*), each as wide as the entities it holds. A range bar
 under the chart filters the page to any stretch of ranks.
 
 **New in 1.10.0.0:** annotations, a note on the bars you choose from a text measure (Pro); copy and
 paste format between charts, in the same report or a different one (free); a legend title; and the
-whole chart now shrinks with the visual on small tiles. See the
+whole chart now shrinks with the visual on small tiles. A new chart starts in bins of entities, the
+cumulative line passes through every entity's real cumulative and the 80% crossing is labelled with
+the exact share (*22.4%*). See the
 [changelog](https://tinocallarisa-web.github.io/pareto-chart-pro/changelog.html).
 
 **Power BI features supported:** conditional formatting (fx) · small multiples · cross-filtering,

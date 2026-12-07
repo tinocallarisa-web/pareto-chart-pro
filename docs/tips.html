@@ -197,7 +197,7 @@
 
   <h1>Tips &amp; Best Practices</h1>
   <p class="lead">Pareto Chart Pro answers one question well: <em>how much of the result comes from how few of
-  the entities?</em> This page covers how to frame that question for seven common business scenarios, how to scale
+  the entities?</em> This page covers how to frame that question for eight common business scenarios, how to scale
   to large models, and the mistakes that make a Pareto chart misleading.</p>
 
   <h2 id="scenarios">Eight worked scenarios</h2>
@@ -208,9 +208,9 @@
     <p><strong>Setup:</strong> <code>Entity</code> = Customer, <code>Value</code> = Revenue (12-month rolling),
     <code>Tooltips</code> = Gross Margin, Order Count. Reference line 1 at 80%.</p>
     <p><strong>Read it like this:</strong> the summary sentence gives the exact count — <em>"1,120 of 5,000 customers
-    (22.4%) make 80% of the total"</em>. The 15 largest customers are drawn by name (<em>Top 15 by name + rest</em>,
-    free), so you see who they are without a table; the rank bars after them (<em>#16–62</em>…) show how fast the
-    rest falls away. The earlier the cumulative line crosses 80%, the more concentrated — and the more fragile —
+    (22.4%) make 80% of the total"</em>. Each bar is 20% of the customers, best first (<em>Bins of entities</em>, free), and the
+    80% line is labelled with the exact share, <em>22.4%</em>. To see who they are without a table, switch
+    <em>Bars with names</em> to <em>Top 15 by name + rest</em> (free). The earlier the cumulative line crosses 80%, the more concentrated — and the more fragile —
     the revenue base.</p>
     <p><strong>Go further:</strong> with Pro, <em>Vital few by name + rest</em> names every customer up to 80% (up to
     50). On the free tier, drag the range bar over the first ranks to filter the page to exactly those customers.</p>
@@ -234,8 +234,8 @@
     <p><strong>Question:</strong> which few causes explain most of the failures?</p>
     <p><strong>Setup:</strong> <code>Entity</code> = Defect code (or incident category),
     <code>Value</code> = Incident count, <code>Tooltips</code> = Downtime hours, Cost of rework.
-    Reference line 1 at 80%. With 30 codes or fewer every code has its own named bar; with more, the top 15 are
-    named, or every code up to 80% with <em>Vital few by name</em> (Pro).</p>
+    Reference line 1 at 80%. With 30 codes or fewer every code has its own named bar; with more, bins of codes,
+    the top 15 by name, or every code up to 80% with <em>Vital few by name</em> (Pro).</p>
     <p><strong>Read it like this:</strong> this is the original Juran use case. The named bars left of the 80% line
     are the causes where corrective action buys the most. Adding <em>cost</em> as a tooltip measure often reverses the priority
     order — the most frequent defect is frequently not the most expensive one.</p>

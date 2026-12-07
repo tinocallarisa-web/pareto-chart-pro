@@ -112,6 +112,8 @@ own notification; reading view shows the free chart.
 - **Added**: Copy and paste format between charts, in the same report or a different one (free)
 - **Added**: Legend title
 - **Changed**: The whole chart shrinks with the visual on small tiles
+- **Changed**: A new visual starts in Bins of entities; in bins the cumulative line passes through every entity and the 80% crossing is labelled with the exact share
+- **Changed**: Rank bars after the names are as wide as the entities they hold
 
 ### Version 1.9.0.0 (December 2026)
 - **Added**: A font for every text; width and label font of the reference lines; font and size of the comparison changes (Pro)
@@ -121,7 +123,7 @@ own notification; reading view shows the free chart.
 - **Added**: Accessibility card — high contrast, focus ring, minimum text size (free)
 
 ### Version 1.7.0.0 (November 2026)
-- **Added**: Bars with names — Top 15 by name + rest (free, default for new visuals) and Vital few by
+- **Added**: Bars with names — Top 15 by name + rest (free, default for new visuals in 1.7–1.9) and Vital few by
   name + rest (Pro, up to 50); reports made before 1.7 keep their bins
 - **Added**: Range bar — filter the page by a stretch of ranks (free); Vital few / A / B / C / Tail
   shortcuts and range summary (Pro)

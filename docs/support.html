@@ -213,6 +213,9 @@
       <li><strong>Copy and paste format</strong> <span class="badge badge-free">Free</span> — copy the look of one Pareto Chart Pro and paste it into another, in the same report or a different one, as a reusable format template. See <a href="#copy-format">Copy and paste format</a>.</li>
       <li><strong>The whole chart shrinks with the visual</strong> below about 760 × 440: margins, lines, dots, range bar and text together. <em>Minimum text size</em> still wins.</li>
       <li><strong>Legend title</strong>, and the axes now take the font chosen in <em>Axes → Font</em>.</li>
+      <li><strong>A new visual starts in <em>Bins of entities</em></strong> — each bar is a share of your entities, best first.</li>
+      <li><strong>Exact line in bins</strong> — the cumulative line passes through every entity's real cumulative, and the 80% crossing is labelled with the exact share of entities (for example <em>22.4%</em>).</li>
+      <li><strong>Rank bars as wide as their entities</strong> — after the names, a bar like <em>#16–62</em> is as wide as the entities it holds, so its area is its real total.</li>
     </ul>
     <p><strong>New in 1.9.0.0:</strong></p>
     <ul>
@@ -235,8 +238,9 @@
     <p>The <strong>summary sentence</strong> above the chart gives the answer in words — for example
     <em>"1,120 of 5,000 entities (22.4%) make 80% of the total"</em>. The <strong>left Y-axis</strong> shows each
     bar's share of the total; the <strong>right Y-axis</strong> shows the cumulative percentage. The default
-    reference line marks the 80% threshold. With more than 30 entities, the 15 largest are drawn by name and the
-    rest in a few bars by rank (<em>#16–62</em>); with 30 or fewer, every entity has its own bar.</p>
+    reference line marks the 80% threshold. With more than 30 entities, each bar is 20% of your entities
+    (<em>Bins of entities</em>); the 15 largest by name are one click away in <em>Bars with names</em>. With 30 or
+    fewer, every entity has its own bar.</p>
 
     <h3>4. Filter by rank with the range bar</h3>
     <p>Drag the two handles under the chart — or Tab to them and use the arrow keys — to pick a stretch of ranks, such
@@ -292,7 +296,8 @@
       and their <strong>width is proportional to how many entities they hold</strong> (from 1.10), so each one's area is
       its real total and the Pareto keeps falling instead of ending in one giant "rest" bar. Together they take about 35–45 %
       of the width; the names keep one band each. The cumulative line climbs across each rank bar through its entities'
-      real points, and the tooltip gives the count, the total and <em>Average per entity (bar height)</em>.</li>
+      real points; the 80% line crosses at the exact entity and is labelled with its rank (for example <em>#32</em>), and
+      the ABC zones are placed by rank. The tooltip gives the count, the total and <em>Average per entity (bar height)</em>.</li>
       <li><strong>Vital few by name + rest</strong> <span class="badge badge-pro">Pro</span> — every entity up to the
       summary threshold (80% by default) by name, then the rest by rank. <strong>Max named bars (Pro)</strong> caps
       the names at 10–50 (40 by default). Without a licence it is previewed under the watermark while you edit, and
@@ -396,7 +401,7 @@ SWITCH (
       <li>A range of more than <strong>10,000 entities</strong> is not filtered: the visual says so rather than filtering
       part of it (see <a href="#performance">Performance &amp; scale</a>).</li>
       <li>The range bar is not shown with small multiples, on a hierarchy level that can still drill down, when the
-      report author has turned interactions off, or in very small tiles (about 190 × 140 px).</li>
+      report author has turned interactions off, or in very small tiles (under about 220 × 160 px).</li>
     </ul>
   </div>
 
@@ -489,7 +494,7 @@ SWITCH (
   <h3>Pareto</h3>
   <table>
     <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
-    <tr><td>Bars with names</td><td>Top 15 by name + rest</td><td>With more than 30 entities: <em>Bins of entities</em>, <em>Top 15 by name + rest</em> (free) or <em>Vital few by name + rest</em> (Pro). A report made before 1.7 keeps <em>Bins of entities</em>.</td></tr>
+    <tr><td>Bars with names</td><td>Bins of entities (Top 15 by name + rest for visuals inserted in 1.7–1.9)</td><td>With more than 30 entities: <em>Bins of entities</em>, <em>Top 15 by name + rest</em> (free) or <em>Vital few by name + rest</em> (Pro). A report made before 1.7 keeps <em>Bins of entities</em>.</td></tr>
     <tr><td>Max named bars <span class="badge badge-pro">Pro</span></td><td>40</td><td>With <em>Vital few by name</em>, the most entities drawn by name (10–50).</td></tr>
     <tr><td>Bin size % <span class="badge badge-pro">Pro</span></td><td>5%</td><td>With <em>Bins of entities</em>, each bar represents this percentage of ranked entities. Range: 1–20%. Free tier is fixed at 20%.</td></tr>
     <tr><td>Exclude bottom % <span class="badge badge-pro">Pro</span></td><td>0</td><td>Remove the lowest-value N% of entities before binning (outlier filter).</td></tr>
@@ -917,7 +922,7 @@ SWITCH (
   <details>
     <summary>Why do I see "(Pro)" settings I cannot use?</summary>
     <div class="faq-body">
-      <p>Every setting in the format pane is listed for all users, and the ones included in the Pro plan carry <strong>(Pro)</strong> in their name — vital few by name, bin size, outlier exclusion, value labels, the third reference line, comparison, small multiples, ABC zones, the range bar's shortcuts and the six collection styles. They are shown rather than hidden so you can see what the plan includes before deciding.</p>
+      <p>Every setting in the format pane is listed for all users, and the ones included in the Pro plan carry <strong>(Pro)</strong> in their name — vital few by name, bin size, outlier exclusion, value labels, the third reference line, annotations, comparison, small multiples, ABC zones, the range bar's shortcuts and the six collection styles. They are shown rather than hidden so you can see what the plan includes before deciding.</p>
       <p>If you turn one on without a licence while <strong>editing</strong> a report, the chart draws it working, under a <strong>Pro preview</strong> watermark that names the Pro features in use — centred, never covering the data — and Power BI shows its own notification with a link to get a licence — so you see your own data with the feature before deciding. In reading view, and wherever licences cannot be read, the chart shows the Free result with no watermark: a published report never uses a feature nobody paid for. Your setting is stored and applies cleanly as soon as the licence is active.</p>
     </div>
   </details>
@@ -1042,7 +1047,7 @@ SWITCH (
         <li><strong>Power BI Service:</strong> the visual streams data in segments and has been <strong>verified at 500,000 entities</strong>. The first segment is 30,000 rows; further segments are fetched automatically.</li>
         <li><strong>Power BI Desktop:</strong> segment fetching is not available, so the visual is capped at <strong>30,000 rows</strong> and shows an amber <em>"Partial data"</em> notice with the number of rows received. This is a Power BI Desktop platform limitation, not a tier limit — the row cap is identical in Free and Pro.</li>
       </ul>
-      <p>Size rarely hurts readability: 10,000 SKUs render as 15 named bars and four rank bars, or as 5 bars at the Free 20% bin size, or 10 bars at a Pro 10% bin size. What size does affect is cross-filtering — see <a href="#performance" style="color:var(--acc);">Performance &amp; scale</a> for how to choose a bin size for your model.</p>
+      <p>Size rarely hurts readability: 10,000 SKUs render as 5 bars at the Free 20% bin size, 10 bars at a Pro 10% bin size, or as 15 named bars and four rank bars. What size does affect is cross-filtering — see <a href="#performance" style="color:var(--acc);">Performance &amp; scale</a> for how to choose a bin size for your model.</p>
     </div>
   </details>
 
@@ -1154,7 +1159,7 @@ SWITCH (
   <details>
     <summary>Why are the rank bars after the names lighter and lower?</summary>
     <div class="faq-body">
-      <p>A bar like <em>#16–62</em> holds 47 entities. Drawn at its total, it would tower over the named bars and the Pareto would stop falling. So its height is the <strong>average share per entity</strong>, and it is drawn lighter to say it is a group. The tooltip gives both the group's real total and the average, and the cumulative line always uses the real totals.</p>
+      <p>A bar like <em>#16–62</em> holds 47 entities. Drawn at its total, it would tower over the named bars and the Pareto would stop falling. So its height is the <strong>average share per entity</strong> and its width is proportional to the entities it holds (from 1.10), so its area is its real total; it is drawn lighter to say it is a group. The tooltip gives both the group's real total and the average, and the cumulative line always uses the real totals.</p>
     </div>
   </details>
 
@@ -1168,7 +1173,7 @@ SWITCH (
   <details>
     <summary>I cannot see the range bar</summary>
     <div class="faq-body">
-      <p>Check <strong>Format → Range bar → Show range bar</strong>. It is also left out with a <code>Small multiples</code> field (one bar over several rankings would mislead), on a hierarchy level that can still drill down, when the report author has turned interactions off, and in tiles smaller than about 190 × 140 px.</p>
+      <p>Check <strong>Format → Range bar → Show range bar</strong>. It is also left out with a <code>Small multiples</code> field (one bar over several rankings would mislead), on a hierarchy level that can still drill down, when the report author has turned interactions off, and in tiles smaller than about 220 × 160 px.</p>
     </div>
   </details>
 

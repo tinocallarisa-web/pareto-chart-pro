@@ -1,7 +1,7 @@
 # Changelog — Pareto Chart Pro
 
 
-## [1.10.0.0] — 2026-12-04
+## [1.10.0.0] — 2026-12-07
 
 ### Added
 - **Annotations (Pro).** A new field, *Annotation*, takes a text measure: the note you want on an entity's bar, blank for

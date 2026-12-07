@@ -28,6 +28,9 @@ No pre-sorting, no cumulative measure in DAX. Ranking, named bars and the cumula
 - **Small tiles:** below about 760 × 440 the whole chart shrinks, not only the text. If the text is still large, lower
   *Minimum text size*.
 - **Legend title** (*Format → Legend → Title*).
+- **Rank bars as wide as their entities.** With *Top 15 by name + rest*, a bar like *#16–62* is as wide as the entities
+  it holds and as tall as their average: its area is its real total. The 80 % line crosses at the exact entity, labelled
+  with its rank (*#32*).
 
 ## New in 1.9.0.0
 
@@ -68,7 +71,7 @@ No pre-sorting, no cumulative measure in DAX. Ranking, named bars and the cumula
 ## New in 1.7.0.0
 
 - **Bars with names** (*Format → Pareto → Bars with names*), with more than 30 entities. **Top 15 by name +
-  rest** (free, the default for new visuals): the 15 largest by name, then up to four bars by rank
+  rest** (free, the default for new visuals in 1.7–1.9): the 15 largest by name, then up to four bars by rank
   (*#16–62*), drawn lighter at the **average share per entity** so the curve keeps falling; the cumulative
   line and the tooltip keep the real totals. **Vital few by name + rest** *(Pro)*: every entity up to the
   threshold by name, capped by *Max named bars* (10–50, 40 by default). **Bins of entities** is the chart of

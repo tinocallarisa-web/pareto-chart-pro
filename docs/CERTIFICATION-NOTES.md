@@ -66,7 +66,7 @@ groups several entities. See CHANGELOG.md.
   `applyJsonFilter` with the exact entity filter, the same path as a bar click. If other filters change the data, the
   bar shows "Range out of date" with Reapply / Clear; it never reapplies by itself. Over 10,000 entities it shows a
   notice and does not filter. Not drawn with small multiples, on a hierarchy level that can still drill down, when interactions are not
-  allowed (`hostCapabilities.allowInteractions`) or in tiles below about 190 × 140 px.
+  allowed (`hostCapabilities.allowInteractions`) or in tiles below about 220 × 160 px.
 - **Comparison (Pro), named bars:** rank-change mark next to the name (▲3, ▼2, new), a "Rank #x (was #y)" tooltip row,
   and "· N no longer among them" in the summary, omitted when there is a tie at either cut.
 - **Styles.** Default template `report` (the report theme's colours via `host.colorPalette`); the six 1.6 templates
@@ -173,7 +173,7 @@ Pro tier (plan `pareto-pro-2026`):
 - Custom bin size 1–20% (up to 100 bars)
 - Outlier exclusion (top/bottom % trimming)
 - Value labels on bars
-- Annotations: notes from a text measure (`Annotations` field)
+- Annotations: notes from a text measure (`Annotation` field)
 - Third reference line
 - Period comparison (`Comparison value`), with rank marks and "no longer among them" on named bars
 - Small multiples (`Small multiples`) and its panel options, ABC zones and their opacity / label options
